@@ -37,6 +37,7 @@ namespace Queens.Editor
                     if(level.id==5)Capture(true,level.id,"level-5-hint-offer",false,false,false,true);
                     if(level.id==1)Capture(true,level.id,"level-"+level.id+"-practice",false,false,true);
                     Capture(true,level.id,"level-"+level.id+"-solved",true);
+                    Capture(true,level.id,"level-"+level.id+"-replay");
                 }
                 Capture(false,1,"landing-all-lessons",false,true);
                 File.WriteAllText("Docs/ui-validation-results.txt","PASS: all 10 puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to Level 10, and crown geometry checked. Progress restored after validation.\n");
@@ -80,11 +81,18 @@ namespace Queens.Editor
                 ExecuteEvents.Execute(start.gameObject,data,ExecuteEvents.endDragHandler);
                 if(data.eligibleForClick||game.Puzzle.Cells[0]!=1||game.Puzzle.Cells[1]!=1||game.Puzzle.Cells[2]!=1||game.Puzzle.Cells[3]!=1)
                     throw new Exception("Fast drag must paint every crossed cell and suppress release click.");
+                data.eligibleForClick=true;
+                ExecuteEvents.Execute(start.gameObject,data,ExecuteEvents.beginDragHandler);
+                data.position=from;ExecuteEvents.Execute(start.gameObject,data,ExecuteEvents.dragHandler);
+                data.position=to;ExecuteEvents.Execute(start.gameObject,data,ExecuteEvents.endDragHandler);
+                if(data.eligibleForClick||game.Puzzle.Cells.Take(4).Any(v=>v!=0))throw new Exception("Drag starting on X must erase marks, including when retracing.");
                 Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Undo button").onClick.Invoke();
-                if(game.Puzzle.Cells.Any(v=>v!=0))throw new Exception("UI Undo did not revert the complete stroke.");
+                if(game.Puzzle.Cells.Take(4).Any(v=>v!=1))throw new Exception("UI Undo did not restore all erased marks.");
+                Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Undo button").onClick.Invoke();
+                if(game.Puzzle.Cells.Any(v=>v!=0))throw new Exception("UI Undo did not revert the painting stroke.");
                 start.onClick.Invoke();if(game.Puzzle.Cells[0]!=1)throw new Exception("Regular tap broken after a drag.");
                 Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Undo button").onClick.Invoke();
-                File.WriteAllText("Docs/drag-validation-results.txt","PASS: Unity pointer events paint a fast four-cell stroke, preserve pointer ownership, suppress the release click, and undo the stroke once. Regular taps remain functional.\n");
+                File.WriteAllText("Docs/drag-validation-results.txt","PASS: Unity pointer events paint and erase fast four-cell strokes, handle retracing, preserve pointer ownership, suppress the release click, and undo each stroke once. Regular taps remain functional.\n");
             }
             finally{UnityEngine.Object.DestroyImmediate(eventRoot);}
         }
@@ -104,6 +112,8 @@ namespace Queens.Editor
                 game.Build(gameplay);
                 if(gameplay)
                 {
+                    if(name.EndsWith("-replay")&&(!QueensGame.Completed(id)||game.Puzzle.PlayerQueenCount!=0||game.Puzzle.Cells.Any(v=>v==1)))
+                        throw new Exception("Completed level did not reopen clean: "+id);
                     foreach(int given in game.Puzzle.Level.givens)
                     {
                         var fixedButton=CellButton(root,game.Puzzle.Level,given);

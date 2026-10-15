@@ -1,0 +1,5 @@
+Alias name: queens-upload
+Entry type: PrivateKeyEntry
+SHA256: A9:A8:17:FE:49:3A:75:D4:42:02:5F:AA:FE:AA:F0:D7:50:47:6E:A0:E8:08:07:51:0B:07:AF:40:46:12:A3:1E
+Signature algorithm name: SHA256withRSA
+Subject Public Key Algorithm: 3072-bit RSA key

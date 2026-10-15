@@ -7,7 +7,7 @@ namespace Queens
     {
         public const int FirstAdLevel=5;
         public const int RewardCredits=3;
-        public const double InterstitialGapSeconds=120;
+        public const double InterstitialGapSeconds=60;
         public static bool Eligible(int level)=>level>=FirstAdLevel;
         public static bool CanShowCompletion(int level,bool busy,bool available,double now,double lastFullscreen,bool alreadyHandled)
             =>Eligible(level)&&!busy&&available&&!alreadyHandled&&now-lastFullscreen>=InterstitialGapSeconds;

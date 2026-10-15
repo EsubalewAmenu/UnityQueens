@@ -1,1 +1,1 @@
-PASS: Unity pointer events paint a fast four-cell stroke, preserve pointer ownership, suppress the release click, and undo the stroke once. Regular taps remain functional.
+PASS: Unity pointer events paint and erase fast four-cell strokes, handle retracing, preserve pointer ownership, suppress the release click, and undo each stroke once. Regular taps remain functional.

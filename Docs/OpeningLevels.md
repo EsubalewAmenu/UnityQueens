@@ -4,8 +4,8 @@ Only **Levels 1 and 2** are guided tutorials. **Levels 3–10** start empty and 
 no fixed queens, required X/Undo exercises, or automatic target highlighting.
 The remaining campaign ideas follow this onboarding policy as levels are authored.
 
-Tap cycles **empty → X → queen → empty**. Drag marks empty squares X, skips
-queens and existing marks, and is undone as a single stroke. Normal puzzles still offer Undo, Clear,
+Tap cycles **empty → X → queen → empty**. Drag from an empty square marks X; drag from an X removes marks. Queens are
+preserved, and each stroke is undone in one step. Normal puzzles still offer Undo, Clear,
 optional rule-based hints, conflict explanations, saves, and sequential unlocking.
 Hints do not consult the stored answer. Every underlying full board has exactly
 one solution with connected regions.
@@ -185,7 +185,9 @@ No starting targets or scripted move order. Hints are optional.
 ## Saves and checks
 
 Levels 3–10 have increased data revisions, so old prefilled tutorial boards cannot
-restore into normal gameplay. Prior completion/unlock progress is retained under
+restore into normal gameplay. Completed levels always reopen without player queens or marks; tutorial givens
+remain. Unfinished levels still resume their saved board. Prior completion/unlock
+progress is retained under
 `Queens.v2.*`. Hint credits use a separate persistent key. Rendering and ad checks
 restore the original player progress and credit balance after testing.
 

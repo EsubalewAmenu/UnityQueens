@@ -170,11 +170,20 @@ namespace Queens
         public bool MarkEmpty(int cell)
         {
             if(!CanCycle(cell)||Cells[cell]!=0)return false;
-            if(markStroke==null)history.Push(Capture());
-            else if(!strokeRecorded){history.Push(markStroke);strokeRecorded=true;}
+            RecordStroke();
             Cells[cell]=1;
             if(Level.lesson!=null&&cell==Level.lesson.exerciseCell)NotePracticed=true;
             return true;
+        }
+        public bool EraseMark(int cell)
+        {
+            if(!CanCycle(cell)||Cells[cell]!=1)return false;
+            RecordStroke();Cells[cell]=0;return true;
+        }
+        private void RecordStroke()
+        {
+            if(markStroke==null)history.Push(Capture());
+            else if(!strokeRecorded){history.Push(markStroke);strokeRecorded=true;}
         }
         public void EndMarkStroke(){markStroke=null;strokeRecorded=false;}
         public void Undo()

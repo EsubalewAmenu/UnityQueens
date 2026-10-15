@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 
 namespace Queens
 {
-    /// <summary>Paints only empty cells. A complete pointer stroke is one undo action.</summary>
+    /// <summary>Paints from an empty starting cell, erases from an X. A complete pointer stroke is one undo action.</summary>
     public sealed class QueensBoardDrag : MonoBehaviour
     {
         private QueensPuzzle puzzle;
@@ -13,6 +13,7 @@ namespace Queens
         private float span;
         private int? pointer;
         private Vector2 previous;
+        private bool erase;
         public void Configure(QueensPuzzle puzzle,float span,Func<bool> allowed,Action changed)
         {this.puzzle=puzzle;this.span=span;this.allowed=allowed;this.changed=changed;}
         public void Begin(int pointerId,Vector2 pressPosition,Vector2 position,Camera camera)
@@ -20,7 +21,8 @@ namespace Queens
             if(pointer.HasValue||puzzle==null||!allowed())return;
             if(!Local(pressPosition,camera,out previous))return;
             pointer=pointerId;puzzle.BeginMarkStroke();
-            bool marked=puzzle.MarkEmpty(CellAt(previous));
+            int start=CellAt(previous);erase=start>=0&&puzzle.Cells[start]==1;
+            bool marked=Apply(start);
             if(marked)changed();
             Move(pointerId,position,camera);
         }
@@ -33,7 +35,7 @@ namespace Queens
             float distance=Mathf.Max(Mathf.Abs(current.x-previous.x),Mathf.Abs(current.y-previous.y));
             int steps=Mathf.Clamp(Mathf.CeilToInt(distance/(span/puzzle.Level.size*.25f)),1,4096);
             bool marked=false;
-            for(int i=1;i<=steps;i++)marked|=puzzle.MarkEmpty(CellAt(Vector2.Lerp(previous,current,(float)i/steps)));
+            for(int i=1;i<=steps;i++)marked|=Apply(CellAt(Vector2.Lerp(previous,current,(float)i/steps)));
             previous=current;if(marked)changed();
         }
         public void End(int pointerId)
@@ -41,6 +43,7 @@ namespace Queens
             if(pointer!=pointerId)return;
             puzzle.EndMarkStroke();pointer=null;
         }
+        private bool Apply(int cell)=>erase?puzzle.EraseMark(cell):puzzle.MarkEmpty(cell);
         private bool Local(Vector2 screen,Camera camera,out Vector2 local)
             =>RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform,screen,camera,out local);
         private int CellAt(Vector2 point)

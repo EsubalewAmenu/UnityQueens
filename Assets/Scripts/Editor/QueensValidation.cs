@@ -57,6 +57,11 @@ namespace Queens.Editor
             var fixedDrag=new QueensPuzzle(levels[0]);fixedDrag.BeginMarkStroke();
             check(!fixedDrag.MarkEmpty(7)&&!fixedDrag.MarkEmpty(14),"Drag preserves fixed tutorial queens.");
             fixedDrag.EndMarkStroke();check(!fixedDrag.CanUndo,"An unchanged stroke adds no Undo step.");
+            drag.BeginMarkStroke();
+            check(drag.EraseMark(5)&&drag.Cells[5]==0,"Erase removes an X.");
+            check(!drag.EraseMark(4)&&drag.Cells[4]==2,"Erase preserves queens.");
+            check(!drag.EraseMark(0)&&drag.Cells[0]==0,"Erase leaves empty squares empty.");
+            drag.EndMarkStroke();drag.Undo();check(drag.Cells[5]==1,"One Undo restores an erased mark.");
             string result="PASS: "+assertions+" puzzle assertions. Two guided tutorials and eight normal empty-board puzzles; all uniquely solvable by rule deductions. Undo/Clear, fixed queens, and save revisions validated.\n";
             File.WriteAllText("Docs/validation-results.txt",result);Debug.Log(result);
         }

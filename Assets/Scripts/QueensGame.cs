@@ -161,16 +161,25 @@ namespace Queens
             SceneManager.LoadScene("Gameplay");
         }
         private void Home() { if(ads!=null&&ads.Busy)return;Save(); SceneManager.LoadScene("Landing_Page"); }
+        public static QueensPuzzle LoadBoard(int id)
+        {
+            var puzzle=new QueensPuzzle(QueensCampaign.Levels[id-1]);
+            if(Completed(id))
+            {
+                PlayerPrefs.DeleteKey(Prefix+"Board."+id);return puzzle;
+            }
+            try
+            {
+                var saved=JsonUtility.FromJson<QueensBoardState>(PlayerPrefs.GetString(Prefix+"Board."+id,"{}"));
+                if(saved!=null)puzzle.Restore(saved);
+            }
+            catch(ArgumentException){PlayerPrefs.DeleteKey(Prefix+"Board."+id);}
+            return puzzle;
+        }
         private void BuildPuzzle()
         {
             if (!Unlocked(SelectedLevel)) SelectedLevel = 1;
-            Puzzle = new QueensPuzzle(QueensCampaign.Levels[SelectedLevel - 1]);
-            try
-            {
-                var saved = JsonUtility.FromJson<QueensBoardState>(PlayerPrefs.GetString(Prefix + "Board." + SelectedLevel,"{}"));
-                if (saved != null) Puzzle.Restore(saved);
-            }
-            catch (ArgumentException) { PlayerPrefs.DeleteKey(Prefix + "Board." + SelectedLevel); }
+            Puzzle=LoadBoard(SelectedLevel);
             MakeButton("‹  Home",new Vector2(190,68),new Vector2(-335,705),Home,Color.white);
             Label("QUEENS",page,29,new Vector2(400,45),new Vector2(0,715),Accent);
             Label("COLOR KINGDOMS",page,18,new Vector2(400,30),new Vector2(0,680),Accent);
@@ -181,7 +190,7 @@ namespace Queens
             BuildBoard();
             status = Label("",page,28,new Vector2(900,55),new Vector2(0,-440),Accent);
             message = Label(Puzzle.Level.introduction,page,25,new Vector2(870,120),new Vector2(0,-520),Ink);
-            Label("Tap: empty → X → queen → empty · Drag to mark X",page,24,new Vector2(900,50),new Vector2(0,-600),Ink);
+            Label("Tap: empty → X → queen → empty\nDrag from empty to mark X · Drag from X to erase",page,22,new Vector2(900,60),new Vector2(0,-605),Ink);
             undo = MakeButton("Undo",new Vector2(260,80),new Vector2(-290,-675),()=>{ dragBoard.Cancel();Puzzle.Undo(); focusCell=-1; Changed(); },Color.white);
             MakeButton("Clear",new Vector2(260,80),new Vector2(0,-675),()=>{ dragBoard.Cancel();Puzzle.Clear(); awarded=false; focusCell=Puzzle.Level.givens.FirstOrDefault(); Changed(); },Color.white);
             MakeButton("Hint",new Vector2(260,80),new Vector2(290,-675),RequestHint,Color.white);

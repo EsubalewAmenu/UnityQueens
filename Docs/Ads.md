@@ -8,7 +8,7 @@ Levels 1–2 are guided tutorials; Levels 3–10 are regular puzzles starting em
 - An adaptive top banner appears during eligible gameplay. The page fits below
   the native banner and the top safe-area inset, keeping the board and controls clear.
 - A completion interstitial is eligible only when a level is solved. Completion
-  interstitials have a minimum **120-second gap** since the preceding fullscreen
+  interstitials have a minimum **60-second gap** since the preceding fullscreen
   ad; rewarded ads also restart this cooldown.
   Missing ads do not delay completion, and unavailable completions are not queued
   to interrupt a later puzzle. Reopening a completed saved board is not a fresh
