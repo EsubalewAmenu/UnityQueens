@@ -1,4 +1,4 @@
-# Queens
+# Queens: Color Kingdoms
 
 A portrait Unity logic puzzle: place exactly one queen in every row, column,
 and colored region. Queens cannot touch, including diagonally. Distant diagonal
@@ -11,16 +11,22 @@ introductions; Levels 3–10 are normal puzzles with no prefilled queens, forced
 exercises, or automatic target highlights. Each level unlocks after the previous
 one. The chooser scrolls through all ten levels; 490 remain design ideas only.
 
-Tap a cell to cycle **empty → X → queen → empty**. Undo, undoable Clear,
+Tap a cell to cycle **empty → X → queen → empty**. **Drag across empty cells to
+mark X**: fast movement paints crossed cells, existing queens/X marks are kept,
+and one Undo reverts the whole stroke. Releasing a drag does not add another tap.
+Undo, undoable Clear,
 rule-based hints, saved boards, conflict highlighting, and completion progress are
 included. Tutorial queens marked **FIXED** are immutable. Level 1 asks for two
 placements; Level 2 asks for three. Level 8 is 5×5; other current boards are 4×4.
 
-**Ads start at Level 5**, using test IDs as requested. Eligible gameplay has an
+**Ads start at Level 5**. Android release builds use the supplied production IDs;
+Unity Editor and development builds always use Google test IDs. iOS remains in
+test mode until its production IDs are provided. Eligible gameplay has an
 adaptive top banner, completion-only interstitials with a 120-second fullscreen
 gap, and voluntary rewarded ads granting 3 hint credits. Levels 1–4 have free
 hints; each new actionable hint costs 1 credit from Level 5. Undo/Clear stay free.
-The editor shows labeled simulations; mobile builds use native Google test ads.
+The editor shows labeled simulations; development mobile builds use native
+Google test ads.
 See [ads configuration and device checks](Docs/Ads.md).
 
 Tutorial progress stays under `Queens.v2.*`. Normal-board revisions were increased
@@ -55,7 +61,7 @@ Unity 6000.3.23f1; local validation uses the installed 6000.3.26f1 patch.
 
 ## Project identity
 
-Product: **Queens**. Local package identifier: `com.herma.queensgame`.
+Product: **Queens: Color Kingdoms**. Local package identifier: `com.herma.queensgame`.
 Queens progress uses `Queens.v2.*` PlayerPrefs keys, separate from the old game.
 The old levels, Number Trail puzzle code, editor tests, store
 screenshots, icons, and release automation have been removed. Queens now has its

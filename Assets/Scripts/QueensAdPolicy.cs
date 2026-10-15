@@ -27,7 +27,7 @@ namespace Queens
     [Serializable]
     public sealed class QueensAdsConfig
     {
-        public bool useTestAds=true,underAgeOfConsent,childDirected;
+        public bool useTestAds=true,iosUseTestAds=true,underAgeOfConsent,childDirected;
         public string androidBanner,androidInterstitial,androidRewarded,iosBanner,iosInterstitial,iosRewarded;
         public static QueensAdsConfig Load()
         {
@@ -40,10 +40,16 @@ namespace Queens
 #else
             bool ios=false;
 #endif
-            bool test=useTestAds||Debug.isDebugBuild;
+            bool development=Debug.isDebugBuild;
 #if UNITY_EDITOR
-            test=true;
+            development=true;
 #endif
+            return ResolveUnit(placement,ios,development);
+        }
+        public string ResolveUnit(int placement,bool ios,bool development)
+        {
+            if(placement<0||placement>2)throw new ArgumentOutOfRangeException(nameof(placement));
+            bool test=(ios?iosUseTestAds:useTestAds)||development;
             if(test)return ios?
                 (placement==0?"ca-app-pub-3940256099942544/2435281174":placement==1?"ca-app-pub-3940256099942544/4411468910":"ca-app-pub-3940256099942544/1712485313"):
                 (placement==0?"ca-app-pub-3940256099942544/9214589741":placement==1?"ca-app-pub-3940256099942544/1033173712":"ca-app-pub-3940256099942544/5224354917");

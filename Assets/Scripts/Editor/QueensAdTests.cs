@@ -51,9 +51,14 @@ namespace Queens.Editor
                 ads.ShowCompletion(5,()=>closed++);
                 check(!ads.Busy&&closed==4,"Actual immediate repeat is skipped by cooldown.");
                 ads.Enter(1);check(ads.BannerReservedPixels==0,"Replay tutorial hides banner.");
-                var config=QueensAdsConfig.Load();check(config.useTestAds,"Test mode configured as requested.");
+                var config=QueensAdsConfig.Load();check(!config.useTestAds,"Android release ads enabled as requested.");
+                check(config.ResolveUnit(0,false,false)=="ca-app-pub-8011674951494696/3447145123","Android production banner configured.");
+                check(config.ResolveUnit(1,false,false)=="ca-app-pub-8011674951494696/3223783841","Android production interstitial configured.");
+                check(config.ResolveUnit(2,false,false)=="ca-app-pub-8011674951494696/9593751078","Android production reward configured.");
+                for(int p=0;p<3;p++)check(config.ResolveUnit(p,false,true).StartsWith("ca-app-pub-3940256099942544/"),"Development builds never use live units.");
+                check(config.ResolveUnit(0,true,false).StartsWith("ca-app-pub-3940256099942544/"),"iOS remains on tests without production IDs.");
                 for(int p=0;p<3;p++)check(config.Unit(p).StartsWith("ca-app-pub-3940256099942544/"),"Only Google test units selected.");
-                File.WriteAllText("Docs/ad-validation-results.txt","PASS: "+checks+" ad checks. Level-5 eligibility, free early hints, 120-second gap, no-fill/cancellation, reward deduplication, persisted credits, and test configuration validated in editor.\n");
+                File.WriteAllText("Docs/ad-validation-results.txt","PASS: "+checks+" ad checks. Level-5 eligibility, free early hints, 120-second gap, no-fill/cancellation, reward deduplication, persisted credits, and production/test ID routing validated in editor.\n");
             }
             finally
             {

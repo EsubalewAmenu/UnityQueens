@@ -31,6 +31,7 @@ namespace Queens
         private GameObject[] guideFrames;
         private Button undo, next, privacy, watchReward;
         private QueensAds ads;
+        private QueensBoardDrag dragBoard;
         private RectTransform bannerStrip;
         private CanvasGroup pageInput;
         private GameObject creditOverlay;
@@ -125,8 +126,9 @@ namespace Queens
             var crown = Box("Royal mark",page,new Vector2(75,60),new Vector2(0,710));
             crown.gameObject.AddComponent<CrownGraphic>().color = Accent;
             Label("Queens",page,72,new Vector2(900,100),new Vector2(0,610),Ink);
-            Label("Your first kingdom · 10 puzzles",page,28,new Vector2(900,60),new Vector2(0,525),Accent);
-            Label("Start with only two queens to place.",page,25,new Vector2(900,50),new Vector2(0,470),Ink);
+            Label("COLOR KINGDOMS",page,24,new Vector2(900,45),new Vector2(0,555),Accent);
+            Label("Your first kingdom · 10 puzzles",page,28,new Vector2(900,60),new Vector2(0,505),Accent);
+            Label("Start with only two queens to place.",page,25,new Vector2(900,50),new Vector2(0,455),Ink);
             var viewport=Box("Level viewport",page,new Vector2(860,875),new Vector2(0,-20));
             viewport.gameObject.AddComponent<Image>().color=Paper;
             viewport.gameObject.AddComponent<RectMask2D>();
@@ -170,7 +172,8 @@ namespace Queens
             }
             catch (ArgumentException) { PlayerPrefs.DeleteKey(Prefix + "Board." + SelectedLevel); }
             MakeButton("‹  Home",new Vector2(190,68),new Vector2(-335,705),Home,Color.white);
-            Label("QUEENS",page,29,new Vector2(400,60),new Vector2(0,705),Accent);
+            Label("QUEENS",page,29,new Vector2(400,45),new Vector2(0,715),Accent);
+            Label("COLOR KINGDOMS",page,18,new Vector2(400,30),new Vector2(0,680),Accent);
             Label("LEVEL " + SelectedLevel.ToString("00"),page,23,new Vector2(840,45),new Vector2(0,610),Accent);
             Label(Puzzle.Level.title,page,52,new Vector2(900,80),new Vector2(0,545),Ink);
             Label("One per row · column · color\nNo touching, even diagonally",page,27,new Vector2(900,85),new Vector2(0,450),Ink);
@@ -178,9 +181,9 @@ namespace Queens
             BuildBoard();
             status = Label("",page,28,new Vector2(900,55),new Vector2(0,-440),Accent);
             message = Label(Puzzle.Level.introduction,page,25,new Vector2(870,120),new Vector2(0,-520),Ink);
-            Label("Tap: empty → X → queen → empty",page,24,new Vector2(900,50),new Vector2(0,-600),Ink);
-            undo = MakeButton("Undo",new Vector2(260,80),new Vector2(-290,-675),()=>{ Puzzle.Undo(); focusCell=-1; Changed(); },Color.white);
-            MakeButton("Clear",new Vector2(260,80),new Vector2(0,-675),()=>{ Puzzle.Clear(); awarded=false; focusCell=Puzzle.Level.givens.FirstOrDefault(); Changed(); },Color.white);
+            Label("Tap: empty → X → queen → empty · Drag to mark X",page,24,new Vector2(900,50),new Vector2(0,-600),Ink);
+            undo = MakeButton("Undo",new Vector2(260,80),new Vector2(-290,-675),()=>{ dragBoard.Cancel();Puzzle.Undo(); focusCell=-1; Changed(); },Color.white);
+            MakeButton("Clear",new Vector2(260,80),new Vector2(0,-675),()=>{ dragBoard.Cancel();Puzzle.Clear(); awarded=false; focusCell=Puzzle.Level.givens.FirstOrDefault(); Changed(); },Color.white);
             MakeButton("Hint",new Vector2(260,80),new Vector2(290,-675),RequestHint,Color.white);
             next = MakeButton("",new Vector2(840,65),new Vector2(0,-755),()=>{
                 if (SelectedLevel < QueensCampaign.Levels.Length) OpenLevel(SelectedLevel+1); else Home();
@@ -195,6 +198,8 @@ namespace Queens
             int n=Puzzle.Level.size; float span=780,cell=span/n;
             var board=Box("Board",page,new Vector2(span+8,span+8),new Vector2(0,390-span/2));
             board.gameObject.AddComponent<Image>().color=Ink;
+            dragBoard=board.gameObject.AddComponent<QueensBoardDrag>();
+            dragBoard.Configure(Puzzle,span,()=>!ads.Busy&&pageInput.interactable&&!creditOverlay.activeSelf,()=>Changed());
             guideFrames=new GameObject[n*n];cellButtons=new Button[n*n];cellImages=new Image[n*n]; marks=new Text[n*n]; crowns=new CrownGraphic[n*n]; outlines=new Outline[n*n];
             for(int i=0;i<n*n;i++)
             {
@@ -203,6 +208,7 @@ namespace Queens
                 cellImages[i]=rect.gameObject.AddComponent<Image>();cellImages[i].color=Palette[region];
                 var button=rect.gameObject.AddComponent<Button>();button.targetGraphic=cellImages[i];button.transition=Selectable.Transition.None;
                 cellButtons[i]=button;
+                rect.gameObject.AddComponent<QueensCellDrag>().Board=dragBoard;
                 button.onClick.AddListener(()=>{
                     int before=Puzzle.Cells[index];Puzzle.Cycle(index);
                     if(Puzzle.Cells[index]==2 && before!=2)focusCell=index;
@@ -295,6 +301,7 @@ namespace Queens
         private void RequestHint()
         {
             if(ads.Busy||Puzzle.Solved)return;
+            dragBoard.Cancel();
             int target;string text=Puzzle.Hint(out target);
             bool cached=target==paidHintCell&&text==paidHintText&&paidHintBoard==string.Join(",",Puzzle.Cells);
             // Rule-error feedback never costs a credit. A new actionable hint costs one from Level 5.
@@ -327,6 +334,7 @@ namespace Queens
         private void AdsChanged()
         {
             if(this==null||ads==null)return;
+            if(ads.Busy&&dragBoard!=null)dragBoard.Cancel();
             if(pageInput!=null)pageInput.interactable=!ads.Busy;
             if(privacy!=null)privacy.gameObject.SetActive(ads.PrivacyRequired);
             if(watchReward!=null)watchReward.interactable=ads.RewardReady(RewardPlacement.Hint);

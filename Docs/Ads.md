@@ -1,4 +1,4 @@
-# Queens test ads
+# Queens: Color Kingdoms — ads
 
 Ads begin at **Level 5**. Levels 1–4 and the level chooser are ad-free. Only
 Levels 1–2 are guided tutorials; Levels 3–10 are regular puzzles starting empty.
@@ -24,10 +24,11 @@ Levels 1–2 are guided tutorials; Levels 3–10 are regular puzzles starting em
 ## Test configuration
 
 The Google Mobile Ads Unity plugin is pinned to **11.5.0** through OpenUPM.
-`Assets/Resources/QueensAds.json` has `useTestAds: true`; production fields are
-blank intentionally. Editor ads are explicitly labeled interactive simulations.
-Android/iOS devices use Google's native test ad units. Editor simulations check
-logic, not native ad delivery. Development builds always select test units.
+`Assets/Resources/QueensAds.json` has `useTestAds: false` for Android release
+builds and `iosUseTestAds: true` for iOS. Editor ads are explicitly labeled
+interactive simulations. Development builds always select Google's native test
+units, regardless of the production configuration. Editor simulations check
+logic, not native ad delivery.
 
 | Platform | App | Adaptive banner | Interstitial | Rewarded |
 | --- | --- | --- | --- | --- |
@@ -35,8 +36,19 @@ logic, not native ad delivery. Development builds always select test units.
 | iOS | ca-app-pub-3940256099942544~1458002511 | ca-app-pub-3940256099942544/2435281174 | ca-app-pub-3940256099942544/4411468910 | ca-app-pub-3940256099942544/1712485313 |
 
 SDK app IDs are in `Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset`.
-Production Queens IDs will be configured when supplied; unrelated app IDs are not
-reused. No production ads or revenue are enabled in this configuration.
+The supplied Android production IDs are now configured:
+
+| Placement | ID |
+| --- | --- |
+| App | ca-app-pub-8011674951494696~1868224167 |
+| Banner | ca-app-pub-8011674951494696/3447145123 |
+| Interstitial | ca-app-pub-8011674951494696/3223783841 |
+| Rewarded hints | ca-app-pub-8011674951494696/9593751078 |
+
+Android non-development release builds select these units. Editor/development
+builds force test units. iOS retains its test app ID and test units because no iOS
+production configuration was supplied. The displayed test-unit table above is
+reference data; the Android SDK app ID in the asset is the supplied production app ID.
 
 ## Consent and lifecycle
 
@@ -50,8 +62,8 @@ and retries load failures after 60 seconds. Consent failure/no internet does not
 prevent playing.
 
 Audience flags remain configurable and unspecified for child-directed treatment
-unless explicitly configured. Actual audience settings and the applicable AdMob
-privacy messages should be configured when preparing production IDs.
+unless explicitly configured. Actual audience settings and applicable AdMob privacy messages should be
+configured in the account for this app before release.
 
 ## Verification
 

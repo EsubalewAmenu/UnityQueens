@@ -131,6 +131,8 @@ namespace Queens
         public QueensLevel Level { get; private set; }
         public int[] Cells { get; private set; }
         private readonly Stack<QueensBoardState> history = new Stack<QueensBoardState>();
+        private QueensBoardState markStroke;
+        private bool strokeRecorded;
         public bool NotePracticed { get; private set; }
         public bool UndoPracticed { get; private set; }
         public bool CanUndo => history.Count > 0;
@@ -156,12 +158,28 @@ namespace Queens
         }
         public void Cycle(int cell)
         {
-            if (!CanCycle(cell)) return;
+            if (!CanCycle(cell)||markStroke!=null) return;
             history.Push(Capture()); Cells[cell] = (Cells[cell] + 1) % 3;
             if (Level.lesson != null && cell == Level.lesson.exerciseCell && Cells[cell] == 1) NotePracticed = true;
         }
+        public void BeginMarkStroke()
+        {
+            if(markStroke!=null)return;
+            markStroke=Capture();strokeRecorded=false;
+        }
+        public bool MarkEmpty(int cell)
+        {
+            if(!CanCycle(cell)||Cells[cell]!=0)return false;
+            if(markStroke==null)history.Push(Capture());
+            else if(!strokeRecorded){history.Push(markStroke);strokeRecorded=true;}
+            Cells[cell]=1;
+            if(Level.lesson!=null&&cell==Level.lesson.exerciseCell)NotePracticed=true;
+            return true;
+        }
+        public void EndMarkStroke(){markStroke=null;strokeRecorded=false;}
         public void Undo()
         {
+            EndMarkStroke();
             if (!CanUndo) return;
             var previous = history.Pop();
             bool learnedUndo = Level.lesson != null && Level.lesson.focus == "undo" && NotePracticed &&
@@ -171,6 +189,7 @@ namespace Queens
         }
         public void Clear()
         {
+            EndMarkStroke();
             if (Cells.Where((v,c) => !IsGiven(c)).All(v => v == 0) && !NotePracticed && !UndoPracticed) return;
             history.Push(Capture()); ResetCells(); NotePracticed = UndoPracticed = false;
         }
@@ -185,7 +204,7 @@ namespace Queens
             if (state == null || state.revision != Level.revision || state.cells == null || state.cells.Length != Cells.Length ||
                 state.cells.Any(v => v < 0 || v > 2) || Level.givens.Any(c => state.cells[c] != 2) ||
                 (state.undoPracticed && !state.notePracticed)) return false;
-            Apply(state); history.Clear();
+            EndMarkStroke();Apply(state); history.Clear();
             // A paused Undo lesson must still have its practice move available to undo.
             if (Level.lesson != null && Level.lesson.focus == "undo" && NotePracticed && !UndoPracticed)
             {

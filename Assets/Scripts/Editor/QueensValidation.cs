@@ -44,6 +44,19 @@ namespace Queens.Editor
                 var restored=new QueensPuzzle(level);check(restored.Restore(puzzle.Capture())&&restored.Solved,"Solved save resumes.");
                 File.WriteAllText("Docs/level-"+level.id+"-deductions.txt",string.Join("\n",steps)+"\n");
             }
+            var drag=new QueensPuzzle(levels[2]);
+            drag.Cycle(4);drag.Cycle(4); // A player queen must survive painting.
+            drag.Cycle(5); // A previous X must survive undoing the subsequent stroke.
+            drag.BeginMarkStroke();
+            check(drag.MarkEmpty(0)&&drag.MarkEmpty(1)&&drag.MarkEmpty(2)&&drag.MarkEmpty(3),"Stroke paints four empty cells.");
+            check(!drag.MarkEmpty(4)&&drag.Cells[4]==2,"Painting does not replace a queen.");
+            check(!drag.MarkEmpty(5)&&drag.Cells[5]==1,"Painting does not toggle an X.");
+            check(!drag.MarkEmpty(-1)&&!drag.MarkEmpty(99),"Outside-board paint is ignored.");
+            drag.EndMarkStroke();drag.Undo();
+            check(drag.Cells.Take(4).All(v=>v==0)&&drag.Cells[4]==2&&drag.Cells[5]==1,"One Undo restores the entire stroke and previous state.");
+            var fixedDrag=new QueensPuzzle(levels[0]);fixedDrag.BeginMarkStroke();
+            check(!fixedDrag.MarkEmpty(7)&&!fixedDrag.MarkEmpty(14),"Drag preserves fixed tutorial queens.");
+            fixedDrag.EndMarkStroke();check(!fixedDrag.CanUndo,"An unchanged stroke adds no Undo step.");
             string result="PASS: "+assertions+" puzzle assertions. Two guided tutorials and eight normal empty-board puzzles; all uniquely solvable by rule deductions. Undo/Clear, fixed queens, and save revisions validated.\n";
             File.WriteAllText("Docs/validation-results.txt",result);Debug.Log(result);
         }

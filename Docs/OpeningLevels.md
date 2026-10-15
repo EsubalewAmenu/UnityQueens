@@ -1,10 +1,11 @@
-# Queens: current Levels 1–10
+# Queens: Color Kingdoms — current Levels 1–10
 
 Only **Levels 1 and 2** are guided tutorials. **Levels 3–10** start empty and have
 no fixed queens, required X/Undo exercises, or automatic target highlighting.
 The remaining campaign ideas follow this onboarding policy as levels are authored.
 
-Tap cycles **empty → X → queen → empty**. Normal puzzles still offer Undo, Clear,
+Tap cycles **empty → X → queen → empty**. Drag marks empty squares X, skips
+queens and existing marks, and is undone as a single stroke. Normal puzzles still offer Undo, Clear,
 optional rule-based hints, conflict explanations, saves, and sequential unlocking.
 Hints do not consult the stored answer. Every underlying full board has exactly
 one solution with connected regions.

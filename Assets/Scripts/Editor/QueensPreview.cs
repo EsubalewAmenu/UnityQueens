@@ -6,6 +6,7 @@ using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Queens.Editor
 {
@@ -50,6 +51,42 @@ namespace Queens.Editor
                 if(walletExisted)PlayerPrefs.SetInt(QueensHintWallet.Key,wallet);else PlayerPrefs.DeleteKey(QueensHintWallet.Key);
                 property.SetValue(null,selected);PlayerPrefs.Save();
             }
+        }
+        private static void VerifyDrag(GameObject root,QueensGame game,Camera camera)
+        {
+            var eventRoot=new GameObject("Drag verification events",typeof(EventSystem));
+            try
+            {
+                var start=CellButton(root,game.Puzzle.Level,0);
+                var end=CellButton(root,game.Puzzle.Level,3);
+                Vector2 from=camera.WorldToScreenPoint(start.transform.position),to=camera.WorldToScreenPoint(end.transform.position);
+                var data=new PointerEventData(eventRoot.GetComponent<EventSystem>()) {
+                    pointerId=17,button=PointerEventData.InputButton.Left,pressPosition=from,position=to,eligibleForClick=true,
+                    pointerPressRaycast=new RaycastResult {module=root.GetComponentInChildren<GraphicRaycaster>(),gameObject=start.gameObject}
+                };
+                ExecuteEvents.Execute(start.gameObject,data,ExecuteEvents.initializePotentialDrag);
+                if(!data.useDragThreshold)throw new Exception("Tap threshold disabled.");
+                ExecuteEvents.Execute(start.gameObject,data,ExecuteEvents.beginDragHandler);
+                // A second touch must not steal the active stroke.
+                var second=new PointerEventData(eventRoot.GetComponent<EventSystem>()) {
+                    pointerId=18,button=PointerEventData.InputButton.Left,pressPosition=from,position=to,
+                    pointerPressRaycast=data.pointerPressRaycast
+                };
+                ExecuteEvents.Execute(end.gameObject,second,ExecuteEvents.beginDragHandler);
+                ExecuteEvents.Execute(end.gameObject,second,ExecuteEvents.endDragHandler);
+                CellButton(root,game.Puzzle.Level,4).onClick.Invoke();
+                if(game.Puzzle.Cells[4]!=0)throw new Exception("Secondary tap edited the board during an active stroke.");
+                ExecuteEvents.Execute(start.gameObject,data,ExecuteEvents.dragHandler);
+                ExecuteEvents.Execute(start.gameObject,data,ExecuteEvents.endDragHandler);
+                if(data.eligibleForClick||game.Puzzle.Cells[0]!=1||game.Puzzle.Cells[1]!=1||game.Puzzle.Cells[2]!=1||game.Puzzle.Cells[3]!=1)
+                    throw new Exception("Fast drag must paint every crossed cell and suppress release click.");
+                Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Undo button").onClick.Invoke();
+                if(game.Puzzle.Cells.Any(v=>v!=0))throw new Exception("UI Undo did not revert the complete stroke.");
+                start.onClick.Invoke();if(game.Puzzle.Cells[0]!=1)throw new Exception("Regular tap broken after a drag.");
+                Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Undo button").onClick.Invoke();
+                File.WriteAllText("Docs/drag-validation-results.txt","PASS: Unity pointer events paint a fast four-cell stroke, preserve pointer ownership, suppress the release click, and undo the stroke once. Regular taps remain functional.\n");
+            }
+            finally{UnityEngine.Object.DestroyImmediate(eventRoot);}
         }
         private static Button CellButton(GameObject root,QueensLevel level,int cell)
         {
@@ -149,6 +186,8 @@ namespace Queens.Editor
                     var mesh=crown.canvasRenderer.GetMesh();
                     if(mesh==null||mesh.vertexCount==0)throw new Exception("A visible crown has no rendered geometry.");
                 }
+                if(gameplay&&id==3&&!solve&&!hintOffer)VerifyDrag(root,game,camera);
+                Canvas.ForceUpdateCanvases();
                 camera.Render();RenderTexture.active=texture;
                 var png=new Texture2D(1000,1600,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,1000,1600),0,0);png.Apply();
                 File.WriteAllBytes("Docs/Previews/"+name+".png",png.EncodeToPNG());UnityEngine.Object.DestroyImmediate(png);

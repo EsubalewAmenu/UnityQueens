@@ -1,1 +1,1 @@
-PASS: 45 ad checks. Level-5 eligibility, free early hints, 120-second gap, no-fill/cancellation, reward deduplication, persisted credits, and test configuration validated in editor.
+PASS: 52 ad checks. Level-5 eligibility, free early hints, 120-second gap, no-fill/cancellation, reward deduplication, persisted credits, and production/test ID routing validated in editor.
