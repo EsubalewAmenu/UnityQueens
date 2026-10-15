@@ -38,12 +38,7 @@ namespace Queens.Editor
             string output=Environment.GetEnvironmentVariable("QUEENS_RELEASE_OUTPUT");
             if(string.IsNullOrEmpty(output))output=Path.GetFullPath("Builds/GooglePlay");
             Directory.CreateDirectory(output);
-            int version=Math.Max(4,PlayerSettings.Android.bundleVersionCode);
-            foreach(string existing in Directory.GetFiles(output,"QueensColorKingdoms_v*.aab"))
-            {
-                var stem=Path.GetFileNameWithoutExtension(existing);int previous;
-                if(int.TryParse(stem.Substring(stem.LastIndexOf('_')+1),out previous))version=Math.Max(version,previous+1);
-            }
+            int version=Math.Max(1,PlayerSettings.Android.bundleVersionCode);
             PlayerSettings.Android.bundleVersionCode=version;
             string name="QueensColorKingdoms_v"+PlayerSettings.bundleVersion+"_"+version+".aab";
             AssetDatabase.SaveAssets();

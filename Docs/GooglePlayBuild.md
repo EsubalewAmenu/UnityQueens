@@ -6,7 +6,8 @@ builds and Unity Editor simulations retain test ads.
 
 The local build entry point is **Tools → Queens → Build Google Play AAB and Symbols**.
 It produces a signed AAB and debugging symbols under `Builds/GooglePlay`. The
-version code is at least 4 and increments to avoid overwriting an earlier bundle.
+first release is version 1.0.0 with version code 1. The build uses the version
+code configured in Player Settings; increase it for subsequent Play releases.
 This build includes the ten playable levels, drag painting/erasing, clean completed
 level replays, and a 60-second completion-interstitial cooldown.
 
