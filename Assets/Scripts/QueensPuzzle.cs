@@ -6,11 +6,31 @@ using UnityEngine;
 namespace Queens
 {
     [Serializable]
+    public sealed class QueensLesson
+    {
+        public string focus;
+        public int[] order;
+        public string[] prompts, feedback, exercisePrompts;
+        public bool showTarget;
+        public int anchorCell = -1, exerciseCell = -1;
+    }
+
+    [Serializable]
+    public sealed class QueensBoardState
+    {
+        public int revision;
+        public int[] cells;
+        public bool notePracticed, undoPracticed;
+    }
+
+    [Serializable]
     public sealed class QueensLevel
     {
-        public int id, size;
+        public int id, size, revision;
         public string title, introduction;
         public int[] regions, solution;
+        public int[] givens = new int[0];
+        public QueensLesson lesson;
 
         public void Validate()
         {
@@ -38,6 +58,22 @@ namespace Queens
                 for (int b = a + 1; b < solution.Length; b++)
                     if (Conflicts(solution[a], solution[b])) throw new ArgumentException("Solution breaks Queens rules.");
             if (CountSolutions(2) != 1) throw new ArgumentException("Puzzle must have exactly one solution.");
+            if (givens == null) givens = new int[0];
+            if (givens.Distinct().Count() != givens.Length || givens.Any(c => !solution.Contains(c)))
+                throw new ArgumentException("Tutorial givens must be distinct solution queens.");
+            if (lesson != null)
+            {
+                if (lesson.order == null || !new HashSet<int>(lesson.order).SetEquals(solution.Except(givens)) ||
+                    lesson.order.Length != size - givens.Length || lesson.prompts == null ||
+                    lesson.prompts.Length != lesson.order.Length || lesson.feedback == null || lesson.feedback.Length != lesson.order.Length)
+                    throw new ArgumentException("Tutorial placements must cover exactly the remaining queens.");
+                if ((lesson.focus == "mark" || lesson.focus == "undo") &&
+                    (lesson.exerciseCell < 0 || lesson.exerciseCell >= regions.Length || givens.Contains(lesson.exerciseCell) ||
+                     lesson.exercisePrompts == null || lesson.exercisePrompts.Length != (lesson.focus == "undo" ? 2 : 1)))
+                    throw new ArgumentException("Invalid tutorial exercise.");
+                if ((lesson.focus == "touch" || lesson.focus == "diagonal") && !givens.Contains(lesson.anchorCell))
+                    throw new ArgumentException("Tutorial anchor must be a fixed queen.");
+            }
         }
 
         public bool Conflicts(int a, int b)
@@ -92,26 +128,74 @@ namespace Queens
         // 0 = empty, 1 = player elimination, 2 = queen.
         public QueensLevel Level { get; private set; }
         public int[] Cells { get; private set; }
-        private readonly Stack<int[]> history = new Stack<int[]>();
+        private readonly Stack<QueensBoardState> history = new Stack<QueensBoardState>();
+        public bool NotePracticed { get; private set; }
+        public bool UndoPracticed { get; private set; }
         public bool CanUndo => history.Count > 0;
         public int QueenCount => Cells.Count(v => v == 2);
-        public bool Solved => QueenCount == Level.size && ConflictCells().Count == 0;
-        public QueensPuzzle(QueensLevel level) { Level = level; Cells = new int[level.size * level.size]; }
+        public int PlayerQueenCount => QueenCount - Level.givens.Length;
+        public bool ExerciseComplete => Level.lesson == null ||
+            (Level.lesson.focus != "mark" && Level.lesson.focus != "undo") ||
+            (Level.lesson.focus == "mark" ? NotePracticed : UndoPracticed);
+        public bool Solved => QueenCount == Level.size && ConflictCells().Count == 0 && ExerciseComplete;
+        public QueensPuzzle(QueensLevel level) { Level = level; ResetCells(); }
+        private void ResetCells()
+        {
+            Cells = new int[Level.size * Level.size];
+            foreach (int cell in Level.givens) Cells[cell] = 2;
+        }
+        public bool IsGiven(int cell) => Level.givens.Contains(cell);
+        public bool CanCycle(int cell)
+        {
+            if (cell < 0 || cell >= Cells.Length || IsGiven(cell) || Solved) return false;
+            if (Level.lesson != null && !ExerciseComplete)
+                return !NotePracticed && cell == Level.lesson.exerciseCell;
+            return true;
+        }
         public void Cycle(int cell)
         {
-            if (cell < 0 || cell >= Cells.Length || Solved) return;
-            history.Push((int[])Cells.Clone()); Cells[cell] = (Cells[cell] + 1) % 3;
+            if (!CanCycle(cell)) return;
+            history.Push(Capture()); Cells[cell] = (Cells[cell] + 1) % 3;
+            if (Level.lesson != null && cell == Level.lesson.exerciseCell && Cells[cell] == 1) NotePracticed = true;
         }
-        public void Undo() { if (CanUndo) Cells = history.Pop(); }
+        public void Undo()
+        {
+            if (!CanUndo) return;
+            var previous = history.Pop();
+            bool learnedUndo = Level.lesson != null && Level.lesson.focus == "undo" && NotePracticed &&
+                Cells[Level.lesson.exerciseCell] == 1 && previous.cells[Level.lesson.exerciseCell] == 0;
+            Apply(previous);
+            if (learnedUndo) { NotePracticed = true; UndoPracticed = true; }
+        }
         public void Clear()
         {
-            if (Cells.All(v => v == 0)) return;
-            history.Push((int[])Cells.Clone()); Cells = new int[Cells.Length];
+            if (Cells.Where((v,c) => !IsGiven(c)).All(v => v == 0) && !NotePracticed && !UndoPracticed) return;
+            history.Push(Capture()); ResetCells(); NotePracticed = UndoPracticed = false;
         }
         public bool Restore(int[] cells)
         {
-            if (cells == null || cells.Length != Cells.Length || cells.Any(v => v < 0 || v > 2)) return false;
-            Cells = (int[])cells.Clone(); history.Clear(); return true;
+            return Restore(new QueensBoardState { revision = Level.revision, cells = cells });
+        }
+        public QueensBoardState Capture() => new QueensBoardState {
+            revision = Level.revision, cells = (int[])Cells.Clone(), notePracticed = NotePracticed, undoPracticed = UndoPracticed };
+        public bool Restore(QueensBoardState state)
+        {
+            if (state == null || state.revision != Level.revision || state.cells == null || state.cells.Length != Cells.Length ||
+                state.cells.Any(v => v < 0 || v > 2) || Level.givens.Any(c => state.cells[c] != 2) ||
+                (state.undoPracticed && !state.notePracticed)) return false;
+            Apply(state); history.Clear();
+            // A paused Undo lesson must still have its practice move available to undo.
+            if (Level.lesson != null && Level.lesson.focus == "undo" && NotePracticed && !UndoPracticed)
+            {
+                if (Cells[Level.lesson.exerciseCell] != 1) { NotePracticed = false; return true; }
+                var beforeNote = Capture(); beforeNote.cells[Level.lesson.exerciseCell] = 0; beforeNote.notePracticed = false;
+                history.Push(beforeNote);
+            }
+            return true;
+        }
+        private void Apply(QueensBoardState state)
+        {
+            Cells = (int[])state.cells.Clone(); NotePracticed = state.notePracticed; UndoPracticed = state.undoPracticed;
         }
         public HashSet<int> ConflictCells()
         {
@@ -125,6 +209,7 @@ namespace Queens
         public string Hint(out int highlighted)
         {
             highlighted = -1;
+            if (!ExerciseComplete) return Guidance(out highlighted);
             var bad = ConflictCells();
             if (bad.Count > 0) { highlighted = bad.Min(); return "The outlined queens share a row, column, color, or touch. Remove one before continuing."; }
             var queens = Enumerable.Range(0, Cells.Length).Where(c => Cells[c] == 2).ToArray();
@@ -160,6 +245,38 @@ namespace Queens
                     }
             }
             return Solved ? "Every queen is in harmony. Puzzle complete!" : "Look for a color confined to one row or column. That line belongs to its queen.";
+        }
+        public string Guidance(out int highlighted)
+        {
+            highlighted = -1;
+            var lesson = Level.lesson;
+            if (lesson == null) return Level.introduction;
+            if (!ExerciseComplete)
+            {
+                if (!NotePracticed) { highlighted = lesson.exerciseCell; return lesson.exercisePrompts[0]; }
+                return lesson.exercisePrompts[1];
+            }
+            for (int step = 0; step < lesson.order.Length; step++)
+                if (Cells[lesson.order[step]] != 2)
+                {
+                    if (lesson.showTarget) highlighted = lesson.order[step];
+                    return lesson.prompts[step];
+                }
+            return "All queens are in harmony. Tutorial complete!";
+        }
+        public string ConflictExplanation()
+        {
+            for (int a = 0; a < Cells.Length; a++) if (Cells[a] == 2)
+                for (int b = a + 1; b < Cells.Length; b++) if (Cells[b] == 2 && Level.Conflicts(a,b))
+                {
+                    string pair = Position(a) + " and " + Position(b);
+                    if (Math.Abs(a / Level.size - b / Level.size) == 1 && Math.Abs(a % Level.size - b % Level.size) == 1)
+                        return pair + " touch diagonally. Queens cannot share a corner. Tap to remove one, or use Undo.";
+                    if (a / Level.size == b / Level.size) return pair + " share a row. Each row needs exactly one queen.";
+                    if (a % Level.size == b % Level.size) return pair + " share a column. Each column needs exactly one queen.";
+                    return pair + " share region " + (char)('A' + Level.regions[a]) + ". Each color needs exactly one queen.";
+                }
+            return "";
         }
         private string Position(int cell) => "R" + (cell / Level.size + 1) + " C" + (cell % Level.size + 1);
     }

@@ -1,0 +1,57 @@
+{
+  "id": 3,
+  "revision": 2,
+  "title": "Your First Full Board",
+  "size": 4,
+  "regions": [
+    2,
+    0,
+    2,
+    1,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    1,
+    2,
+    3,
+    3,
+    3
+  ],
+  "solution": [
+    1,
+    7,
+    8,
+    14
+  ],
+  "givens": [],
+  "introduction": "Your first empty board! Start with the one-square region.",
+  "lesson": {
+    "focus": "region",
+    "order": [
+      1,
+      7,
+      8,
+      14
+    ],
+    "prompts": [
+      "Your first empty board! Start with the one-square region.",
+      "Now check row 2. Only one square remains without a conflict.",
+      "Check column 1. Only one square remains for its queen.",
+      "Finish the last color using the remaining row and column."
+    ],
+    "feedback": [
+      "Queen placed: row 1, column 2, and region A each now have their queen.",
+      "Queen placed: row 2, column 4, and region B each now have their queen.",
+      "Queen placed: row 3, column 1, and region C each now have their queen.",
+      "Queen placed: row 4, column 3, and region D each now have their queen."
+    ],
+    "showTarget": true,
+    "anchorCell": -1,
+    "exerciseCell": -1,
+    "exercisePrompts": []
+  }
+}

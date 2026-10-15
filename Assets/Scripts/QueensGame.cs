@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -27,13 +28,16 @@ namespace Queens
         private Text[] marks;
         private CrownGraphic[] crowns;
         private Outline[] outlines;
+        private GameObject[] guideFrames;
         private Button undo, next;
+        private Button[] cellButtons;
+        private int focusCell = -1;
         private bool awarded;
         private int hintCell = -1;
         private Rect lastSafe;
         private Vector2 lastScreen;
-        private const string Prefix = "Queens.v1.";
-        [Serializable] private sealed class SavedBoard { public int[] cells; }
+        public const string SavePrefix = "Queens.v2.";
+        private const string Prefix = SavePrefix;
 
         public static bool Completed(int id) => PlayerPrefs.GetInt(Prefix + "Complete." + id, 0) == 1;
         public static bool Unlocked(int id) => id >= 1 && id <= QueensCampaign.Levels.Length && (id == 1 || Completed(id - 1));
@@ -89,25 +93,35 @@ namespace Queens
         }
         private void BuildLanding()
         {
-            var crown = Box("Royal mark",page,new Vector2(110,90),new Vector2(0,615));
+            var crown = Box("Royal mark",page,new Vector2(75,60),new Vector2(0,710));
             crown.gameObject.AddComponent<CrownGraphic>().color = Accent;
-            Label("A LITTLE LOGIC. A LITTLE ROYALTY.",page,23,new Vector2(900,50),new Vector2(0,515),Accent);
-            Label("Queens",page,100,new Vector2(900,150),new Vector2(0,405),Ink);
-            Label("One queen. Every color.",page,36,new Vector2(900,60),new Vector2(0,280),Ink);
-            Label("Find the harmony in every row, column, and region.",page,26,new Vector2(880,100),new Vector2(0,200),Ink);
-            Label("YOUR FIRST TWO PUZZLES",page,24,new Vector2(840,50),new Vector2(0,65),Accent);
-            for (int i = 0; i < QueensCampaign.Levels.Length; i++)
+            Label("Queens",page,72,new Vector2(900,100),new Vector2(0,610),Ink);
+            Label("Your first kingdom · 10 guided lessons",page,28,new Vector2(900,60),new Vector2(0,525),Accent);
+            Label("Start with only two queens to place.",page,25,new Vector2(900,50),new Vector2(0,470),Ink);
+            var viewport=Box("Level viewport",page,new Vector2(860,875),new Vector2(0,-20));
+            viewport.gameObject.AddComponent<Image>().color=Paper;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var content=Box("Level list",viewport,new Vector2(840,QueensCampaign.Levels.Length*136),Vector2.zero);
+            content.anchorMin=new Vector2(.5f,1);content.anchorMax=new Vector2(.5f,1);content.pivot=new Vector2(.5f,1);
+            var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.viewport=viewport;scroll.content=content;
+            scroll.horizontal=false;scroll.vertical=true;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=40;
+            for(int i=0;i<QueensCampaign.Levels.Length;i++)
             {
-                var level = QueensCampaign.Levels[i]; int id = level.id; bool unlocked = Unlocked(id);
-                float y = -65 - i * 190;
-                var button = MakeButton("",new Vector2(840,155),new Vector2(0,y),()=>OpenLevel(id),unlocked ? Color.white : new Color(.91f,.90f,.88f));
-                button.interactable = unlocked;
-                Label(id.ToString("00"),button.transform,48,new Vector2(120,90),new Vector2(-325,0),Accent);
-                Label(level.title,button.transform,34,new Vector2(490,55),new Vector2(20,30),Ink,TextAnchor.MiddleLeft);
-                Label(level.size + " × " + level.size + "  /  " + (Completed(id) ? "Completed · Play again" : unlocked ? (id == 1 ? "Learn the rules" : "Practice color logic") : "Complete Level 1 to unlock"),button.transform,23,new Vector2(570,50),new Vector2(60,-32),Ink,TextAnchor.MiddleLeft);
+                var level=QueensCampaign.Levels[i];int id=level.id;bool unlocked=Unlocked(id);
+                var button=MakeButton("",new Vector2(840,120),Vector2.zero,()=>OpenLevel(id),unlocked?Color.white:new Color(.91f,.90f,.88f));
+                var rect=button.GetComponent<RectTransform>();rect.SetParent(content,false);
+                rect.anchorMin=rect.anchorMax=new Vector2(.5f,1);rect.anchoredPosition=new Vector2(0,-60-i*136);
+                button.interactable=unlocked;
+                Label(id.ToString("00"),button.transform,40,new Vector2(110,70),new Vector2(-335,0),Accent);
+                Label(level.title,button.transform,29,new Vector2(630,48),new Vector2(70,24),Ink,TextAnchor.MiddleLeft);
+                string detail=Completed(id)?"Completed · Play again":unlocked?
+                    (level.size-level.givens.Length)+" queens to place · "+level.size+" × "+level.size:
+                    "Complete Level "+(id-1).ToString("00")+" to unlock";
+                Label(detail,button.transform,22,new Vector2(630,42),new Vector2(70,-26),Ink,TextAnchor.MiddleLeft);
             }
-            Label("2 available  /  500 planned",page,25,new Vector2(840,50),new Vector2(0,-450),Accent);
-            Label("HOW TO PLAY\nOne queen per row, column, and colored region.\nQueens cannot touch, even at a corner.",page,28,new Vector2(900,165),new Vector2(0,-600),Ink);
+            Canvas.ForceUpdateCanvases();scroll.verticalNormalizedPosition=1;
+            Label(QueensCampaign.Levels.Length+" available  /  "+QueensCampaign.PlannedLevelCount+" planned · Scroll for all lessons",page,24,new Vector2(900,50),new Vector2(0,-505),Accent);
+            Label("HOW TO PLAY\nOne queen per row, column, and color.\nQueens cannot touch, even at a corner.\nQueens marked FIXED are already placed for you.",page,26,new Vector2(900,165),new Vector2(0,-640),Ink);
         }
         public void OpenLevel(int id)
         {
@@ -122,8 +136,8 @@ namespace Queens
             Puzzle = new QueensPuzzle(QueensCampaign.Levels[SelectedLevel - 1]);
             try
             {
-                var saved = JsonUtility.FromJson<SavedBoard>(PlayerPrefs.GetString(Prefix + "Board." + SelectedLevel,"{}"));
-                if (saved != null) Puzzle.Restore(saved.cells);
+                var saved = JsonUtility.FromJson<QueensBoardState>(PlayerPrefs.GetString(Prefix + "Board." + SelectedLevel,"{}"));
+                if (saved != null) Puzzle.Restore(saved);
             }
             catch (ArgumentException) { PlayerPrefs.DeleteKey(Prefix + "Board." + SelectedLevel); }
             MakeButton("‹  Home",new Vector2(190,68),new Vector2(-335,705),Home,Color.white);
@@ -131,12 +145,13 @@ namespace Queens
             Label("LEVEL " + SelectedLevel.ToString("00"),page,23,new Vector2(840,45),new Vector2(0,610),Accent);
             Label(Puzzle.Level.title,page,52,new Vector2(900,80),new Vector2(0,545),Ink);
             Label("One per row · column · color\nNo touching, even diagonally",page,27,new Vector2(900,85),new Vector2(0,450),Ink);
+            focusCell = Puzzle.Level.givens.Length > 0 ? Puzzle.Level.givens[0] : -1;
             BuildBoard();
-            status = Label("",page,28,new Vector2(900,55),new Vector2(0,-475),Accent);
-            message = Label(Puzzle.Level.introduction,page,27,new Vector2(865,85),new Vector2(0,-540),Ink);
+            status = Label("",page,28,new Vector2(900,55),new Vector2(0,-440),Accent);
+            message = Label(Puzzle.Level.introduction,page,25,new Vector2(870,120),new Vector2(0,-520),Ink);
             Label("Tap: empty → X → queen → empty",page,24,new Vector2(900,50),new Vector2(0,-600),Ink);
-            undo = MakeButton("Undo",new Vector2(260,80),new Vector2(-290,-675),()=>{ Puzzle.Undo(); hintCell=-1; message.text=Puzzle.Level.introduction; Changed(); },Color.white);
-            MakeButton("Clear",new Vector2(260,80),new Vector2(0,-675),()=>{ Puzzle.Clear(); awarded=false; hintCell=-1; message.text=Puzzle.Level.introduction; Changed(); },Color.white);
+            undo = MakeButton("Undo",new Vector2(260,80),new Vector2(-290,-675),()=>{ Puzzle.Undo(); focusCell=-1; Changed(); },Color.white);
+            MakeButton("Clear",new Vector2(260,80),new Vector2(0,-675),()=>{ Puzzle.Clear(); awarded=false; focusCell=Puzzle.Level.givens.FirstOrDefault(); Changed(); },Color.white);
             MakeButton("Hint",new Vector2(260,80),new Vector2(290,-675),()=>{ message.text=Puzzle.Hint(out hintCell); Refresh(); },Color.white);
             next = MakeButton("",new Vector2(840,65),new Vector2(0,-755),()=>{
                 if (SelectedLevel < QueensCampaign.Levels.Length) OpenLevel(SelectedLevel+1); else Home();
@@ -146,55 +161,106 @@ namespace Queens
         }
         private void BuildBoard()
         {
-            int n=Puzzle.Level.size; float span=840,cell=span/n;
+            int n=Puzzle.Level.size; float span=780,cell=span/n;
             var board=Box("Board",page,new Vector2(span+8,span+8),new Vector2(0,390-span/2));
             board.gameObject.AddComponent<Image>().color=Ink;
-            cellImages=new Image[n*n]; marks=new Text[n*n]; crowns=new CrownGraphic[n*n]; outlines=new Outline[n*n];
+            guideFrames=new GameObject[n*n];cellButtons=new Button[n*n];cellImages=new Image[n*n]; marks=new Text[n*n]; crowns=new CrownGraphic[n*n]; outlines=new Outline[n*n];
             for(int i=0;i<n*n;i++)
             {
                 int index=i,row=i/n,col=i%n,region=Puzzle.Level.regions[i];
                 var rect=Box("R"+(row+1)+" C"+(col+1),board,new Vector2(cell-2,cell-2),new Vector2(-span/2+cell*(col+.5f),span/2-cell*(row+.5f)));
                 cellImages[i]=rect.gameObject.AddComponent<Image>();cellImages[i].color=Palette[region];
                 var button=rect.gameObject.AddComponent<Button>();button.targetGraphic=cellImages[i];button.transition=Selectable.Transition.None;
-                button.onClick.AddListener(()=>{Puzzle.Cycle(index);hintCell=-1;message.text=Puzzle.Level.introduction;Changed();});
+                cellButtons[i]=button;
+                button.onClick.AddListener(()=>{
+                    int before=Puzzle.Cells[index];Puzzle.Cycle(index);
+                    if(Puzzle.Cells[index]==2 && before!=2)focusCell=index;
+                    string feedback=null;
+                    if(Puzzle.Level.lesson!=null && Puzzle.Cells[index]==2 && before!=2)
+                    {
+                        int step=Array.IndexOf(Puzzle.Level.lesson.order,index);
+                        if(step>=0)feedback=Puzzle.Level.lesson.feedback[step];
+                    }
+                    Changed(feedback);
+                });
                 Label(((char)('A'+region)).ToString(),rect,22,new Vector2(35,35),new Vector2(-cell/2+24,cell/2-24),Ink);
                 marks[i]=Label("×",rect,Mathf.RoundToInt(cell*.42f),new Vector2(cell*.65f,cell*.65f),Vector2.zero,Ink);
                 var crown=Box("Queen",rect,new Vector2(cell*.49f,cell*.40f),Vector2.zero);
                 crowns[i]=crown.gameObject.AddComponent<CrownGraphic>();crowns[i].color=Ink;
+                if(Puzzle.IsGiven(i))
+                    Label("FIXED",rect,17,new Vector2(65,25),new Vector2(cell/2-40,cell/2-22),Ink);
                 outlines[i]=rect.gameObject.AddComponent<Outline>();outlines[i].effectDistance=new Vector2(5,-5);outlines[i].effectColor=new Color(.80f,.12f,.23f);outlines[i].enabled=false;
+                var guide=Box("Guide frame",rect,new Vector2(cell-14,cell-14),Vector2.zero);
+                guideFrames[i]=guide.gameObject;
+                float inset=(cell-14)/2;
+                GuideEdge(guide,new Vector2(cell-14,5),new Vector2(0,inset));
+                GuideEdge(guide,new Vector2(cell-14,5),new Vector2(0,-inset));
+                GuideEdge(guide,new Vector2(5,cell-14),new Vector2(inset,0));
+                GuideEdge(guide,new Vector2(5,cell-14),new Vector2(-inset,0));
                 // Heavier region seams make boundaries legible independently of hue.
                 if(col<n-1 && region!=Puzzle.Level.regions[i+1]) Edge(rect,new Vector2(4,cell),new Vector2(cell/2,0));
                 if(row<n-1 && region!=Puzzle.Level.regions[i+n]) Edge(rect,new Vector2(cell,4),new Vector2(0,-cell/2));
             }
         }
-        private void Edge(Transform parent,Vector2 size,Vector2 pos) { Box("Region seam",parent,size,pos).gameObject.AddComponent<Image>().color=Ink; }
-        private void Changed()
+        private void GuideEdge(Transform parent,Vector2 size,Vector2 pos)
         {
-            if(Puzzle.Solved && !awarded)
+            var line=Box("Guide line",parent,size,pos).gameObject.AddComponent<Image>();
+            line.color=Accent;line.raycastTarget=false;
+        }
+        private void Edge(Transform parent,Vector2 size,Vector2 pos) { Box("Region seam",parent,size,pos).gameObject.AddComponent<Image>().color=Ink; }
+        private void Changed(string feedback=null)
+        {
+            string guidance=Puzzle.Guidance(out hintCell);
+            string conflict=Puzzle.ConflictExplanation();
+            message.text=conflict.Length>0?conflict:feedback==null?guidance:feedback+"\n"+guidance;
+            if(Puzzle.Solved)
             {
-                awarded=true;PlayerPrefs.SetInt(Prefix+"Complete."+SelectedLevel,1);
-                message.text=SelectedLevel==1 ? "Beautifully solved. Your next puzzle is ready." : "Both opening puzzles are complete. More kingdoms will follow.";
+                if(!awarded) { awarded=true;PlayerPrefs.SetInt(Prefix+"Complete."+SelectedLevel,1); }
+                message.text=SelectedLevel<QueensCampaign.Levels.Length?
+                    "Beautifully solved. Your next lesson is ready.":"Your first ten lessons are complete. More kingdoms will follow.";
             }
             Save();Refresh();
+        }
+        private bool LessonFocus(int cell)
+        {
+            var lesson=Puzzle.Level.lesson;if(lesson==null)return false;
+            int anchor=lesson.focus=="touch"||lesson.focus=="diagonal"?lesson.anchorCell:focusCell;
+            if(anchor<0)return false;int n=Puzzle.Level.size;
+            switch(lesson.focus)
+            {
+                case "row":return cell/n==anchor/n;
+                case "column":return cell%n==anchor%n;
+                case "region":return Puzzle.Level.regions[cell]==Puzzle.Level.regions[anchor];
+                case "touch":return Math.Abs(cell/n-anchor/n)<=1 && Math.Abs(cell%n-anchor%n)<=1;
+                case "diagonal":return Math.Abs(cell/n-anchor/n)==Math.Abs(cell%n-anchor%n);
+                default:return false;
+            }
         }
         private void Refresh()
         {
             var conflicts=Puzzle.ConflictCells();
             for(int i=0;i<Puzzle.Cells.Length;i++)
             {
-                marks[i].gameObject.SetActive(Puzzle.Cells[i]==1); crowns[i].gameObject.SetActive(Puzzle.Cells[i]==2);
+                cellImages[i].color=Color.Lerp(Palette[Puzzle.Level.regions[i]],Color.white,LessonFocus(i)?.25f:0);
+                marks[i].gameObject.SetActive(Puzzle.Cells[i]==1);crowns[i].gameObject.SetActive(Puzzle.Cells[i]==2);
+                cellButtons[i].interactable=Puzzle.CanCycle(i);
+                guideFrames[i].SetActive(conflicts.Contains(i)||hintCell==i);
+                foreach(var line in guideFrames[i].GetComponentsInChildren<Image>())
+                    line.color=conflicts.Contains(i)?new Color(.80f,.12f,.23f):Accent;
                 outlines[i].enabled=conflicts.Contains(i)||hintCell==i;
                 outlines[i].effectColor=conflicts.Contains(i)?new Color(.80f,.12f,.23f):Accent;
             }
-            status.text=Puzzle.Solved ? "All queens in harmony" : conflicts.Count>0 ? "Rule conflict · check outlined queens" : Puzzle.QueenCount+" / "+Puzzle.Level.size+" queens placed";
-            undo.interactable=Puzzle.CanUndo;
-            next.gameObject.SetActive(Puzzle.Solved);
-            next.GetComponentInChildren<Text>().text=SelectedLevel<QueensCampaign.Levels.Length ? "Continue to Level 02  →" : "Back to your puzzles  →";
+            int total=Puzzle.Level.size-Puzzle.Level.givens.Length;
+            status.text=Puzzle.Solved?"All queens in harmony":conflicts.Count>0?"Rule conflict · use Undo or remove a queen":
+                Puzzle.PlayerQueenCount+" / "+total+" queens placed by you"+(Puzzle.Level.givens.Length>0?" · "+Puzzle.Level.givens.Length+" fixed":"");
+            undo.interactable=Puzzle.CanUndo;next.gameObject.SetActive(Puzzle.Solved);
+            next.GetComponentInChildren<Text>().text=SelectedLevel<QueensCampaign.Levels.Length?
+                "Continue to Level "+(SelectedLevel+1).ToString("00")+"  →":"Back to your lessons  →";
         }
         private void Save()
         {
             if(Puzzle==null)return;
-            PlayerPrefs.SetString(Prefix+"Board."+Puzzle.Level.id,JsonUtility.ToJson(new SavedBoard {cells=Puzzle.Cells}));PlayerPrefs.Save();
+            PlayerPrefs.SetString(Prefix+"Board."+Puzzle.Level.id,JsonUtility.ToJson(Puzzle.Capture()));PlayerPrefs.Save();
         }
         private void OnApplicationPause(bool paused) { if(paused)Save(); }
         private void OnApplicationQuit() { Save(); }

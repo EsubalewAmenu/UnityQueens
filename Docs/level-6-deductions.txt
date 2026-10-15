@@ -1,0 +1,2 @@
+Only R2 C4 remains in row 2. Place its queen there.
+Only R3 C1 remains in row 3. Place its queen there.

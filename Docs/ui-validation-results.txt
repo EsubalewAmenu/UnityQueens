@@ -1,0 +1,1 @@
+PASS: all 10 lessons completed using their cell and exercise buttons. Next-level unlocking, fixed-queen buttons, Undo exercise, scrolling to Level 10, and crown geometry checked. Progress restored after validation.

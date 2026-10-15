@@ -1,40 +1,56 @@
 {
   "id": 2,
-  "title": "Color Logic",
-  "size": 5,
+  "revision": 2,
+  "title": "Three Crowns to Place",
+  "size": 4,
   "regions": [
     2,
     2,
-    0,
-    0,
-    1,
+    2,
+    2,
+    2,
     2,
     2,
     0,
-    0,
-    1,
-    2,
-    2,
-    2,
-    3,
-    1,
-    4,
-    2,
-    2,
     3,
     3,
-    4,
-    2,
-    2,
-    2,
-    3
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
   ],
   "solution": [
-    2,
-    9,
-    11,
-    18,
-    20
+    1,
+    7,
+    8,
+    14
   ],
-  "introduction": "Two colors each occupy a single column. Reserve those columns first."
+  "givens": [
+    8
+  ],
+  "introduction": "One queen is already placed. Find the one-square lavender region; tap twice to place its queen.",
+  "lesson": {
+    "focus": "region",
+    "order": [
+      7,
+      1,
+      14
+    ],
+    "prompts": [
+      "One queen is already placed. Find the one-square lavender region; tap twice to place its queen.",
+      "Lavender is filled. Look for the only available square in mint C.",
+      "Two columns are now taken. Find the last available square in coral B."
+    ],
+    "feedback": [
+      "Queen placed: row 2, column 4, and region A each now have their queen.",
+      "Queen placed: row 1, column 2, and region C each now have their queen.",
+      "Queen placed: row 4, column 3, and region B each now have their queen."
+    ],
+    "showTarget": false,
+    "anchorCell": -1,
+    "exerciseCell": -1,
+    "exercisePrompts": []
+  }
 }

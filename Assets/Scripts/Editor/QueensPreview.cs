@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEditor;
@@ -10,10 +11,10 @@ namespace Queens.Editor
 {
     public static class QueensPreview
     {
-        [MenuItem("Tools/Queens/Render Opening Previews")]
+        [MenuItem("Tools/Queens/Render Tutorial Previews")]
         public static void Render()
         {
-            var keys=new[]{"Queens.v1.Complete.1","Queens.v1.Complete.2","Queens.v1.Board.1","Queens.v1.Board.2"};
+            var keys=QueensCampaign.Levels.SelectMany(l=>new[]{QueensGame.SavePrefix+"Complete."+l.id,QueensGame.SavePrefix+"Board."+l.id}).ToArray();
             var existed=new HashSet<string>();var boards=new Dictionary<string,string>();var completions=new Dictionary<string,int>();
             foreach(var key in keys)
             {
@@ -26,8 +27,16 @@ namespace Queens.Editor
             try
             {
                 foreach(var key in keys)PlayerPrefs.DeleteKey(key);
-                Capture(false,1,"landing");Capture(true,1,"level-1");
-                Capture(true,1,"level-1-solved",true);Capture(true,2,"level-2");
+                Capture(false,1,"landing");
+                foreach(var level in QueensCampaign.Levels)
+                {
+                    if(!QueensGame.Unlocked(level.id))throw new Exception("Previous UI completion did not unlock "+level.id);
+                    Capture(true,level.id,"level-"+level.id);
+                    if(level.id==1||level.id==10)Capture(true,level.id,"level-"+level.id+"-practice",false,false,true);
+                    Capture(true,level.id,"level-"+level.id+"-solved",true);
+                }
+                Capture(false,1,"landing-all-lessons",false,true);
+                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all 10 lessons completed using their cell and exercise buttons. Next-level unlocking, fixed-queen buttons, Undo exercise, scrolling to Level 10, and crown geometry checked. Progress restored after validation.\n");
             }
             finally
             {
@@ -39,7 +48,12 @@ namespace Queens.Editor
                 property.SetValue(null,selected);PlayerPrefs.Save();
             }
         }
-        private static void Capture(bool gameplay,int id,string name,bool solve=false)
+        private static Button CellButton(GameObject root,QueensLevel level,int cell)
+        {
+            string cellName="R"+(cell/level.size+1)+" C"+(cell%level.size+1);
+            return Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name==cellName);
+        }
+        private static void Capture(bool gameplay,int id,string name,bool solve=false,bool scrollBottom=false,bool practice=false)
         {
             typeof(QueensGame).GetProperty("SelectedLevel").SetValue(null,id);
             var root=new GameObject("Preview");var game=root.AddComponent<QueensGame>();
@@ -48,15 +62,48 @@ namespace Queens.Editor
             try
             {
                 game.Build(gameplay);
-                if(solve)
+                if(gameplay)
                 {
-                    foreach(int cell in game.Puzzle.Level.solution)
+                    foreach(int given in game.Puzzle.Level.givens)
                     {
-                        string cellName="R"+(cell/game.Puzzle.Level.size+1)+" C"+(cell%game.Puzzle.Level.size+1);
-                        var button=Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name==cellName);
-                        button.onClick.Invoke();button.onClick.Invoke();
+                        var fixedButton=CellButton(root,game.Puzzle.Level,given);
+                        if(fixedButton.interactable)throw new Exception("Fixed queen button is editable.");
+                        fixedButton.onClick.Invoke();
+                        if(game.Puzzle.Cells[given]!=2)throw new Exception("Fixed queen changed through UI.");
                     }
-                    if(!game.Puzzle.Solved||!QueensGame.Unlocked(2))throw new Exception("UI interaction failed to complete and unlock Level 2.");
+                    if(practice)
+                    {
+                        int target=id==10?game.Puzzle.Level.lesson.exerciseCell:game.Puzzle.Level.lesson.order[0];
+                        CellButton(root,game.Puzzle.Level,target).onClick.Invoke();
+                        if(id!=10)CellButton(root,game.Puzzle.Level,target).onClick.Invoke();
+                    }
+                    if(solve)
+                    {
+                        if(!game.Puzzle.ExerciseComplete)
+                        {
+                            if(!game.Puzzle.NotePracticed)
+                                CellButton(root,game.Puzzle.Level,game.Puzzle.Level.lesson.exerciseCell).onClick.Invoke();
+                            if(game.Puzzle.Level.lesson.focus=="undo")
+                                Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Undo button").onClick.Invoke();
+                        }
+                        foreach(int cell in game.Puzzle.Level.lesson.order)
+                        {
+                            if(game.Puzzle.Cells[cell]==2)continue;
+                            var button=CellButton(root,game.Puzzle.Level,cell);
+                            button.onClick.Invoke();button.onClick.Invoke();
+                        }
+                        if(!game.Puzzle.Solved||!QueensGame.Completed(id))throw new Exception("UI tutorial did not complete: "+id);
+                        if(id<QueensCampaign.Levels.Length&&!QueensGame.Unlocked(id+1))throw new Exception("Next level not unlocked: "+id);
+                        var next=Array.Find(root.GetComponentsInChildren<Button>(),b=>b.GetComponentInChildren<Text>()?.text.StartsWith("Continue to Level ")==true);
+                        if(id<QueensCampaign.Levels.Length&&(next==null||!next.GetComponentInChildren<Text>().text.Contains((id+1).ToString("00"))))
+                            throw new Exception("Continue label has wrong destination: "+id);
+                    }
+                }
+                else if(scrollBottom)
+                {
+                    Canvas.ForceUpdateCanvases();var scroll=root.GetComponentInChildren<ScrollRect>();scroll.verticalNormalizedPosition=0;
+                    if(!root.GetComponentsInChildren<Button>().Any(b=>b.GetComponentsInChildren<Text>().Any(t=>t.text=="10")))
+                        throw new Exception("Level 10 missing from chooser.");
                 }
                 var canvas=root.GetComponentInChildren<Canvas>();canvas.renderMode=RenderMode.WorldSpace;
                 var rect=canvas.GetComponent<RectTransform>();rect.sizeDelta=new Vector2(1000,1600);rect.position=Vector3.zero;rect.localScale=Vector3.one;

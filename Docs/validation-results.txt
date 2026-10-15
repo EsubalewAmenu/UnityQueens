@@ -1,1 +1,1 @@
-PASS: 56 assertions. Both boards are connected, uniquely solvable, and solvable by rule deductions without guessing.
+PASS: 278 assertions. All 10 tutorial boards are connected, uniquely solvable, and solvable by direct deductions. Fixed queens, exercises, Undo/Clear, save revisions, and reloads validated.

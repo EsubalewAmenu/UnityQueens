@@ -1,0 +1,3 @@
+Only R1 C2 remains in row 1. Place its queen there.
+Only R5 C3 remains in region E. Place its queen there.
+Only R4 C5 remains in row 4. Place its queen there.

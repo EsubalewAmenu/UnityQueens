@@ -1,0 +1,59 @@
+{
+  "id": 10,
+  "revision": 2,
+  "title": "Undo and Try Again",
+  "size": 4,
+  "regions": [
+    2,
+    0,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    2,
+    2,
+    3,
+    3
+  ],
+  "solution": [
+    1,
+    7,
+    8,
+    14
+  ],
+  "givens": [
+    14
+  ],
+  "introduction": "Practice only: tap the highlighted legal square once to make an X. This is a note we will undo, not a deduction.",
+  "lesson": {
+    "focus": "undo",
+    "order": [
+      1,
+      7,
+      8
+    ],
+    "prompts": [
+      "The note is gone. Tap twice to place the queen on that legal square.",
+      "Now use the next row single to place its queen.",
+      "Finish the last unfilled row and color."
+    ],
+    "feedback": [
+      "Queen placed: row 1, column 2, and region A each now have their queen.",
+      "Queen placed: row 2, column 4, and region B each now have their queen.",
+      "Queen placed: row 3, column 1, and region C each now have their queen."
+    ],
+    "showTarget": false,
+    "anchorCell": -1,
+    "exerciseCell": 1,
+    "exercisePrompts": [
+      "Practice only: tap the highlighted legal square once to make an X. This is a note we will undo, not a deduction.",
+      "Notes can be revised. Press Undo to remove the practice X."
+    ]
+  }
+}
