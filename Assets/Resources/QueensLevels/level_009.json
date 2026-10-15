@@ -1,7 +1,7 @@
 {
   "id": 9,
-  "revision": 2,
-  "title": "Make Your First X",
+  "revision": 3,
+  "title": "Mint Paths",
   "size": 4,
   "regions": [
     2,
@@ -27,32 +27,7 @@
     8,
     14
   ],
-  "givens": [
-    7
-  ],
-  "introduction": "First, tap R1 C4 once to mark X. Its column already contains a queen.",
-  "lesson": {
-    "focus": "mark",
-    "order": [
-      1,
-      8,
-      14
-    ],
-    "prompts": [
-      "X is just your note. Find the only square in the starting region and tap twice for its queen.",
-      "Use the taken rows and columns to find the next queen.",
-      "Complete the final color."
-    ],
-    "feedback": [
-      "Queen placed: row 1, column 2, and region A each now have their queen.",
-      "Queen placed: row 3, column 1, and region C each now have their queen.",
-      "Queen placed: row 4, column 3, and region D each now have their queen."
-    ],
-    "showTarget": false,
-    "anchorCell": -1,
-    "exerciseCell": 3,
-    "exercisePrompts": [
-      "First, tap R1 C4 once to mark X. Its column already contains a queen."
-    ]
-  }
+  "givens": [],
+  "introduction": "Place one queen in every row, column, and color.",
+  "tutorial": false
 }

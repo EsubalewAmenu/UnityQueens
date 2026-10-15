@@ -1,7 +1,7 @@
 {
   "id": 6,
-  "revision": 2,
-  "title": "Every Color Counts",
+  "revision": 3,
+  "title": "Soft Borders",
   "size": 4,
   "regions": [
     2,
@@ -27,28 +27,7 @@
     8,
     14
   ],
-  "givens": [
-    1,
-    14
-  ],
-  "introduction": "A queen fills its entire color, even across different rows. Finish the next unfilled region.",
-  "lesson": {
-    "focus": "region",
-    "order": [
-      7,
-      8
-    ],
-    "prompts": [
-      "A queen fills its entire color, even across different rows. Finish the next unfilled region.",
-      "That whole color is filled. Complete the final unfilled region."
-    ],
-    "feedback": [
-      "Queen placed: row 2, column 4, and region B each now have their queen.",
-      "Queen placed: row 3, column 1, and region C each now have their queen."
-    ],
-    "showTarget": true,
-    "anchorCell": -1,
-    "exerciseCell": -1,
-    "exercisePrompts": []
-  }
+  "givens": [],
+  "introduction": "Place one queen in every row, column, and color.",
+  "tutorial": false
 }

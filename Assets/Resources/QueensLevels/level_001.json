@@ -50,5 +50,6 @@
     "anchorCell": -1,
     "exerciseCell": -1,
     "exercisePrompts": []
-  }
+  },
+  "tutorial": true
 }

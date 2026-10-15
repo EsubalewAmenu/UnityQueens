@@ -11,7 +11,7 @@ namespace Queens.Editor
 {
     public static class QueensPreview
     {
-        [MenuItem("Tools/Queens/Render Tutorial Previews")]
+        [MenuItem("Tools/Queens/Render Campaign Previews")]
         public static void Render()
         {
             var keys=QueensCampaign.Levels.SelectMany(l=>new[]{QueensGame.SavePrefix+"Complete."+l.id,QueensGame.SavePrefix+"Board."+l.id}).ToArray();
@@ -21,22 +21,24 @@ namespace Queens.Editor
                 if(PlayerPrefs.HasKey(key))existed.Add(key);
                 if(key.Contains("Board"))boards[key]=PlayerPrefs.GetString(key);else completions[key]=PlayerPrefs.GetInt(key);
             }
+            bool walletExisted=PlayerPrefs.HasKey(QueensHintWallet.Key);int wallet=QueensHintWallet.Credits;
             int selected=QueensGame.SelectedLevel;
             var property=typeof(QueensGame).GetProperty("SelectedLevel",BindingFlags.Public|BindingFlags.Static);
             Directory.CreateDirectory("Docs/Previews");
             try
             {
-                foreach(var key in keys)PlayerPrefs.DeleteKey(key);
+                foreach(var key in keys)PlayerPrefs.DeleteKey(key);PlayerPrefs.SetInt(QueensHintWallet.Key,0);
                 Capture(false,1,"landing");
                 foreach(var level in QueensCampaign.Levels)
                 {
                     if(!QueensGame.Unlocked(level.id))throw new Exception("Previous UI completion did not unlock "+level.id);
                     Capture(true,level.id,"level-"+level.id);
-                    if(level.id==1||level.id==10)Capture(true,level.id,"level-"+level.id+"-practice",false,false,true);
+                    if(level.id==5)Capture(true,level.id,"level-5-hint-offer",false,false,false,true);
+                    if(level.id==1)Capture(true,level.id,"level-"+level.id+"-practice",false,false,true);
                     Capture(true,level.id,"level-"+level.id+"-solved",true);
                 }
                 Capture(false,1,"landing-all-lessons",false,true);
-                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all 10 lessons completed using their cell and exercise buttons. Next-level unlocking, fixed-queen buttons, Undo exercise, scrolling to Level 10, and crown geometry checked. Progress restored after validation.\n");
+                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all 10 puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to Level 10, and crown geometry checked. Progress restored after validation.\n");
             }
             finally
             {
@@ -45,6 +47,7 @@ namespace Queens.Editor
                     if(!existed.Contains(key))PlayerPrefs.DeleteKey(key);
                     else if(key.Contains("Board"))PlayerPrefs.SetString(key,boards[key]);else PlayerPrefs.SetInt(key,completions[key]);
                 }
+                if(walletExisted)PlayerPrefs.SetInt(QueensHintWallet.Key,wallet);else PlayerPrefs.DeleteKey(QueensHintWallet.Key);
                 property.SetValue(null,selected);PlayerPrefs.Save();
             }
         }
@@ -53,7 +56,7 @@ namespace Queens.Editor
             string cellName="R"+(cell/level.size+1)+" C"+(cell%level.size+1);
             return Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name==cellName);
         }
-        private static void Capture(bool gameplay,int id,string name,bool solve=false,bool scrollBottom=false,bool practice=false)
+        private static void Capture(bool gameplay,int id,string name,bool solve=false,bool scrollBottom=false,bool practice=false,bool hintOffer=false)
         {
             typeof(QueensGame).GetProperty("SelectedLevel").SetValue(null,id);
             var root=new GameObject("Preview");var game=root.AddComponent<QueensGame>();
@@ -71,6 +74,25 @@ namespace Queens.Editor
                         fixedButton.onClick.Invoke();
                         if(game.Puzzle.Cells[given]!=2)throw new Exception("Fixed queen changed through UI.");
                     }
+                    if(hintOffer)
+                    {
+                        var hint=Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Hint button");hint.onClick.Invoke();
+                        var offer=root.GetComponentsInChildren<Transform>().First(t=>t.name=="Hint credits overlay");
+                        if(!offer.gameObject.activeSelf||QueensHintWallet.Credits!=0)throw new Exception("Paid hint must offer voluntary reward at zero balance.");
+                        var watch=Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Watch ad · Get 3 hints button");
+                        watch.onClick.Invoke();QueensAds.Instance.FinishEditorAd(false);
+                        if(QueensHintWallet.Credits!=0||game.Puzzle.QueenCount!=0)throw new Exception("Cancelled reward changed the puzzle or wallet.");
+                        watch.onClick.Invoke();QueensAds.Instance.FinishEditorAd(true);
+                        if(QueensHintWallet.Credits!=2||offer.gameObject.activeSelf)throw new Exception("Completed reward should grant 3 and spend 1 for the requested hint.");
+                        hint.onClick.Invoke();
+                        if(QueensHintWallet.Credits!=2)throw new Exception("Repeated hint on same board charged again.");
+                        // Capture the clear offer without a fullscreen simulation covering it.
+                        PlayerPrefs.SetInt(QueensHintWallet.Key,0);
+                        Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Clear button").onClick.Invoke();
+                        // A no-op clear leaves the same paid hint free; change one note to create a new hint request.
+                        CellButton(root,game.Puzzle.Level,0).onClick.Invoke();hint.onClick.Invoke();
+                        if(!offer.gameObject.activeSelf)throw new Exception("New hint with no credits must offer reward.");
+                    }
                     if(practice)
                     {
                         int target=id==10?game.Puzzle.Level.lesson.exerciseCell:game.Puzzle.Level.lesson.order[0];
@@ -86,13 +108,13 @@ namespace Queens.Editor
                             if(game.Puzzle.Level.lesson.focus=="undo")
                                 Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Undo button").onClick.Invoke();
                         }
-                        foreach(int cell in game.Puzzle.Level.lesson.order)
+                        foreach(int cell in (game.Puzzle.Level.lesson==null?game.Puzzle.Level.solution:game.Puzzle.Level.lesson.order))
                         {
                             if(game.Puzzle.Cells[cell]==2)continue;
                             var button=CellButton(root,game.Puzzle.Level,cell);
                             button.onClick.Invoke();button.onClick.Invoke();
                         }
-                        if(!game.Puzzle.Solved||!QueensGame.Completed(id))throw new Exception("UI tutorial did not complete: "+id);
+                        if(!game.Puzzle.Solved||!QueensGame.Completed(id))throw new Exception("UI puzzle did not complete: "+id);
                         if(id<QueensCampaign.Levels.Length&&!QueensGame.Unlocked(id+1))throw new Exception("Next level not unlocked: "+id);
                         var next=Array.Find(root.GetComponentsInChildren<Button>(),b=>b.GetComponentInChildren<Text>()?.text.StartsWith("Continue to Level ")==true);
                         if(id<QueensCampaign.Levels.Length&&(next==null||!next.GetComponentInChildren<Text>().text.Contains((id+1).ToString("00"))))
@@ -109,6 +131,11 @@ namespace Queens.Editor
                 var rect=canvas.GetComponent<RectTransform>();rect.sizeDelta=new Vector2(1000,1600);rect.position=Vector3.zero;rect.localScale=Vector3.one;
                 var safe=rect.Find("Safe area").GetComponent<RectTransform>();safe.anchorMin=Vector2.zero;safe.anchorMax=Vector2.one;safe.offsetMin=safe.offsetMax=Vector2.zero;
                 var page=safe.Find("Page").GetComponent<RectTransform>();page.localScale=Vector3.one;
+                if(gameplay&&QueensAdPolicy.Eligible(id))
+                {
+                    safe.offsetMax=new Vector2(0,-120);page.localScale=Vector3.one*.925f;
+                    var strip=rect.Find("Ad strip").GetComponent<RectTransform>();strip.sizeDelta=new Vector2(0,120);
+                }
                 canvas.GetComponent<CanvasScaler>().enabled=false;canvas.worldCamera=camera;
                 camera.transform.position=new Vector3(0,0,-10);camera.orthographic=true;camera.orthographicSize=800;camera.aspect=.625f;
                 camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.98f,.97f,.94f);camera.targetTexture=texture;

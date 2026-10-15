@@ -1,0 +1,11 @@
+{
+  "useTestAds": true,
+  "androidBanner": "",
+  "androidInterstitial": "",
+  "androidRewarded": "",
+  "iosBanner": "",
+  "iosInterstitial": "",
+  "iosRewarded": "",
+  "underAgeOfConsent": false,
+  "childDirected": false
+}

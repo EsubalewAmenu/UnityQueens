@@ -29,7 +29,15 @@ namespace Queens
         private CrownGraphic[] crowns;
         private Outline[] outlines;
         private GameObject[] guideFrames;
-        private Button undo, next;
+        private Button undo, next, privacy, watchReward;
+        private QueensAds ads;
+        private RectTransform bannerStrip;
+        private CanvasGroup pageInput;
+        private GameObject creditOverlay;
+        private Text creditText;
+        private float lastBannerPixels;
+        private int paidHintCell=-1;
+        private string paidHintText, paidHintBoard;
         private Button[] cellButtons;
         private int focusCell = -1;
         private bool awarded;
@@ -76,17 +84,38 @@ namespace Queens
             safe = Box("Safe area", canvasRect, Vector2.zero, Vector2.zero);
             page = Box("Page", safe, new Vector2(1000,1600), Vector2.zero);
             Canvas.ForceUpdateCanvases(); Layout();
+            pageInput=page.gameObject.AddComponent<CanvasGroup>();
+            ads=QueensAds.Instance;ads.Changed+=AdsChanged;ads.Enter(gameplay?SelectedLevel:0);
+            bannerStrip=Box("Ad strip",canvasRect,Vector2.zero,Vector2.zero);
+            bannerStrip.gameObject.AddComponent<Image>().color=Paper;
+            bannerStrip.anchorMin=new Vector2(0,1);bannerStrip.anchorMax=Vector2.one;bannerStrip.pivot=new Vector2(.5f,1);
+#if UNITY_EDITOR
+            var bannerLabel=Label("TEST BANNER · Editor simulation",bannerStrip,20,new Vector2(900,60),Vector2.zero,Ink);
+            bannerLabel.rectTransform.anchorMin=Vector2.zero;bannerLabel.rectTransform.anchorMax=Vector2.one;
+            bannerLabel.rectTransform.offsetMin=bannerLabel.rectTransform.offsetMax=Vector2.zero;
+#endif
             if (gameplay) BuildPuzzle(); else BuildLanding();
+            privacy=MakeButton("Ad privacy",new Vector2(200,50),new Vector2(320,710),()=>ads.ShowPrivacyOptions(text=>{if(message!=null)message.text=text;}),Color.white);
+            AdsChanged();
         }
         private void Update()
         {
-            if (lastSafe != Screen.safeArea || lastScreen != new Vector2(Screen.width,Screen.height)) Layout();
+            if (lastSafe != Screen.safeArea || lastScreen != new Vector2(Screen.width,Screen.height) || (ads!=null&&lastBannerPixels!=ads.BannerReservedPixels)) Layout();
         }
         private void Layout()
         {
             lastSafe = Screen.safeArea; lastScreen = new Vector2(Screen.width,Screen.height);
             if (Screen.width == 0 || Screen.height == 0) return;
-            safe.anchorMin = lastSafe.position / lastScreen; safe.anchorMax = (lastSafe.position + lastSafe.size) / lastScreen;
+            var usable=lastSafe;
+            lastBannerPixels=ads==null?0:ads.BannerReservedPixels;
+            if(lastBannerPixels>0)usable.yMax=Mathf.Min(usable.yMax,Screen.height-lastBannerPixels);
+            safe.anchorMin = usable.position / lastScreen; safe.anchorMax = (usable.position + usable.size) / lastScreen;
+            if(bannerStrip!=null)
+            {
+                float height=lastBannerPixels*canvasRect.rect.height/Screen.height;
+                bannerStrip.sizeDelta=new Vector2(0,height);bannerStrip.anchoredPosition=Vector2.zero;
+                bannerStrip.gameObject.SetActive(lastBannerPixels>0);
+            }
             safe.offsetMin = safe.offsetMax = Vector2.zero;
             Canvas.ForceUpdateCanvases();
             page.localScale = Vector3.one * Mathf.Min(safe.rect.width / 1000, safe.rect.height / 1600);
@@ -96,7 +125,7 @@ namespace Queens
             var crown = Box("Royal mark",page,new Vector2(75,60),new Vector2(0,710));
             crown.gameObject.AddComponent<CrownGraphic>().color = Accent;
             Label("Queens",page,72,new Vector2(900,100),new Vector2(0,610),Ink);
-            Label("Your first kingdom · 10 guided lessons",page,28,new Vector2(900,60),new Vector2(0,525),Accent);
+            Label("Your first kingdom · 10 puzzles",page,28,new Vector2(900,60),new Vector2(0,525),Accent);
             Label("Start with only two queens to place.",page,25,new Vector2(900,50),new Vector2(0,470),Ink);
             var viewport=Box("Level viewport",page,new Vector2(860,875),new Vector2(0,-20));
             viewport.gameObject.AddComponent<Image>().color=Paper;
@@ -115,21 +144,21 @@ namespace Queens
                 Label(id.ToString("00"),button.transform,40,new Vector2(110,70),new Vector2(-335,0),Accent);
                 Label(level.title,button.transform,29,new Vector2(630,48),new Vector2(70,24),Ink,TextAnchor.MiddleLeft);
                 string detail=Completed(id)?"Completed · Play again":unlocked?
-                    (level.size-level.givens.Length)+" queens to place · "+level.size+" × "+level.size:
+                    (level.lesson!=null?"Tutorial · ":"")+(level.size-level.givens.Length)+" queens to place · "+level.size+" × "+level.size:
                     "Complete Level "+(id-1).ToString("00")+" to unlock";
                 Label(detail,button.transform,22,new Vector2(630,42),new Vector2(70,-26),Ink,TextAnchor.MiddleLeft);
             }
             Canvas.ForceUpdateCanvases();scroll.verticalNormalizedPosition=1;
-            Label(QueensCampaign.Levels.Length+" available  /  "+QueensCampaign.PlannedLevelCount+" planned · Scroll for all lessons",page,24,new Vector2(900,50),new Vector2(0,-505),Accent);
+            Label(QueensCampaign.Levels.Length+" available  /  "+QueensCampaign.PlannedLevelCount+" planned · Scroll for all levels",page,24,new Vector2(900,50),new Vector2(0,-505),Accent);
             Label("HOW TO PLAY\nOne queen per row, column, and color.\nQueens cannot touch, even at a corner.\nQueens marked FIXED are already placed for you.",page,26,new Vector2(900,165),new Vector2(0,-640),Ink);
         }
         public void OpenLevel(int id)
         {
-            if (!Unlocked(id)) return;
+            if (!Unlocked(id) || (ads!=null&&ads.Busy)) return;
             Save(); SelectedLevel = id; PlayerPrefs.SetInt(Prefix + "Selected",id); PlayerPrefs.Save();
             SceneManager.LoadScene("Gameplay");
         }
-        private void Home() { Save(); SceneManager.LoadScene("Landing_Page"); }
+        private void Home() { if(ads!=null&&ads.Busy)return;Save(); SceneManager.LoadScene("Landing_Page"); }
         private void BuildPuzzle()
         {
             if (!Unlocked(SelectedLevel)) SelectedLevel = 1;
@@ -152,11 +181,13 @@ namespace Queens
             Label("Tap: empty → X → queen → empty",page,24,new Vector2(900,50),new Vector2(0,-600),Ink);
             undo = MakeButton("Undo",new Vector2(260,80),new Vector2(-290,-675),()=>{ Puzzle.Undo(); focusCell=-1; Changed(); },Color.white);
             MakeButton("Clear",new Vector2(260,80),new Vector2(0,-675),()=>{ Puzzle.Clear(); awarded=false; focusCell=Puzzle.Level.givens.FirstOrDefault(); Changed(); },Color.white);
-            MakeButton("Hint",new Vector2(260,80),new Vector2(290,-675),()=>{ message.text=Puzzle.Hint(out hintCell); Refresh(); },Color.white);
+            MakeButton("Hint",new Vector2(260,80),new Vector2(290,-675),RequestHint,Color.white);
             next = MakeButton("",new Vector2(840,65),new Vector2(0,-755),()=>{
                 if (SelectedLevel < QueensCampaign.Levels.Length) OpenLevel(SelectedLevel+1); else Home();
             },Accent);
             next.GetComponentInChildren<Text>().color=Color.white;
+            BuildCreditPanel();
+            awarded=Puzzle.Solved&&Completed(SelectedLevel);
             Changed();
         }
         private void BuildBoard()
@@ -215,9 +246,13 @@ namespace Queens
             message.text=conflict.Length>0?conflict:feedback==null?guidance:feedback+"\n"+guidance;
             if(Puzzle.Solved)
             {
-                if(!awarded) { awarded=true;PlayerPrefs.SetInt(Prefix+"Complete."+SelectedLevel,1); }
+                if(!awarded)
+                {
+                    awarded=true;PlayerPrefs.SetInt(Prefix+"Complete."+SelectedLevel,1);PlayerPrefs.Save();
+                    if(Application.isPlaying)ads.ShowCompletion(SelectedLevel,null);
+                }
                 message.text=SelectedLevel<QueensCampaign.Levels.Length?
-                    "Beautifully solved. Your next lesson is ready.":"Your first ten lessons are complete. More kingdoms will follow.";
+                    "Beautifully solved. Your next puzzle is ready.":"Your first ten puzzles are complete. More kingdoms will follow.";
             }
             Save();Refresh();
         }
@@ -255,7 +290,53 @@ namespace Queens
                 Puzzle.PlayerQueenCount+" / "+total+" queens placed by you"+(Puzzle.Level.givens.Length>0?" · "+Puzzle.Level.givens.Length+" fixed":"");
             undo.interactable=Puzzle.CanUndo;next.gameObject.SetActive(Puzzle.Solved);
             next.GetComponentInChildren<Text>().text=SelectedLevel<QueensCampaign.Levels.Length?
-                "Continue to Level "+(SelectedLevel+1).ToString("00")+"  →":"Back to your lessons  →";
+                "Continue to Level "+(SelectedLevel+1).ToString("00")+"  →":"Back to your puzzles  →";
+        }
+        private void RequestHint()
+        {
+            if(ads.Busy||Puzzle.Solved)return;
+            int target;string text=Puzzle.Hint(out target);
+            bool cached=target==paidHintCell&&text==paidHintText&&paidHintBoard==string.Join(",",Puzzle.Cells);
+            // Rule-error feedback never costs a credit. A new actionable hint costs one from Level 5.
+            if(target<0||cached||QueensHintWallet.TrySpend(SelectedLevel))
+            {
+                hintCell=target;message.text=text;
+                if(target>=0){paidHintCell=target;paidHintText=text;paidHintBoard=string.Join(",",Puzzle.Cells);}
+                Refresh();return;
+            }
+            creditOverlay.SetActive(true);AdsChanged();
+        }
+        private void BuildCreditPanel()
+        {
+            var overlay=Box("Hint credits overlay",page,new Vector2(1000,1600),Vector2.zero);
+            overlay.gameObject.AddComponent<Image>().color=new Color(.10f,.08f,.15f,.75f);creditOverlay=overlay.gameObject;
+            var panel=Box("Hint credits",overlay,new Vector2(900,440),Vector2.zero);panel.gameObject.AddComponent<Image>().color=Paper;
+            Label("Need a hint?",panel,42,new Vector2(800,70),new Vector2(0,140),Ink);
+            creditText=Label("",panel,27,new Vector2(800,115),new Vector2(0,40),Ink);
+            watchReward=MakeButton("Watch ad · Get 3 hints",new Vector2(760,75),new Vector2(0,-75),()=>{
+                if(!ads.ShowReward(RewardPlacement.Hint,earned=>{
+                    if(this==null)return;
+                    if(earned){creditOverlay.SetActive(false);RequestHint();}
+                    else{creditText.text="No reward earned. You can keep playing or try again.";}
+                }))creditText.text="No ad available right now. Please try again later.";
+            },Accent);
+            watchReward.GetComponent<RectTransform>().SetParent(panel,false);watchReward.GetComponentInChildren<Text>().color=Color.white;
+            var cancel=MakeButton("Keep playing",new Vector2(400,60),new Vector2(0,-165),()=>creditOverlay.SetActive(false),Color.white);
+            cancel.GetComponent<RectTransform>().SetParent(panel,false);creditOverlay.SetActive(false);
+        }
+        private void AdsChanged()
+        {
+            if(this==null||ads==null)return;
+            if(pageInput!=null)pageInput.interactable=!ads.Busy;
+            if(privacy!=null)privacy.gameObject.SetActive(ads.PrivacyRequired);
+            if(watchReward!=null)watchReward.interactable=ads.RewardReady(RewardPlacement.Hint);
+            if(creditOverlay!=null&&creditOverlay.activeSelf)
+                creditText.text=ads.RewardReady(RewardPlacement.Hint)?"Watch a rewarded ad for 3 hint credits. Each new hint uses 1 credit.":"An ad is not ready yet. You can keep playing and try again later.";
+            Layout();
+        }
+        private void OnDestroy()
+        {
+            if(ads!=null){ads.Changed-=AdsChanged;ads.Enter(0);}
         }
         private void Save()
         {

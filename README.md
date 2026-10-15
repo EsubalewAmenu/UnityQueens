@@ -6,35 +6,39 @@ queens are allowed.
 
 Open `Assets/Scenes/Landing_Page.unity` and press Play. The existing landing and
 gameplay scenes now bootstrap Queens through `QueensGame`. The new campaign has
-**ten playable tutorials**, with **500 levels planned**. Each level unlocks after
-the previous one. The chooser scrolls through all ten lessons; the remaining 490
-levels are design ideas only.
+**ten playable levels**, with **500 levels planned**. Levels 1–2 are guided
+introductions; Levels 3–10 are normal puzzles with no prefilled queens, forced
+exercises, or automatic target highlights. Each level unlocks after the previous
+one. The chooser scrolls through all ten levels; 490 remain design ideas only.
 
-Tap a cell to cycle **empty → X → queen → empty**. Conflicting queens are outlined
-and described in text. Undo, undoable Clear, rule-based Hint, saved boards, and
-completion progress are included. Hints explain a deduction and highlight its
-square; they do not place a queen automatically or read the stored solution.
-Colors also have letter labels and heavy boundaries for clarity. Queens labeled
-**FIXED** are tutorial givens and cannot be removed by tapping, Undo, or Clear.
-Level 1 asks for only two placements; Level 2 asks for three. Levels 9 and 10
-include short guided X/Undo exercises, with their progress saved across sessions.
-Level 8 uses 5×5 with two givens to demonstrate an actual distant-diagonal pair;
-all other current levels are 4×4.
+Tap a cell to cycle **empty → X → queen → empty**. Undo, undoable Clear,
+rule-based hints, saved boards, conflict highlighting, and completion progress are
+included. Tutorial queens marked **FIXED** are immutable. Level 1 asks for two
+placements; Level 2 asks for three. Level 8 is 5×5; other current boards are 4×4.
 
-The revised campaign starts fresh under `Queens.v2.*` keys, so old two-level
-completion does not bypass the tutorials. Prior saved preferences are retained.
+**Ads start at Level 5**, using test IDs as requested. Eligible gameplay has an
+adaptive top banner, completion-only interstitials with a 120-second fullscreen
+gap, and voluntary rewarded ads granting 3 hint credits. Levels 1–4 have free
+hints; each new actionable hint costs 1 credit from Level 5. Undo/Clear stay free.
+The editor shows labeled simulations; mobile builds use native Google test ads.
+See [ads configuration and device checks](Docs/Ads.md).
+
+Tutorial progress stays under `Queens.v2.*`. Normal-board revisions were increased
+so saved prefilled tutorial boards for Levels 3–10 do not restore into regular
+puzzles. Existing completion/unlock progress and earned hint credits are preserved.
+
 
 ## Puzzle design
 
 See [the detailed opening puzzle designs](Docs/OpeningLevels.md), including region
-maps, intended learning goals, solutions, and the future difficulty structure.
+maps, intended learning goals, solutions, and the current onboarding policy.
 Data lives in `Assets/Resources/QueensLevels/level_001.json` through `level_010.json`.
 IDs must be consecutive. Every board is checked for connected regions, exactly
 one region per board row, a legal stored solution, and exactly one solution.
 
 ## Validation
 
-Use **Tools → Queens → Validate Tutorial Campaign** in Unity, or run:
+Use **Tools → Queens → Validate Campaign** in Unity, or run:
 
 ```sh
 Unity -batchmode -nographics -projectPath "$PWD" \
@@ -43,8 +47,8 @@ Unity -batchmode -nographics -projectPath "$PWD" \
 
 This checks uniqueness, connected regions, local diagonal rules, conflicts,
 interaction state, save validation, Undo/Clear, and full logical hint walkthroughs
-without guessing. **Tools → Queens → Render Tutorial Previews** additionally
-checks all ten tutorials through their UI buttons, progression, fixed-queen
+without guessing. **Tools → Queens → Render Campaign Previews** additionally
+checks all ten puzzles through their UI buttons, progression, fixed tutorial queen
 buttons, and scroll access to Level 10, then renders initial and completed screens.
 Preview validation restores player preferences afterward. Reports are written to `Docs/`. The copied project targeted
 Unity 6000.3.23f1; local validation uses the installed 6000.3.26f1 patch.
@@ -53,7 +57,8 @@ Unity 6000.3.23f1; local validation uses the installed 6000.3.26f1 patch.
 
 Product: **Queens**. Local package identifier: `com.herma.queensgame`.
 Queens progress uses `Queens.v2.*` PlayerPrefs keys, separate from the old game.
-The old levels, Number Trail code, ads/hint-credit economy, editor tests, store
-screenshots, icons, and release automation have been removed. Android project
+The old levels, Number Trail puzzle code, editor tests, store
+screenshots, icons, and release automation have been removed. Queens now has its
+own test-ad and hint-credit integration. Android project
 setup and the Unity rendering/input packages remain available. Configure a new
 app icon, signing identity, and store listing before release.

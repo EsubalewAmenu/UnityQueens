@@ -1,7 +1,7 @@
 {
   "id": 5,
-  "revision": 2,
-  "title": "One in Each Column",
+  "revision": 3,
+  "title": "Color Corners",
   "size": 4,
   "regions": [
     0,
@@ -27,28 +27,7 @@
     8,
     14
   ],
-  "givens": [
-    7,
-    14
-  ],
-  "introduction": "Each column needs one queen. Find the only available square in column 2.",
-  "lesson": {
-    "focus": "column",
-    "order": [
-      1,
-      8
-    ],
-    "prompts": [
-      "Each column needs one queen. Find the only available square in column 2.",
-      "Column 2 is filled. Find the queen for the remaining column."
-    ],
-    "feedback": [
-      "Queen placed: row 1, column 2, and region A each now have their queen.",
-      "Queen placed: row 3, column 1, and region C each now have their queen."
-    ],
-    "showTarget": true,
-    "anchorCell": -1,
-    "exerciseCell": -1,
-    "exercisePrompts": []
-  }
+  "givens": [],
+  "introduction": "Place one queen in every row, column, and color.",
+  "tutorial": false
 }

@@ -1,7 +1,7 @@
 {
   "id": 4,
-  "revision": 2,
-  "title": "One in Each Row",
+  "revision": 3,
+  "title": "Open Rows",
   "size": 4,
   "regions": [
     2,
@@ -27,28 +27,7 @@
     8,
     14
   ],
-  "givens": [
-    1,
-    8
-  ],
-  "introduction": "Each row needs one queen. Find the only available square in row 2.",
-  "lesson": {
-    "focus": "row",
-    "order": [
-      7,
-      14
-    ],
-    "prompts": [
-      "Each row needs one queen. Find the only available square in row 2.",
-      "Row 2 is filled. Finish the remaining row without sharing a column."
-    ],
-    "feedback": [
-      "Queen placed: row 2, column 4, and region B each now have their queen.",
-      "Queen placed: row 4, column 3, and region D each now have their queen."
-    ],
-    "showTarget": true,
-    "anchorCell": -1,
-    "exerciseCell": -1,
-    "exercisePrompts": []
-  }
+  "givens": [],
+  "introduction": "Place one queen in every row, column, and color.",
+  "tutorial": false
 }

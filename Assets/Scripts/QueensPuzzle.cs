@@ -27,6 +27,7 @@ namespace Queens
     public sealed class QueensLevel
     {
         public int id, size, revision;
+        public bool tutorial;
         public string title, introduction;
         public int[] regions, solution;
         public int[] givens = new int[0];
@@ -34,6 +35,7 @@ namespace Queens
 
         public void Validate()
         {
+            if(!tutorial)lesson=null;
             if (id < 1 || size < 4 || size > 12 || regions == null || regions.Length != size * size)
                 throw new ArgumentException("Invalid Queens board dimensions.");
             if (regions.Any(r => r < 0 || r >= size)) throw new ArgumentException("Invalid region ID.");

@@ -1,1 +1,1 @@
-PASS: 278 assertions. All 10 tutorial boards are connected, uniquely solvable, and solvable by direct deductions. Fixed queens, exercises, Undo/Clear, save revisions, and reloads validated.
+PASS: 210 puzzle assertions. Two guided tutorials and eight normal empty-board puzzles; all uniquely solvable by rule deductions. Undo/Clear, fixed queens, and save revisions validated.

@@ -1,3 +1,7 @@
-Only R1 C2 remains in row 1. Place its queen there.
 Only R5 C3 remains in region E. Place its queen there.
-Only R4 C5 remains in row 4. Place its queen there.
+Only R4 C5 remains in region D. Place its queen there.
+Every possible queen in row 3 conflicts with R1 C1. Mark that square X.
+Every possible queen in row 3 conflicts with R2 C1. Mark that square X.
+Only R3 C1 remains in column 1. Place its queen there.
+Only R2 C4 remains in row 2. Place its queen there.
+Only R1 C2 remains in row 1. Place its queen there.

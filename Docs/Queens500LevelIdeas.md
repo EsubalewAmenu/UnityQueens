@@ -1,5 +1,9 @@
 # Queens — 500 level ideas
 
+**Current implementation policy:** Only Levels 1–2 are tutorials. Level 3 onward
+is normal gameplay without fixed queens or required exercises; this overrides
+the earlier extended-onboarding proposals below. See [current Levels 1–10](OpeningLevels.md).
+
 **Design catalog only · 15 October 2026.** This document proposes all 500 levels.
 It does not add or modify playable boards, source code, scenes, or the current two
 levels. The planned tutorial ideas below supersede the opening difficulty targets

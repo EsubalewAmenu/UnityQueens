@@ -1,0 +1,54 @@
+using System;
+using UnityEngine;
+
+namespace Queens
+{
+    public static class QueensAdPolicy
+    {
+        public const int FirstAdLevel=5;
+        public const int RewardCredits=3;
+        public const double InterstitialGapSeconds=120;
+        public static bool Eligible(int level)=>level>=FirstAdLevel;
+        public static bool CanShowCompletion(int level,bool busy,bool available,double now,double lastFullscreen,bool alreadyHandled)
+            =>Eligible(level)&&!busy&&available&&!alreadyHandled&&now-lastFullscreen>=InterstitialGapSeconds;
+    }
+    public static class QueensHintWallet
+    {
+        public const string Key="Queens.Ads.HintCredits";
+        public static int Credits=>Mathf.Max(0,PlayerPrefs.GetInt(Key,0));
+        public static bool TrySpend(int level)
+        {
+            if(!QueensAdPolicy.Eligible(level))return true;
+            if(Credits==0)return false;
+            PlayerPrefs.SetInt(Key,Credits-1);PlayerPrefs.Save();return true;
+        }
+        public static void GrantReward(){PlayerPrefs.SetInt(Key,Credits+QueensAdPolicy.RewardCredits);PlayerPrefs.Save();}
+    }
+    [Serializable]
+    public sealed class QueensAdsConfig
+    {
+        public bool useTestAds=true,underAgeOfConsent,childDirected;
+        public string androidBanner,androidInterstitial,androidRewarded,iosBanner,iosInterstitial,iosRewarded;
+        public static QueensAdsConfig Load()
+        {
+            var file=Resources.Load<TextAsset>("QueensAds");return file==null?new QueensAdsConfig():JsonUtility.FromJson<QueensAdsConfig>(file.text);
+        }
+        public string Unit(int placement)
+        {
+#if UNITY_IOS
+            bool ios=true;
+#else
+            bool ios=false;
+#endif
+            bool test=useTestAds||Debug.isDebugBuild;
+#if UNITY_EDITOR
+            test=true;
+#endif
+            if(test)return ios?
+                (placement==0?"ca-app-pub-3940256099942544/2435281174":placement==1?"ca-app-pub-3940256099942544/4411468910":"ca-app-pub-3940256099942544/1712485313"):
+                (placement==0?"ca-app-pub-3940256099942544/9214589741":placement==1?"ca-app-pub-3940256099942544/1033173712":"ca-app-pub-3940256099942544/5224354917");
+            return ios?(placement==0?iosBanner:placement==1?iosInterstitial:iosRewarded):
+                (placement==0?androidBanner:placement==1?androidInterstitial:androidRewarded);
+        }
+    }
+}

@@ -1,7 +1,7 @@
 {
   "id": 8,
-  "revision": 2,
-  "title": "Far Diagonals Are Fine",
+  "revision": 3,
+  "title": "Distant Crowns",
   "size": 5,
   "regions": [
     2,
@@ -37,31 +37,7 @@
     19,
     22
   ],
-  "givens": [
-    10,
-    8
-  ],
-  "introduction": "Only neighboring diagonals are forbidden. R5 C3 is two rows and columns from the fixed R3 C1 queen: it is safe.",
-  "lesson": {
-    "focus": "diagonal",
-    "order": [
-      22,
-      1,
-      19
-    ],
-    "prompts": [
-      "Only neighboring diagonals are forbidden. R5 C3 is two rows and columns from the fixed R3 C1 queen: it is safe.",
-      "That distant diagonal is legal. Complete the next color without touching any queen.",
-      "Finish the final row and color. Remember: distant diagonals are allowed."
-    ],
-    "feedback": [
-      "Queen placed: row 5, column 3, and region E each now have their queen.",
-      "Queen placed: row 1, column 2, and region A each now have their queen.",
-      "Queen placed: row 4, column 5, and region D each now have their queen."
-    ],
-    "showTarget": false,
-    "anchorCell": 10,
-    "exerciseCell": -1,
-    "exercisePrompts": []
-  }
+  "givens": [],
+  "introduction": "Place one queen in every row, column, and color.",
+  "tutorial": false
 }
