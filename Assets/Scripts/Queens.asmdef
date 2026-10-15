@@ -1,0 +1,10 @@
+{
+  "name": "Queens",
+  "rootNamespace": "Queens",
+  "references": [
+    "UnityEngine.UI",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "autoReferenced": true
+}

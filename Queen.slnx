@@ -1,0 +1,4 @@
+﻿<Solution>
+  <Project Path="Queens.Editor.csproj" />
+  <Project Path="Queens.csproj" />
+</Solution>

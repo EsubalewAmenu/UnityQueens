@@ -1,0 +1,40 @@
+{
+  "id": 2,
+  "title": "Color Logic",
+  "size": 5,
+  "regions": [
+    2,
+    2,
+    0,
+    0,
+    1,
+    2,
+    2,
+    0,
+    0,
+    1,
+    2,
+    2,
+    2,
+    3,
+    1,
+    4,
+    2,
+    2,
+    3,
+    3,
+    4,
+    2,
+    2,
+    2,
+    3
+  ],
+  "solution": [
+    2,
+    9,
+    11,
+    18,
+    20
+  ],
+  "introduction": "Two colors each occupy a single column. Reserve those columns first."
+}

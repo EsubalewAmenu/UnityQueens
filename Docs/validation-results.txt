@@ -1,0 +1,1 @@
+PASS: 56 assertions. Both boards are connected, uniquely solvable, and solvable by rule deductions without guessing.

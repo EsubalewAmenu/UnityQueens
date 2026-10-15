@@ -1,0 +1,13 @@
+{
+  "name": "Queens.Editor",
+  "rootNamespace": "Queens.Editor",
+  "references": [
+    "Queens",
+    "UnityEngine.UI",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true
+}
