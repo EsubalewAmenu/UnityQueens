@@ -26,7 +26,9 @@ Levels 1–2 are guided tutorials; Levels 3–10 are regular puzzles starting em
 The Google Mobile Ads Unity plugin is pinned to **11.5.0** through OpenUPM.
 `Assets/Resources/QueensAds.json` has `useTestAds: false` for Android release
 builds and `iosUseTestAds: true` for iOS. Editor ads are explicitly labeled
-interactive simulations. Development builds always select Google's native test
+interactive simulations. Their fullscreen controls use Unity UI and the same
+EventSystem touch input as gameplay, including in the Device Simulator. Closing
+the overlay restores gameplay input and banner space. Development builds always select Google's native test
 units, regardless of the production configuration. Editor simulations check
 logic, not native ad delivery.
 

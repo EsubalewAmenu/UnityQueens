@@ -1,0 +1,43 @@
+{
+  "id": 28,
+  "revision": 1,
+  "title": "Little Gardens \u2014 Central Window",
+  "size": 5,
+  "regions": [
+    2,
+    0,
+    3,
+    3,
+    3,
+    2,
+    1,
+    1,
+    1,
+    3,
+    2,
+    2,
+    4,
+    3,
+    3,
+    2,
+    4,
+    4,
+    3,
+    3,
+    2,
+    4,
+    4,
+    4,
+    4
+  ],
+  "solution": [
+    1,
+    8,
+    10,
+    19,
+    22
+  ],
+  "givens": [],
+  "introduction": "Look at the compact color near the center after your first queen.",
+  "tutorial": false
+}

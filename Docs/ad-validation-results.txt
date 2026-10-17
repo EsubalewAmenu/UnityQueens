@@ -1,1 +1,1 @@
-PASS: 52 ad checks. Level-5 eligibility, free early hints, 60-second gap, no-fill/cancellation, reward deduplication, persisted credits, and production/test ID routing validated in editor.
+PASS: 61 ad checks. Simulator-compatible UI button raycasts/clicks, level-5 eligibility, free early hints, 60-second gap, no-fill/cancellation, reward deduplication, persisted credits, and production/test ID routing validated in editor.

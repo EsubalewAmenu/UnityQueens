@@ -1,0 +1,33 @@
+{
+  "id": 15,
+  "revision": 1,
+  "title": "A Gentle Repeat",
+  "size": 4,
+  "regions": [
+    2,
+    0,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    2
+  ],
+  "solution": [
+    1,
+    7,
+    8,
+    14
+  ],
+  "givens": [],
+  "introduction": "Two small colors offer a gentle start. Choose either one.",
+  "tutorial": false
+}

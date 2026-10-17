@@ -40,7 +40,7 @@ namespace Queens.Editor
                     Capture(true,level.id,"level-"+level.id+"-replay");
                 }
                 Capture(false,1,"landing-all-lessons",false,true);
-                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all 10 puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to Level 10, and crown geometry checked. Progress restored after validation.\n");
+                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all "+QueensCampaign.Levels.Length+" puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Progress restored after validation.\n");
             }
             finally
             {
@@ -171,8 +171,8 @@ namespace Queens.Editor
                 else if(scrollBottom)
                 {
                     Canvas.ForceUpdateCanvases();var scroll=root.GetComponentInChildren<ScrollRect>();scroll.verticalNormalizedPosition=0;
-                    if(!root.GetComponentsInChildren<Button>().Any(b=>b.GetComponentsInChildren<Text>().Any(t=>t.text=="10")))
-                        throw new Exception("Level 10 missing from chooser.");
+                    if(!root.GetComponentsInChildren<Button>().Any(b=>b.GetComponentsInChildren<Text>().Any(t=>t.text==QueensCampaign.Levels.Length.ToString("00"))))
+                        throw new Exception("Last level missing from chooser.");
                 }
                 var canvas=root.GetComponentInChildren<Canvas>();canvas.renderMode=RenderMode.WorldSpace;
                 var rect=canvas.GetComponent<RectTransform>();rect.sizeDelta=new Vector2(1000,1600);rect.position=Vector3.zero;rect.localScale=Vector3.one;

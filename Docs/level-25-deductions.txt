@@ -1,0 +1,4 @@
+Only R2 C1 remains in region B. Place its queen there.
+Only R4 C2 remains in column 2. Place its queen there.
+Only R3 C4 remains in row 3. Place its queen there.
+Only R1 C3 remains in row 1. Place its queen there.

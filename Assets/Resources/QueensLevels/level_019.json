@@ -1,0 +1,33 @@
+{
+  "id": 19,
+  "revision": 1,
+  "title": "Your Own Order",
+  "size": 4,
+  "regions": [
+    1,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    1,
+    3,
+    1,
+    1
+  ],
+  "solution": [
+    2,
+    4,
+    11,
+    13
+  ],
+  "givens": [],
+  "introduction": "Choose your own order. Both small starting colors are useful.",
+  "tutorial": false
+}

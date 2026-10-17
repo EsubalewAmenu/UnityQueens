@@ -1,0 +1,33 @@
+{
+  "id": 18,
+  "revision": 1,
+  "title": "Notes into Crowns",
+  "size": 4,
+  "regions": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0,
+    1,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    3,
+    1
+  ],
+  "solution": [
+    1,
+    7,
+    8,
+    14
+  ],
+  "givens": [],
+  "introduction": "Use X notes to make the remaining safe square easier to see.",
+  "tutorial": false
+}

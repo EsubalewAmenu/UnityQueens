@@ -1,0 +1,33 @@
+{
+  "id": 13,
+  "revision": 1,
+  "title": "Find the Open Row",
+  "size": 4,
+  "regions": [
+    2,
+    0,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1,
+    2,
+    3,
+    3,
+    3
+  ],
+  "solution": [
+    1,
+    7,
+    8,
+    14
+  ],
+  "givens": [],
+  "introduction": "Look for the row with just one safe square.",
+  "tutorial": false
+}

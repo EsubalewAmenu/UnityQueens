@@ -2,10 +2,49 @@ using System;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using System.Collections.Generic;
+using System.Linq;
 namespace Queens.Editor
 {
     public static class QueensAdTests
     {
+        static void ClickEditorButton(QueensAds ads,string name,Action<bool,string> check)
+        {
+            var button=UnityEngine.Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b=>b.name==name);
+            var canvas=button.GetComponentInParent<Canvas>();
+            check(canvas.renderMode==RenderMode.ScreenSpaceOverlay&&canvas.GetComponent<GraphicRaycaster>()!=null,
+                "Editor ad uses touch-compatible Unity UI.");
+            var events=new GameObject("Ad touch validation",typeof(EventSystem));
+            var cameraObject=new GameObject("Ad validation camera",typeof(Camera));
+            var camera=cameraObject.GetComponent<Camera>();
+            var render=new RenderTexture(Screen.width,Screen.height,24);
+            var raycaster=canvas.GetComponent<GraphicRaycaster>();
+            try
+            {
+                // Batch-mode edit tests have no Game View render to assign graphic depths.
+                // Render this same UI through a camera before testing its raycast and click.
+                camera.targetTexture=render;camera.orthographic=true;camera.orthographicSize=Screen.height/2f;
+                camera.transform.position=new Vector3(0,0,-10);canvas.renderMode=RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera=camera;canvas.planeDistance=1;Canvas.ForceUpdateCanvases();camera.Render();
+                var system=events.GetComponent<EventSystem>();
+                var pointer=new PointerEventData(system){pointerId=17,button=PointerEventData.InputButton.Left,
+                    position=RectTransformUtility.WorldToScreenPoint(camera,button.transform.position)};
+                var hits=new List<RaycastResult>();raycaster.Raycast(pointer,hits);
+                check(hits.Count>0&&hits[0].gameObject==button.gameObject,"Ad button receives the topmost UI raycast. Position="+pointer.position+", canvas="+canvas.GetComponent<RectTransform>().rect+", depth="+button.GetComponent<Image>().depth+", graphics="+GraphicRegistry.GetRaycastableGraphicsForCanvas(canvas).Count+", hits="+string.Join(",",hits.Select(h=>h.gameObject.name)));
+                ExecuteEvents.Execute(button.gameObject,pointer,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(button.gameObject,pointer,ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.Execute(button.gameObject,pointer,ExecuteEvents.pointerClickHandler);
+                check(!canvas.gameObject.activeSelf&&!ads.Busy,"UI click closes ad overlay and restores gameplay input.");
+            }
+            finally
+            {
+                canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.worldCamera=null;
+                camera.targetTexture=null;render.Release();UnityEngine.Object.DestroyImmediate(render);
+                UnityEngine.Object.DestroyImmediate(cameraObject);UnityEngine.Object.DestroyImmediate(events);
+            }
+        }
         [MenuItem("Tools/Queens/Validate Ads")]
         public static void Run()
         {
@@ -32,9 +71,9 @@ namespace Queens.Editor
                 ads.SimulateUnavailable=true;check(!ads.ShowReward(RewardPlacement.Hint,null),"Unavailable reward fails without credits.");
                 ads.SimulateUnavailable=false;bool earned=false;
                 check(ads.ShowReward(RewardPlacement.Hint,value=>earned=value),"Voluntary reward starts.");
-                ads.FinishEditorAd(false);check(!earned&&QueensHintWallet.Credits==0,"Early close gives nothing.");
+                ClickEditorButton(ads,"Close test ad button",check);check(!earned&&QueensHintWallet.Credits==0,"Early close gives nothing.");
                 check(ads.ShowReward(RewardPlacement.Hint,value=>earned=value),"Second reward starts.");
-                ads.FinishEditorAd(true);ads.FinishEditorAd(true);
+                ClickEditorButton(ads,"Complete test ad and earn reward button",check);ads.FinishEditorAd(true);
                 check(earned&&QueensHintWallet.Credits==3,"Exactly 3 credits, even with duplicate finish.");
                 check(QueensHintWallet.TrySpend(5)&&QueensHintWallet.Credits==2,"New hint spends one credit.");
                 check(PlayerPrefs.GetInt(QueensHintWallet.Key)==2,"Balance persisted.");
@@ -46,8 +85,8 @@ namespace Queens.Editor
                 check(!ads.Busy&&closed==2,"Actual no-fill completes immediately.");
                 ads.SimulateUnavailable=false;ads.ShowCompletion(5,()=>closed++);
                 check(ads.Busy&&ads.BannerReservedPixels==0,"Completion displays fullscreen and hides banner.");
-                ads.FinishEditorAd(false);ads.FinishEditorAd(false);
-                check(!ads.Busy&&closed==3,"Interstitial close completes once and restores input.");
+                ClickEditorButton(ads,"Close test ad button",check);ads.FinishEditorAd(false);
+                check(!ads.Busy&&closed==3,"Interstitial UI close completes once and restores input.");
                 ads.ShowCompletion(5,()=>closed++);
                 check(!ads.Busy&&closed==4,"Actual immediate repeat is skipped by cooldown.");
                 ads.Enter(1);check(ads.BannerReservedPixels==0,"Replay tutorial hides banner.");
@@ -58,7 +97,7 @@ namespace Queens.Editor
                 for(int p=0;p<3;p++)check(config.ResolveUnit(p,false,true).StartsWith("ca-app-pub-3940256099942544/"),"Development builds never use live units.");
                 check(config.ResolveUnit(0,true,false).StartsWith("ca-app-pub-3940256099942544/"),"iOS remains on tests without production IDs.");
                 for(int p=0;p<3;p++)check(config.Unit(p).StartsWith("ca-app-pub-3940256099942544/"),"Only Google test units selected.");
-                File.WriteAllText("Docs/ad-validation-results.txt","PASS: "+checks+" ad checks. Level-5 eligibility, free early hints, 60-second gap, no-fill/cancellation, reward deduplication, persisted credits, and production/test ID routing validated in editor.\n");
+                File.WriteAllText("Docs/ad-validation-results.txt","PASS: "+checks+" ad checks. Simulator-compatible UI button raycasts/clicks, level-5 eligibility, free early hints, 60-second gap, no-fill/cancellation, reward deduplication, persisted credits, and production/test ID routing validated in editor.\n");
             }
             finally
             {

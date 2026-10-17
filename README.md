@@ -6,10 +6,10 @@ queens are allowed.
 
 Open `Assets/Scenes/Landing_Page.unity` and press Play. The existing landing and
 gameplay scenes now bootstrap Queens through `QueensGame`. The new campaign has
-**ten playable levels**, with **500 levels planned**. Levels 1–2 are guided
-introductions; Levels 3–10 are normal puzzles with no prefilled queens, forced
+**thirty playable levels**, with **500 levels planned**. Levels 1–2 are guided
+introductions; Levels 3–30 are normal puzzles with no prefilled queens, forced
 exercises, or automatic target highlights. Each level unlocks after the previous
-one. The chooser scrolls through all ten levels; 490 remain design ideas only.
+one. The chooser scrolls through all thirty levels; 470 remain design ideas only.
 
 Tap a cell to cycle **empty → X → queen → empty**. **Drag across empty cells to
 mark X**: fast movement paints crossed cells, starting on an X erases marks, queens are kept,
@@ -19,7 +19,7 @@ Unfinished levels continue to resume saved moves. Releasing a drag does not add 
 Undo, undoable Clear,
 rule-based hints, saved boards, conflict highlighting, and completion progress are
 included. Tutorial queens marked **FIXED** are immutable. Level 1 asks for two
-placements; Level 2 asks for three. Level 8 is 5×5; other current boards are 4×4.
+placements; Level 2 asks for three. Levels 8, 24, and 26–29 are 5×5; the other current boards are 4×4.
 
 **Ads start at Level 5**. Android release builds use the supplied production IDs;
 Unity Editor and development builds always use Google test IDs. iOS remains in
@@ -38,9 +38,9 @@ puzzles. Existing completion/unlock progress and earned hint credits are preserv
 
 ## Puzzle design
 
-See [the detailed opening puzzle designs](Docs/OpeningLevels.md), including region
+See [the detailed opening puzzle designs](Docs/OpeningLevels.md), and [Levels 11–30](Docs/Levels11-30.md), including region
 maps, intended learning goals, solutions, and the current onboarding policy.
-Data lives in `Assets/Resources/QueensLevels/level_001.json` through `level_010.json`.
+Data lives in `Assets/Resources/QueensLevels/level_001.json` through `level_030.json`.
 IDs must be consecutive. Every board is checked for connected regions, exactly
 one region per board row, a legal stored solution, and exactly one solution.
 
@@ -56,8 +56,8 @@ Unity -batchmode -nographics -projectPath "$PWD" \
 This checks uniqueness, connected regions, local diagonal rules, conflicts,
 interaction state, save validation, Undo/Clear, and full logical hint walkthroughs
 without guessing. **Tools → Queens → Render Campaign Previews** additionally
-checks all ten puzzles through their UI buttons, progression, fixed tutorial queen
-buttons, and scroll access to Level 10, then renders initial and completed screens.
+checks all thirty puzzles through their UI buttons, progression, fixed tutorial queen
+buttons, and scroll access to Level 30, then renders initial and completed screens.
 Preview validation restores player preferences afterward. Reports are written to `Docs/`. The copied project targeted
 Unity 6000.3.23f1; local validation uses the installed 6000.3.26f1 patch.
 

@@ -3,6 +3,9 @@ using System.Collections.Concurrent;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Ump.Api;
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEngine.UI;
+#endif
 
 namespace Queens
 {
@@ -31,6 +34,7 @@ namespace Queens
         public bool SimulateUnavailable {get;set;}
         Action<bool> editorReward;Action editorClosed;bool editorInterstitial;
         public bool EditorRewardPending=>editorReward!=null;
+        GameObject editorOverlay;Text editorAdTitle;Button editorEarnButton,editorCloseButton;
 #endif
         void Awake()
         {
@@ -132,7 +136,7 @@ namespace Queens
             Action finish=()=>{if(finished)return;finished=true;lastRewardAt=Time.unscaledTime;LastFullscreenAt=Time.realtimeSinceStartupAsDouble;EndFullScreen();done?.Invoke(granted);};
             BeginFullScreen();
 #if UNITY_EDITOR
-            editorReward=earned=>{if(earned)grant();finish();};
+            editorReward=earned=>{if(earned)grant();finish();};ShowEditorAd();
 #else
             int slot=(int)placement;var ad=rewards[slot];rewards[slot]=null;
             ad.OnAdFullScreenContentClosed+=()=>Main(()=>{finish();ad.Destroy();LoadReward(slot);});
@@ -145,7 +149,7 @@ namespace Queens
         {
             if(level!=CurrentLevel||!QueensAdPolicy.CanShowCompletion(level,busy,true,Time.realtimeSinceStartupAsDouble,LastFullscreenAt,false)){closed?.Invoke();return;}
 #if UNITY_EDITOR
-            if(SimulateUnavailable){closed?.Invoke();return;}BeginFullScreen();editorInterstitial=true;editorClosed=()=>{LastFullscreenAt=Time.realtimeSinceStartupAsDouble;closed?.Invoke();};
+            if(SimulateUnavailable){closed?.Invoke();return;}BeginFullScreen();editorInterstitial=true;editorClosed=()=>{LastFullscreenAt=Time.realtimeSinceStartupAsDouble;closed?.Invoke();};ShowEditorAd();
 #else
             if(!sdkReady||!ConsentInformation.CanRequestAds()||interstitial==null||!interstitial.CanShowAd()){closed?.Invoke();return;}
             var ad=interstitial;interstitial=null;bool finished=false;BeginFullScreen();
@@ -156,18 +160,62 @@ namespace Queens
         void BeginFullScreen(){if(busy)return;busy=true;oldAudioPause=AudioListener.pause;AudioListener.pause=true;banner?.Hide();Changed?.Invoke();}
         void EndFullScreen(){busy=false;AudioListener.pause=oldAudioPause;RefreshBanner();Changed?.Invoke();}
 #if UNITY_EDITOR
-        public void FinishEditorAd(bool earned){var reward=editorReward;var closed=editorClosed;editorReward=null;editorClosed=null;editorInterstitial=false;if(reward!=null)reward(earned);else if(busy){EndFullScreen();closed?.Invoke();}}
-        void OnGUI()
+        public void FinishEditorAd(bool earned)
         {
-            if(!busy)return;
-            GUI.Box(new Rect(0,0,Screen.width,Screen.height),"");
-            GUILayout.BeginArea(new Rect(Screen.width/2-220,Screen.height/2-110,440,220),GUI.skin.box);
-            GUILayout.Label(editorInterstitial?"TEST INTERSTITIAL":"TEST REWARDED AD");GUILayout.Label("Editor simulation. No real ad impression or revenue.");
-            if(editorReward!=null&&GUILayout.Button("Complete test ad and earn reward",GUILayout.Height(48)))FinishEditorAd(true);
-            if(GUILayout.Button(editorInterstitial?"Close test ad":"Close without reward",GUILayout.Height(48)))FinishEditorAd(false);
-            GUILayout.EndArea();
+            var reward=editorReward;var closed=editorClosed;
+            editorReward=null;editorClosed=null;editorInterstitial=false;
+            if(editorOverlay!=null)editorOverlay.SetActive(false);
+            if(reward!=null)reward(earned);else if(busy){EndFullScreen();closed?.Invoke();}
+        }
+        // Device Simulator forwards touches to the EventSystem. Use the same UI input
+        // path as gameplay rather than an IMGUI window with editor mouse coordinates.
+        void ShowEditorAd()
+        {
+            if(editorOverlay==null)
+            {
+                editorOverlay=new GameObject("Editor test ad",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
+                if(Application.isPlaying)DontDestroyOnLoad(editorOverlay);
+                var canvas=editorOverlay.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=32760;
+                var scaler=editorOverlay.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution=new Vector2(1000,1600);scaler.matchWidthOrHeight=.5f;
+                var backdrop=EditorRect("Ad input blocker",editorOverlay.transform,Vector2.zero,Vector2.zero);
+                backdrop.anchorMin=Vector2.zero;backdrop.anchorMax=Vector2.one;backdrop.offsetMin=backdrop.offsetMax=Vector2.zero;
+                backdrop.gameObject.AddComponent<Image>().color=new Color(0,0,0,.85f);
+                var panel=EditorRect("Test ad panel",backdrop,new Vector2(800,460),Vector2.zero);
+                panel.gameObject.AddComponent<Image>().color=new Color(.98f,.97f,.94f);
+                editorAdTitle=EditorText("Ad title",panel,"",30,new Vector2(740,60),new Vector2(0,155));
+                EditorText("Ad explanation",panel,"Editor simulation. No real ad impression or revenue.",25,new Vector2(720,80),new Vector2(0,70));
+                editorEarnButton=EditorButton("Complete test ad and earn reward",panel,new Vector2(0,-40),()=>FinishEditorAd(true));
+                editorCloseButton=EditorButton("Close test ad",panel,new Vector2(0,-145),()=>FinishEditorAd(false));
+            }
+            editorAdTitle.text=editorInterstitial?"TEST INTERSTITIAL":"TEST REWARDED AD";
+            editorEarnButton.gameObject.SetActive(editorReward!=null);
+            editorCloseButton.GetComponentInChildren<Text>().text=editorInterstitial?"Close test ad":"Close without reward";
+            editorOverlay.SetActive(true);
+        }
+        static RectTransform EditorRect(string name,Transform parent,Vector2 size,Vector2 position)
+        {
+            var rect=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();rect.SetParent(parent,false);
+            rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,.5f);rect.sizeDelta=size;rect.anchoredPosition=position;return rect;
+        }
+        static Text EditorText(string name,Transform parent,string value,int size,Vector2 dimensions,Vector2 position)
+        {
+            var text=EditorRect(name,parent,dimensions,position).gameObject.AddComponent<Text>();
+            text.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");text.text=value;text.fontSize=size;
+            text.alignment=TextAnchor.MiddleCenter;text.color=new Color(.15f,.12f,.21f);text.raycastTarget=false;return text;
+        }
+        static Button EditorButton(string label,Transform parent,Vector2 position,UnityEngine.Events.UnityAction action)
+        {
+            var rect=EditorRect(label+" button",parent,new Vector2(720,85),position);
+            var image=rect.gameObject.AddComponent<Image>();image.color=Color.white;
+            var button=rect.gameObject.AddComponent<Button>();button.targetGraphic=image;button.onClick.AddListener(action);
+            EditorText("Button label",rect,label,26,new Vector2(690,80),Vector2.zero);return button;
         }
 #endif
-        void OnDestroy(){banner?.Destroy();interstitial?.Destroy();foreach(var ad in rewards)ad?.Destroy();if(busy)AudioListener.pause=oldAudioPause;if(instance==this)instance=null;}
+        void OnDestroy(){
+#if UNITY_EDITOR
+            if(editorOverlay!=null){if(Application.isPlaying)Destroy(editorOverlay);else DestroyImmediate(editorOverlay);}
+#endif
+            banner?.Destroy();interstitial?.Destroy();foreach(var ad in rewards)ad?.Destroy();if(busy)AudioListener.pause=oldAudioPause;if(instance==this)instance=null;}
     }
 }

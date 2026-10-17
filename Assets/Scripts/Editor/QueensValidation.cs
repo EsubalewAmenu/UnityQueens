@@ -10,15 +10,42 @@ namespace Queens.Editor
     public static class QueensValidation
     {
         public static void VerifyAndRender(){Run();QueensAdTests.Run();QueensPreview.Render();}
+        // Normalize labels and all eight square symmetries to detect recycled layouts.
+        private static string LayoutKey(QueensLevel level)
+        {
+            var keys=new List<string>();int n=level.size;
+            for(int flip=0;flip<2;flip++)for(int turn=0;turn<4;turn++)
+            {
+                var map=new int[n*n];
+                for(int cell=0;cell<map.Length;cell++)
+                {
+                    int r=cell/n,c=cell%n;if(flip==1)c=n-1-c;
+                    for(int t=0;t<turn;t++){int next=c;c=n-1-r;r=next;}
+                    map[r*n+c]=level.regions[cell];
+                }
+                var labels=new Dictionary<int,int>();
+                keys.Add(string.Join(",",map.Select(v=>{if(!labels.ContainsKey(v))labels[v]=labels.Count;return labels[v];})));
+            }
+            return n+":"+keys.OrderBy(k=>k,StringComparer.Ordinal).First();
+        }
         [MenuItem("Tools/Queens/Validate Campaign")]
         public static void Run()
         {
             int assertions=0;
             Action<bool,string> check=(ok,message)=>{assertions++;if(!ok)throw new Exception(message);};
-            var levels=QueensCampaign.Levels;check(levels.Length==10,"Ten levels ship.");
+            var levels=QueensCampaign.Levels;check(levels.Length==30,"Thirty levels ship.");
+            var layouts = new HashSet<string>();
             foreach(var level in levels)
             {
                 level.Validate();check(level.CountSolutions(100)==1,"Unique full board: "+level.id);
+                check(level.tutorial==(level.id<=2),"Only the first two levels are marked as tutorials.");
+                string layout=LayoutKey(level);
+                if(level.id>=11)
+                {
+                    check(!layouts.Contains(layout),"New level is not a rotated/reflected prior partition: "+level.id);
+                    check(level.size==((level.id==24||level.id>=26&&level.id<=29)?5:4),"Board size follows the design brief: "+level.id);
+                }
+                layouts.Add(layout);
                 check(level.givens.Length==(level.id==1?2:level.id==2?1:0),"Only tutorials have fixed queens.");
                 check((level.lesson!=null)==(level.id<=2),"Only Levels 1 and 2 are tutorials.");
                 var puzzle=new QueensPuzzle(level);check(!puzzle.Solved,"Initial board does not win.");
@@ -62,7 +89,7 @@ namespace Queens.Editor
             check(!drag.EraseMark(4)&&drag.Cells[4]==2,"Erase preserves queens.");
             check(!drag.EraseMark(0)&&drag.Cells[0]==0,"Erase leaves empty squares empty.");
             drag.EndMarkStroke();drag.Undo();check(drag.Cells[5]==1,"One Undo restores an erased mark.");
-            string result="PASS: "+assertions+" puzzle assertions. Two guided tutorials and eight normal empty-board puzzles; all uniquely solvable by rule deductions. Undo/Clear, fixed queens, and save revisions validated.\n";
+            string result="PASS: "+assertions+" puzzle assertions. Two guided tutorials and "+(levels.Length-2)+" normal empty-board puzzles; all uniquely solvable by rule deductions. Undo/Clear, fixed queens, and save revisions validated.\n";
             File.WriteAllText("Docs/validation-results.txt",result);Debug.Log(result);
         }
     }

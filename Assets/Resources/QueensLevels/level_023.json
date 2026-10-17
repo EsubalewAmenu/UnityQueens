@@ -1,0 +1,33 @@
+{
+  "id": 23,
+  "revision": 1,
+  "title": "Little Gardens \u2014 Left Gate",
+  "size": 4,
+  "regions": [
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    2,
+    0,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+  ],
+  "solution": [
+    1,
+    7,
+    8,
+    14
+  ],
+  "givens": [],
+  "introduction": "Start at the left gate, then scan across the board.",
+  "tutorial": false
+}

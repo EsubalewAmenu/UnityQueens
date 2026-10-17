@@ -127,7 +127,7 @@ namespace Queens
             crown.gameObject.AddComponent<CrownGraphic>().color = Accent;
             Label("Queens",page,72,new Vector2(900,100),new Vector2(0,610),Ink);
             Label("COLOR KINGDOMS",page,24,new Vector2(900,45),new Vector2(0,555),Accent);
-            Label("Your first kingdom · 10 puzzles",page,28,new Vector2(900,60),new Vector2(0,505),Accent);
+            Label("Your kingdom · " + QueensCampaign.Levels.Length + " puzzles",page,28,new Vector2(900,60),new Vector2(0,505),Accent);
             Label("Start with only two queens to place.",page,25,new Vector2(900,50),new Vector2(0,455),Ink);
             var viewport=Box("Level viewport",page,new Vector2(860,875),new Vector2(0,-20));
             viewport.gameObject.AddComponent<Image>().color=Paper;
@@ -144,7 +144,8 @@ namespace Queens
                 rect.anchorMin=rect.anchorMax=new Vector2(.5f,1);rect.anchoredPosition=new Vector2(0,-60-i*136);
                 button.interactable=unlocked;
                 Label(id.ToString("00"),button.transform,40,new Vector2(110,70),new Vector2(-335,0),Accent);
-                Label(level.title,button.transform,29,new Vector2(630,48),new Vector2(70,24),Ink,TextAnchor.MiddleLeft);
+                var title=Label(level.title,button.transform,29,new Vector2(630,48),new Vector2(70,24),Ink,TextAnchor.MiddleLeft);
+                title.resizeTextForBestFit=true;title.resizeTextMinSize=20;title.resizeTextMaxSize=29;
                 string detail=Completed(id)?"Completed · Play again":unlocked?
                     (level.lesson!=null?"Tutorial · ":"")+(level.size-level.givens.Length)+" queens to place · "+level.size+" × "+level.size:
                     "Complete Level "+(id-1).ToString("00")+" to unlock";
@@ -184,7 +185,8 @@ namespace Queens
             Label("QUEENS",page,29,new Vector2(400,45),new Vector2(0,715),Accent);
             Label("COLOR KINGDOMS",page,18,new Vector2(400,30),new Vector2(0,680),Accent);
             Label("LEVEL " + SelectedLevel.ToString("00"),page,23,new Vector2(840,45),new Vector2(0,610),Accent);
-            Label(Puzzle.Level.title,page,52,new Vector2(900,80),new Vector2(0,545),Ink);
+            var title=Label(Puzzle.Level.title,page,52,new Vector2(900,80),new Vector2(0,545),Ink);
+            title.resizeTextForBestFit=true;title.resizeTextMinSize=32;title.resizeTextMaxSize=52;
             Label("One per row · column · color\nNo touching, even diagonally",page,27,new Vector2(900,85),new Vector2(0,450),Ink);
             focusCell = Puzzle.Level.givens.Length > 0 ? Puzzle.Level.givens[0] : -1;
             BuildBoard();

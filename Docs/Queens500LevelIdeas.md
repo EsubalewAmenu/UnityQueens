@@ -2,7 +2,8 @@
 
 **Current implementation policy:** Only Levels 1–2 are tutorials. Level 3 onward
 is normal gameplay without fixed queens or required exercises; this overrides
-the earlier extended-onboarding proposals below. See [current Levels 1–10](OpeningLevels.md).
+the earlier extended-onboarding proposals below. See [current Levels 1–10](OpeningLevels.md) and [implemented Levels 11–30](Levels11-30.md).
+Levels 1–30 are now playable; Levels 31–500 remain design briefs.
 
 **Design catalog only · 15 October 2026.** This document proposes all 500 levels.
 It does not add or modify playable boards, source code, scenes, or the current two

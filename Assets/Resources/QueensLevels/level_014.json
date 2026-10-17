@@ -1,0 +1,33 @@
+{
+  "id": 14,
+  "revision": 1,
+  "title": "Find the Open Column",
+  "size": 4,
+  "regions": [
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    2,
+    0,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+  ],
+  "solution": [
+    1,
+    7,
+    8,
+    14
+  ],
+  "givens": [],
+  "introduction": "Look down each column for its last safe square.",
+  "tutorial": false
+}

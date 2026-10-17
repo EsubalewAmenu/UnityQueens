@@ -1,0 +1,43 @@
+{
+  "id": 27,
+  "revision": 1,
+  "title": "Little Gardens \u2014 Bent Ribbon",
+  "size": 5,
+  "regions": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    0,
+    3,
+    1,
+    4,
+    4,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "solution": [
+    3,
+    5,
+    12,
+    19,
+    21
+  ],
+  "givens": [],
+  "introduction": "Trace the bent colors and check their columns.",
+  "tutorial": false
+}
