@@ -30,6 +30,7 @@ namespace Queens.Editor
         }
         private static int ExpectedSize(int id)
         {
+            if(id==184||id>=186&&id<=189)return 7;
             if(id>=111&&id!=115||id==84||id>=86&&id<=89||id>=91&&id<=94||id>=96&&id<=100||id==104||id>=106&&id<=109)return 6;
             return id==8||id==24||id>=26&&id<=29||id>=31&&id!=35?5:4;
         }
@@ -38,7 +39,7 @@ namespace Queens.Editor
         {
             int assertions=0;
             Action<bool,string> check=(ok,message)=>{assertions++;if(!ok)throw new Exception(message);};
-            var levels=QueensCampaign.Levels;check(levels.Length==150,"One hundred fifty levels ship.");
+            var levels=QueensCampaign.Levels;check(levels.Length==190,"One hundred ninety levels ship.");
             var layouts = new HashSet<string>();
             foreach(var level in levels)
             {
@@ -146,6 +147,22 @@ namespace Queens.Editor
                     }
                 }
                 if(level.id==150)check(steps.Count==level.size+2&&steps.Any(h=>h.Contains(" belongs"))&&steps.Any(h=>h.Contains(" touches ")||h.Contains(" conflicts ")),"Checkpoint has one reservation and one all-candidate exclusion.");
+                if(level.id==152)
+                {
+                    var opening=steps.TakeWhile(h=>!h.StartsWith("Only ")).ToArray();
+                    check(opening.Length>=2&&opening.Any(h=>h.Contains("row "))&&opening.Any(h=>h.Contains("column ")),"Cross both axes before the first queen.");
+                }
+                if(level.id==155)check(steps.Count==level.size+2,"Short-chain recovery has two exclusions.");
+                if(level.id==156)check(steps.Take(3).All(h=>h.StartsWith("Every possible queen")),"Three explained deductions before the first placement.");
+                if(level.id==158)check(adjacent(" belongs"," touches "),"Reservation leads directly into shared touching.");
+                if(level.id==161)check(steps.Any(h=>h.Contains("is in row 1. This row belongs")),"Corner color reserves the top row.");
+                if(level.id==163)check(steps.Any(h=>h.Contains("is in column 1. This column belongs")),"Left-edge color reserves the first column.");
+                if(level.id==164)check(steps.Zip(steps.Skip(1),(a,b)=>a.Contains(" touches ")&&b.StartsWith("Only ")&&b.Contains("in column ")).Any(ok=>ok),"Right-side touching reveals a column single.");
+                if(level.id==165||level.id==175||level.id==185)check(steps.Count==level.size+1,"Edge and center recoveries have one exclusion.");
+                if(level.id==172)check(steps.Select((h,i)=>new{h,i}).Any(s=>s.h.Contains("This row belongs")&&steps.Skip(s.i+1).Any(h=>h.Contains("This column belongs"))),"Edge row interaction precedes edge column interaction.");
+                if(level.id==184)check(steps.Any(h=>h.StartsWith("Every possible queen in region ")&&h.Contains(" touches ")),"First seven-by-seven board uses an explained color neighborhood.");
+                if(level.id==188)check(steps.Any(h=>h.Contains("This color belongs")),"A surrounding line reserves the central color.");
+                if(level.id==190)check(steps.Any(h=>h.Contains("This row belongs"))&&steps.Any(h=>h.Contains("This color belongs"))&&steps.Any(h=>h.Contains(" touches ")),"Center checkpoint combines row, color, and touching deductions.");
                 if(level.id>=31)
                 {
                     var probe=new QueensPuzzle(level);int expectedTarget;string expected=probe.Hint(out expectedTarget);

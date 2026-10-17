@@ -1,0 +1,18 @@
+Only R1 C4 remains in region A. Place its queen there.
+Every possible queen in region F is in row 6. This row belongs to region F, so R6 C3 cannot hold another queen. Mark that square X.
+Every possible queen in region F is in row 6. This row belongs to region F, so R6 C5 cannot hold another queen. Mark that square X.
+Every possible queen in region F is in row 6. This row belongs to region F, so R6 C6 cannot hold another queen. Mark that square X.
+Every possible queen in row 2 is in region B. This color belongs to row 2, so R3 C6 cannot hold another queen. Mark that square X.
+Every possible queen in row 5 is in region E. This color belongs to row 5, so R4 C1 cannot hold another queen. Mark that square X.
+Every possible queen in row 5 is in region E. This color belongs to row 5, so R4 C3 cannot hold another queen. Mark that square X.
+Every possible queen in row 6 touches R5 C1, including at a corner. Mark that square X.
+Every possible queen in row 6 touches R5 C2, including at a corner. Mark that square X.
+Every possible queen in column 3 touches R4 C2, including at a corner. Mark that square X.
+Every possible queen in region C is in row 3. This row belongs to region C, so R3 C5 cannot hold another queen. Mark that square X.
+Every possible queen in row 3 touches R2 C2, including at a corner. Mark that square X.
+Every possible queen in row 4 touches R5 C5, including at a corner. Mark that square X.
+Only R4 C5 remains in column 5. Place its queen there.
+Only R5 C3 remains in row 5. Place its queen there.
+Only R6 C1 remains in row 6. Place its queen there.
+Only R2 C6 remains in row 2. Place its queen there.
+Only R3 C2 remains in row 3. Place its queen there.
