@@ -1,0 +1,1 @@
+PASS: independently enumerated all row/column permutations for Levels 111–150; exactly one legal solution each. Forty connected, empty-start boards with complete rule-only traces; no rotated/reflected/color-relabeled duplicates across all 150 levels (tutorial pair excepted).

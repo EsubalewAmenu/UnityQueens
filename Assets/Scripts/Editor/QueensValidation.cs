@@ -30,7 +30,7 @@ namespace Queens.Editor
         }
         private static int ExpectedSize(int id)
         {
-            if(id==84||id>=86&&id<=89||id>=91&&id<=94||id>=96&&id<=100||id==104||id>=106&&id<=109)return 6;
+            if(id>=111&&id!=115||id==84||id>=86&&id<=89||id>=91&&id<=94||id>=96&&id<=100||id==104||id>=106&&id<=109)return 6;
             return id==8||id==24||id>=26&&id<=29||id>=31&&id!=35?5:4;
         }
         [MenuItem("Tools/Queens/Validate Campaign")]
@@ -38,7 +38,7 @@ namespace Queens.Editor
         {
             int assertions=0;
             Action<bool,string> check=(ok,message)=>{assertions++;if(!ok)throw new Exception(message);};
-            var levels=QueensCampaign.Levels;check(levels.Length==110,"One hundred ten levels ship.");
+            var levels=QueensCampaign.Levels;check(levels.Length==150,"One hundred fifty levels ship.");
             var layouts = new HashSet<string>();
             foreach(var level in levels)
             {
@@ -65,7 +65,7 @@ namespace Queens.Editor
                 puzzle.Undo();check(puzzle.Cells[cell]==1,"Clear is undoable.");
                 var stale=puzzle.Capture();stale.revision--;check(!puzzle.Restore(stale),"Old tutorial saves rejected.");
                 check(!puzzle.Restore(new[]{99}),"Malformed board rejected.");
-                puzzle=new QueensPuzzle(level);var steps=new List<string>();
+                puzzle=new QueensPuzzle(level);var steps=new List<string>();var regionSingles=new List<int>();
                 for(int step=0;step<level.size*level.size*3&&!puzzle.Solved;step++)
                 {
                     var before=puzzle.Capture();string hint=puzzle.Hint(out target);
@@ -73,6 +73,7 @@ namespace Queens.Editor
                     if(hint.StartsWith("Only "))
                     {
                         check(level.solution.Contains(target),"Queen hint is sound: "+level.id);
+                        if(hint.Contains("in region "))regionSingles.Add(target);
                         puzzle.Cycle(target);puzzle.Cycle(target);
                     }
                     else
@@ -88,7 +89,7 @@ namespace Queens.Editor
                             check(options.Length>=2&&options.All(c=>(row?c/level.size:c%level.size)==(row?options[0]/level.size:options[0]%level.size)),"Reservation keeps multiple candidates on one line.");
                             check(level.regions[target]!=color&&(row?target/level.size:target%level.size)==(row?options[0]/level.size:options[0]%level.size),"Reservation removes a different color on that line.");
                         }
-                        if(hint.Contains(" touches ")||hint.Contains("This color belongs"))
+                        if(hint.Contains(" touches ")||hint.Contains(" conflicts ")||hint.Contains("This color belongs"))
                         {
                             string source=hint.Substring("Every possible queen in ".Length);
                             int type=source.StartsWith("row ")?0:source.StartsWith("column ")?1:2;
@@ -98,7 +99,7 @@ namespace Queens.Editor
                             check(options.Length>=2,"All-candidate deductions retain multiple possible queens.");
                             check(options.All(c=>level.Conflicts(c,target)),"Every candidate really conflicts with the excluded square.");
                             if(hint.Contains(" touches "))check(options.All(c=>Math.Abs(c/level.size-target/level.size)<=1&&Math.Abs(c%level.size-target%level.size)<=1),"Shared-neighbor explanation is exact.");
-                            else
+                            else if(hint.Contains("This color belongs"))
                             {
                                 check(type<2&&options.All(c=>level.regions[c]==level.regions[target]),"Line-to-color lock has a single candidate color.");
                                 check(type==0?target/level.size!=key:target%level.size!=key,"Line-to-color lock eliminates the color outside its reserved line.");
@@ -113,10 +114,38 @@ namespace Queens.Editor
                 if(level.id>=81&&level.id<=100&&level.id!=91&&level.id!=94)check(steps.Any(h=>h.Contains(" touches ")),"Personal Space chapter uses a shared-neighbor deduction: "+level.id);
                 if(level.id==91)check(steps.Any(h=>h.Contains("same row")&&h.Contains("same column")),"Distant partners use mixed row/column exclusion.");
                 if(level.id==94)check(steps.Any(h=>h.Contains("same color")&&h.Contains("touching")),"Mixed reasons include color and touching.");
-                if(level.id>=101)check(steps.Any(h=>h.Contains("This color belongs")),"Color chapter uses line-to-color reservation: "+level.id);
+                if(level.id>=101&&level.id<=120)check(steps.Any(h=>h.Contains("This color belongs")),"Color chapter uses line-to-color reservation: "+level.id);
                 if(level.id==75||level.id==85||level.id==95||level.id==105)check(steps.Count==level.size+1,"New recovery puzzles have one exclusion and a singles finish.");
                 if(level.id==35)check(steps.Count==4,"Small recovery is a direct singles chain.");
                 if(level.id==45||level.id==55||level.id==65)check(steps.Count==level.size+1,"Recovery has one reservation then singles.");
+                if(level.id>=121&&level.id<=140)check(regionSingles.Any(c=>level.regions.Count(v=>v==level.regions[c])>=3),"Region chapter completes a nontrivial color: "+level.id);
+                if(level.id==115)check(steps.Count==level.size+1,"Level 115 has one color reservation then singles.");
+                if(level.id==125)check(steps.Count==level.size+2,"Level 125 has two exclusions then a singles finish.");
+                if(level.id==135||level.id==145)check(steps.Count<=level.size+2,"Recovery levels keep short direct traces.");
+                Func<string,string,bool> adjacent=(first,second)=>steps.Zip(steps.Skip(1),(a,b)=>a.Contains(first)&&b.Contains(second)).Any(ok=>ok);
+                if(level.id==141)check(adjacent("This row belongs","in column "),"Row lock immediately opens a column single.");
+                if(level.id==142)check(adjacent("in column ","This row belongs"),"Column single immediately opens a row reservation.");
+                if(level.id==143)check(steps.Zip(steps.Skip(1).Zip(steps.Skip(2),(b,c)=>new[]{b,c}),(a,pair)=>a.StartsWith("Every possible queen in column ")&&a.Contains("This color belongs")&&pair[0].StartsWith("Only ")&&pair[1].StartsWith("Only ")&&pair[1].Contains("in region ")).Any(ok=>ok),"Column-to-color lock opens a line single then a region single.");
+                if(level.id==144)check(adjacent("in region ","This row belongs"),"Region single immediately opens a row reservation.");
+                if(level.id==147)check(adjacent(" touches ","This color belongs"),"Shared-touch exclusion opens a line-to-color reservation.");
+                if(level.id==148)check(adjacent("in region ","This column belongs"),"Central region single opens an edge column reservation.");
+                if(level.id==149)
+                {
+                    var starts=Enumerable.Range(0,level.regions.Length).Where(c=>level.regions.Count(v=>v==level.regions[c])==1).ToArray();
+                    check(starts.Length>=2,"Two independent opening region singles.");
+                    foreach(var order in new[]{starts.Take(2).ToArray(),starts.Take(2).Reverse().ToArray()})
+                    {
+                        var alternate=new QueensPuzzle(level);
+                        foreach(int opening in order){alternate.Cycle(opening);alternate.Cycle(opening);}
+                        for(int i=0;i<level.size*level.size*3&&!alternate.Solved;i++)
+                        {
+                            int next;string hint=alternate.Hint(out next);check(next>=0,"Either opening order retains a logical finish.");
+                            if(hint.StartsWith("Only ")){alternate.Cycle(next);alternate.Cycle(next);}else alternate.Cycle(next);
+                        }
+                        check(alternate.Solved,"Both opening orders complete Level 149.");
+                    }
+                }
+                if(level.id==150)check(steps.Count==level.size+2&&steps.Any(h=>h.Contains(" belongs"))&&steps.Any(h=>h.Contains(" touches ")||h.Contains(" conflicts ")),"Checkpoint has one reservation and one all-candidate exclusion.");
                 if(level.id>=31)
                 {
                     var probe=new QueensPuzzle(level);int expectedTarget;string expected=probe.Hint(out expectedTarget);

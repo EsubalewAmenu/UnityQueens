@@ -1,0 +1,19 @@
+Only R1 C6 remains in region A. Place its queen there.
+Every possible queen in region D is in column 5. This column belongs to region D, so R6 C5 cannot hold another queen. Mark that square X.
+Every possible queen in region E is in column 2. This column belongs to region E, so R2 C2 cannot hold another queen. Mark that square X.
+Every possible queen in region E is in column 2. This column belongs to region E, so R3 C2 cannot hold another queen. Mark that square X.
+Every possible queen in region C is in column 1. This column belongs to region C, so R2 C1 cannot hold another queen. Mark that square X.
+Every possible queen in region C is in column 1. This column belongs to region C, so R6 C1 cannot hold another queen. Mark that square X.
+Every possible queen in region E is in column 2. This column belongs to region E, so R6 C2 cannot hold another queen. Mark that square X.
+Every possible queen in row 2 is in region B. This color belongs to row 2, so R3 C3 cannot hold another queen. Mark that square X.
+Every possible queen in row 2 is in region B. This color belongs to row 2, so R3 C4 cannot hold another queen. Mark that square X.
+Every possible queen in row 2 is in region B. This color belongs to row 2, so R4 C3 cannot hold another queen. Mark that square X.
+Every possible queen in row 2 is in region B. This color belongs to row 2, so R5 C3 cannot hold another queen. Mark that square X.
+Every possible queen in row 6 is in region F. This color belongs to row 6, so R4 C4 cannot hold another queen. Mark that square X.
+Every possible queen in row 6 is in region F. This color belongs to row 6, so R5 C4 cannot hold another queen. Mark that square X.
+Every possible queen in column 1 touches R4 C2, including at a corner. Mark that square X.
+Only R5 C2 remains in column 2. Place its queen there.
+Only R4 C5 remains in row 4. Place its queen there.
+Only R3 C1 remains in row 3. Place its queen there.
+Only R6 C4 remains in row 6. Place its queen there.
+Only R2 C3 remains in row 2. Place its queen there.
