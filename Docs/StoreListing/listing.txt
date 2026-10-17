@@ -1,0 +1,29 @@
+App name: Queens: Color Kingdoms
+Short description: Place queens, read the colors, and solve calm logic puzzles.
+Support email: datascienceplc@gmail.com
+Category: Game / Puzzle
+
+Full description:
+A crown belongs in every color. Can you find its place?
+
+Queens: Color Kingdoms is a logic puzzle game built around a simple challenge: place exactly one queen in every row, column, and colored region. Queens cannot touch, even at a corner. Queens farther apart on a diagonal are allowed.
+
+Start with two gentle tutorials, then explore 28 regular puzzles across colorful 4×4 and 5×5 boards. Each of the 30 levels has one solution, and every colored region is connected.
+
+THINK AT YOUR OWN PACE
+There is no timer. Study the colors, narrow down the possibilities, and find your next move.
+
+FEWER TAPS, MORE THINKING
+Tap to cycle between an empty square, an X note, and a queen. Drag from an empty square to mark X notes, or drag from an X to erase them. One Undo reverses an entire drag.
+
+HELP WHEN YOU NEED IT
+Rule-based hints explain a deduction. Undo and Clear let you revisit your thinking, and unfinished puzzles save your moves. Completed levels reopen with a clean board for another try.
+
+A CLEAR, COLORFUL BOARD
+Letter labels and visible borders help you follow each region. Only the first two levels use fixed tutorial queens; later puzzles start empty.
+
+The game contains ads from Level 5. Early hints are free; later hints use credits that can be earned by choosing to watch a rewarded ad.
+
+Take a quiet moment, follow the colors, and bring every queen into harmony.
+
+Artwork declarations: app icon and feature graphic labeled as AI-assisted; phone screenshots are direct game UI captures.

@@ -1,7 +1,7 @@
 PASS: bundletool validation.
-PASS: package com.herma.queensgame, version 1.0.0 (4), target SDK 36, supplied AdMob app ID.
+PASS: package com.herma.queensgame, version 1.0.1 (2), target SDK 36, supplied AdMob app ID.
 PASS: signed AAB certificate matches the new Queens upload key.
 PASS: all packaged ARM64 native libraries have at least 16KB LOAD segment alignment.
 PASS: symbol ZIP integrity and IL2CPP/Unity symbols for ARM64 and ARMv7.
-QueensColorKingdoms_v1.0.0_4.aab | 70385611 bytes | SHA256 8c620df9b1cf891e45ad2b873bb52e13d7cdd7a51eae8ab567549bb3f0b0ac57
-QueensColorKingdoms_v1.0.0_4.symbols.zip | 294447792 bytes | SHA256 b5a1d4dd9f5e4a52ce844fc65f8c5291ea202b7946d60a624f7f4b6b0f01f890
+QueensColorKingdoms_v1.0.1_2.aab | 61514608 bytes | SHA256 1fa64c6f852217f8c2a6bd424ef030939b3a1834a0c637db794b3498fc45797e
+QueensColorKingdoms_v1.0.1_2.symbols.zip | 294439721 bytes | SHA256 bf86e992aad5cc634883d022efc713f84ceaad2bdbb6d8f5a744258ebe061657

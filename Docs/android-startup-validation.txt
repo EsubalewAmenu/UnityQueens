@@ -1,0 +1,1 @@
+PASS: 5 Android manifest checks. Missing AdMob app ID inserted, stale value corrected, existing activity preserved, repeated injection idempotent, defective release rejected.

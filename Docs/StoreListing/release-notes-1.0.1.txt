@@ -1,0 +1,5 @@
+<en-US>
+Fixed an Android startup crash caused by missing ad configuration.
+Added levels 11–30, bringing the campaign to 30 playable puzzles.
+Improved title fitting and updated the game icon.
+</en-US>

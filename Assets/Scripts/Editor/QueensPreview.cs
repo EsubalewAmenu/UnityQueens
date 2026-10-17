@@ -40,6 +40,8 @@ namespace Queens.Editor
                     Capture(true,level.id,"level-"+level.id+"-replay");
                 }
                 Capture(false,1,"landing-all-lessons",false,true);
+                Directory.CreateDirectory("Docs/StoreListing");
+                foreach(int id in new[]{1,3,12,24})Capture(true,id,"phone-level-"+id,storeMode:true);
                 File.WriteAllText("Docs/ui-validation-results.txt","PASS: all "+QueensCampaign.Levels.Length+" puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Progress restored after validation.\n");
             }
             finally
@@ -101,15 +103,17 @@ namespace Queens.Editor
             string cellName="R"+(cell/level.size+1)+" C"+(cell%level.size+1);
             return Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name==cellName);
         }
-        private static void Capture(bool gameplay,int id,string name,bool solve=false,bool scrollBottom=false,bool practice=false,bool hintOffer=false)
+        private static void Capture(bool gameplay,int id,string name,bool solve=false,bool scrollBottom=false,bool practice=false,bool hintOffer=false,bool storeMode=false)
         {
             typeof(QueensGame).GetProperty("SelectedLevel").SetValue(null,id);
             var root=new GameObject("Preview");var game=root.AddComponent<QueensGame>();
             var cameraObject=new GameObject("Preview Camera");var camera=cameraObject.AddComponent<Camera>();
-            var texture=new RenderTexture(1000,1600,24);var previous=RenderTexture.active;
+            int width=storeMode?1080:1000,height=storeMode?1920:1600;
+            var texture=new RenderTexture(width,height,24);var previous=RenderTexture.active;
             try
             {
                 game.Build(gameplay);
+                if(storeMode)QueensAds.Instance.SetBanner(false);
                 if(gameplay)
                 {
                     if(name.EndsWith("-replay")&&(!QueensGame.Completed(id)||game.Puzzle.PlayerQueenCount!=0||game.Puzzle.Cells.Any(v=>v==1)))
@@ -175,16 +179,16 @@ namespace Queens.Editor
                         throw new Exception("Last level missing from chooser.");
                 }
                 var canvas=root.GetComponentInChildren<Canvas>();canvas.renderMode=RenderMode.WorldSpace;
-                var rect=canvas.GetComponent<RectTransform>();rect.sizeDelta=new Vector2(1000,1600);rect.position=Vector3.zero;rect.localScale=Vector3.one;
+                var rect=canvas.GetComponent<RectTransform>();rect.sizeDelta=new Vector2(width,height);rect.position=Vector3.zero;rect.localScale=Vector3.one;
                 var safe=rect.Find("Safe area").GetComponent<RectTransform>();safe.anchorMin=Vector2.zero;safe.anchorMax=Vector2.one;safe.offsetMin=safe.offsetMax=Vector2.zero;
-                var page=safe.Find("Page").GetComponent<RectTransform>();page.localScale=Vector3.one;
-                if(gameplay&&QueensAdPolicy.Eligible(id))
+                var page=safe.Find("Page").GetComponent<RectTransform>();page.localScale=Vector3.one*Mathf.Min(width/1000f,height/1600f);
+                if(gameplay&&QueensAdPolicy.Eligible(id)&&!storeMode)
                 {
                     safe.offsetMax=new Vector2(0,-120);page.localScale=Vector3.one*.925f;
                     var strip=rect.Find("Ad strip").GetComponent<RectTransform>();strip.sizeDelta=new Vector2(0,120);
                 }
                 canvas.GetComponent<CanvasScaler>().enabled=false;canvas.worldCamera=camera;
-                camera.transform.position=new Vector3(0,0,-10);camera.orthographic=true;camera.orthographicSize=800;camera.aspect=.625f;
+                camera.transform.position=new Vector3(0,0,-10);camera.orthographic=true;camera.orthographicSize=height/2f;camera.aspect=(float)width/height;
                 camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.98f,.97f,.94f);camera.targetTexture=texture;
                 // Avoid rendering unrelated scene objects into the previews.
                 foreach(var transform in root.GetComponentsInChildren<Transform>())transform.gameObject.layer=5;
@@ -196,11 +200,11 @@ namespace Queens.Editor
                     var mesh=crown.canvasRenderer.GetMesh();
                     if(mesh==null||mesh.vertexCount==0)throw new Exception("A visible crown has no rendered geometry.");
                 }
-                if(gameplay&&id==3&&!solve&&!hintOffer)VerifyDrag(root,game,camera);
+                if(gameplay&&id==3&&!solve&&!hintOffer&&!storeMode)VerifyDrag(root,game,camera);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();RenderTexture.active=texture;
-                var png=new Texture2D(1000,1600,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,1000,1600),0,0);png.Apply();
-                File.WriteAllBytes("Docs/Previews/"+name+".png",png.EncodeToPNG());UnityEngine.Object.DestroyImmediate(png);
+                var png=new Texture2D(width,height,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,width,height),0,0);png.Apply();
+                File.WriteAllBytes((storeMode?"Docs/StoreListing/":"Docs/Previews/")+name+".png",png.EncodeToPNG());UnityEngine.Object.DestroyImmediate(png);
                 Debug.Log("Rendered Queens "+name);
             }
             finally

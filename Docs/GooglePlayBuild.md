@@ -8,7 +8,10 @@ The local build entry point is **Tools → Queens → Build Google Play AAB and 
 It produces a signed AAB and debugging symbols under `Builds/GooglePlay`. The
 first release is version 1.0.0 with version code 1. The build uses the version
 code configured in Player Settings; increase it for subsequent Play releases.
-This build includes the ten playable levels, drag painting/erasing, clean completed
+Version 1.0.1 (code 2) fixes the missing AdMob manifest app ID that caused a
+pre-Unity startup failure. A generated-manifest callback inserts the required
+metadata and bundletool checks the final bundle before success is reported.
+This build includes the thirty playable levels, drag painting/erasing, clean completed
 level replays, and a 60-second completion-interstitial cooldown.
 
 ## Upload signing key
