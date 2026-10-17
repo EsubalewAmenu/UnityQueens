@@ -1,0 +1,43 @@
+{
+  "id": 34,
+  "revision": 1,
+  "title": "Little Gardens \u2014 Narrow Waist",
+  "size": 5,
+  "regions": [
+    2,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    2,
+    2,
+    4,
+    4,
+    2,
+    2,
+    2,
+    4,
+    4
+  ],
+  "solution": [
+    1,
+    9,
+    12,
+    15,
+    23
+  ],
+  "givens": [],
+  "introduction": "Read each connected color and look for its last safe square.",
+  "tutorial": false
+}

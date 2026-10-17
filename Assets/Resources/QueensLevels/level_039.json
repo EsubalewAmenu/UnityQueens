@@ -1,0 +1,43 @@
+{
+  "id": 39,
+  "revision": 1,
+  "title": "Little Gardens \u2014 Long Return",
+  "size": 5,
+  "regions": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    1,
+    0,
+    0,
+    2,
+    3,
+    3,
+    0,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    2,
+    3,
+    3,
+    4,
+    4,
+    4
+  ],
+  "solution": [
+    3,
+    6,
+    14,
+    15,
+    22
+  ],
+  "givens": [],
+  "introduction": "Read each connected color and look for its last safe square.",
+  "tutorial": false
+}

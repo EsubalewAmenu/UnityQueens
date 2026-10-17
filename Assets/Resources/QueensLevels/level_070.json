@@ -1,0 +1,43 @@
+{
+  "id": 70,
+  "revision": 1,
+  "title": "Column Stories \u2014 Open Courtyard",
+  "size": 5,
+  "regions": [
+    1,
+    1,
+    2,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    1,
+    2,
+    2,
+    2,
+    4,
+    3,
+    3,
+    2,
+    2,
+    4,
+    3,
+    2,
+    2,
+    2
+  ],
+  "solution": [
+    3,
+    6,
+    14,
+    17,
+    20
+  ],
+  "givens": [],
+  "introduction": "A color confined to one column reserves that column. Check which other squares it rules out.",
+  "tutorial": false
+}

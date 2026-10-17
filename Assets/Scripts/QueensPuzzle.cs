@@ -264,6 +264,26 @@ namespace Queens
                     return "Only " + Position(highlighted) + " remains in " + names[i] + ". Place its queen there.";
                 }
             }
+            // A color with multiple candidates can reserve a line before its queen is placed.
+            // Explain this separately from a single so players learn the chapter's deduction.
+            for(int region=0;region<Level.size;region++)
+            {
+                if(queens.Any(q=>Level.regions[q]==region))continue;
+                var options=candidates.Where(c=>Level.regions[c]==region).ToArray();
+                if(options.Length<2)continue;
+                for(int axis=0;axis<2;axis++)
+                {
+                    int line=axis==0?options[0]/Level.size:options[0]%Level.size;
+                    if(options.Any(c=>(axis==0?c/Level.size:c%Level.size)!=line))continue;
+                    foreach(int cell in candidates.OrderBy(c=>c))
+                    {
+                        if(Level.regions[cell]==region||(axis==0?cell/Level.size:cell%Level.size)!=line)continue;
+                        highlighted=cell;string color="region "+(char)('A'+region),kind=axis==0?"row":"column";
+                        return "Every possible queen in "+color+" is in "+kind+" "+(line+1)+". This "+kind+
+                            " belongs to "+color+", so "+Position(cell)+" cannot hold another queen. Mark that square X.";
+                    }
+                }
+            }
             for (int i = 0; i < units.Count; i++)
             {
                 var options = units[i].Where(candidates.Contains).ToArray();

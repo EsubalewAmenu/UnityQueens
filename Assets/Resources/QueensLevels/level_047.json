@@ -1,0 +1,43 @@
+{
+  "id": 47,
+  "revision": 1,
+  "title": "Row Stories \u2014 Bent Ribbon",
+  "size": 5,
+  "regions": [
+    1,
+    1,
+    4,
+    0,
+    2,
+    1,
+    1,
+    4,
+    2,
+    2,
+    3,
+    1,
+    4,
+    4,
+    2,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "solution": [
+    3,
+    6,
+    14,
+    15,
+    22
+  ],
+  "givens": [],
+  "introduction": "A color confined to one row reserves that row. Use its candidates to rule out other colors.",
+  "tutorial": false
+}

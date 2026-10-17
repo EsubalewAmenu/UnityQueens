@@ -1,0 +1,43 @@
+{
+  "id": 40,
+  "revision": 1,
+  "title": "Little Gardens \u2014 Chapter Crown",
+  "size": 5,
+  "regions": [
+    3,
+    0,
+    0,
+    1,
+    1,
+    3,
+    3,
+    1,
+    1,
+    1,
+    3,
+    3,
+    2,
+    4,
+    1,
+    3,
+    3,
+    4,
+    4,
+    4,
+    3,
+    4,
+    4,
+    4,
+    4
+  ],
+  "solution": [
+    1,
+    9,
+    12,
+    15,
+    23
+  ],
+  "givens": [],
+  "introduction": "Read each connected color and look for its last safe square.",
+  "tutorial": false
+}

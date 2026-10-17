@@ -1,0 +1,43 @@
+{
+  "id": 44,
+  "revision": 1,
+  "title": "Row Stories \u2014 Right Gate",
+  "size": 5,
+  "regions": [
+    1,
+    1,
+    1,
+    2,
+    0,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    4,
+    2,
+    2,
+    4,
+    4,
+    4,
+    2,
+    2
+  ],
+  "solution": [
+    4,
+    6,
+    13,
+    15,
+    22
+  ],
+  "givens": [],
+  "introduction": "A color confined to one row reserves that row. Use its candidates to rule out other colors.",
+  "tutorial": false
+}

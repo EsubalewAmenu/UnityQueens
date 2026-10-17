@@ -1,0 +1,43 @@
+{
+  "id": 32,
+  "revision": 1,
+  "title": "Little Gardens \u2014 Turned Key",
+  "size": 5,
+  "regions": [
+    2,
+    2,
+    0,
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    1,
+    4,
+    2,
+    2,
+    2,
+    1
+  ],
+  "solution": [
+    2,
+    9,
+    11,
+    18,
+    20
+  ],
+  "givens": [],
+  "introduction": "Read each connected color and look for its last safe square.",
+  "tutorial": false
+}

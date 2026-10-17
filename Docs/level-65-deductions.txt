@@ -1,0 +1,6 @@
+Every possible queen in region A is in column 5. This column belongs to region A, so R3 C5 cannot hold another queen. Mark that square X.
+Only R3 C4 remains in region C. Place its queen there.
+Only R1 C5 remains in region A. Place its queen there.
+Only R5 C3 remains in column 3. Place its queen there.
+Only R4 C1 remains in row 4. Place its queen there.
+Only R2 C2 remains in row 2. Place its queen there.

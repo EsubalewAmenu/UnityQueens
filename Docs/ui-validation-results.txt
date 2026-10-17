@@ -1,1 +1,1 @@
-PASS: all 30 puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Progress restored after validation.
+PASS: all 70 puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Progress restored after validation.

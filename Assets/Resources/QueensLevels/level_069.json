@@ -1,0 +1,43 @@
+{
+  "id": 69,
+  "revision": 1,
+  "title": "Column Stories \u2014 Uneven Shores",
+  "size": 5,
+  "regions": [
+    2,
+    2,
+    2,
+    0,
+    0,
+    1,
+    2,
+    2,
+    2,
+    0,
+    1,
+    2,
+    2,
+    2,
+    3,
+    4,
+    4,
+    4,
+    4,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "solution": [
+    3,
+    5,
+    12,
+    19,
+    21
+  ],
+  "givens": [],
+  "introduction": "A color confined to one column reserves that column. Check which other squares it rules out.",
+  "tutorial": false
+}

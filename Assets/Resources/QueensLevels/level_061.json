@@ -1,0 +1,43 @@
+{
+  "id": 61,
+  "revision": 1,
+  "title": "Column Stories \u2014 Corner Seed",
+  "size": 5,
+  "regions": [
+    1,
+    1,
+    1,
+    0,
+    0,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    1,
+    4,
+    3,
+    3,
+    3,
+    1,
+    4,
+    4,
+    3,
+    3,
+    1
+  ],
+  "solution": [
+    4,
+    7,
+    10,
+    18,
+    21
+  ],
+  "givens": [],
+  "introduction": "A color confined to one column reserves that column. Check which other squares it rules out.",
+  "tutorial": false
+}

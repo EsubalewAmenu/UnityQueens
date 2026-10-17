@@ -33,7 +33,7 @@ namespace Queens.Editor
         {
             int assertions=0;
             Action<bool,string> check=(ok,message)=>{assertions++;if(!ok)throw new Exception(message);};
-            var levels=QueensCampaign.Levels;check(levels.Length==30,"Thirty levels ship.");
+            var levels=QueensCampaign.Levels;check(levels.Length==70,"Seventy levels ship.");
             var layouts = new HashSet<string>();
             foreach(var level in levels)
             {
@@ -43,7 +43,7 @@ namespace Queens.Editor
                 if(level.id>=11)
                 {
                     check(!layouts.Contains(layout),"New level is not a rotated/reflected prior partition: "+level.id);
-                    check(level.size==((level.id==24||level.id>=26&&level.id<=29)?5:4),"Board size follows the design brief: "+level.id);
+                    check(level.size==((level.id==24||level.id>=26&&level.id<=29||level.id>=31&&level.id!=35)?5:4),"Board size follows the design brief: "+level.id);
                 }
                 layouts.Add(layout);
                 check(level.givens.Length==(level.id==1?2:level.id==2?1:0),"Only tutorials have fixed queens.");
@@ -63,11 +63,41 @@ namespace Queens.Editor
                 puzzle=new QueensPuzzle(level);var steps=new List<string>();
                 for(int step=0;step<level.size*level.size*3&&!puzzle.Solved;step++)
                 {
-                    string hint=puzzle.Hint(out target);check(target>=0,"No-guess progress: "+level.id+" "+hint);steps.Add(hint);
-                    if(hint.StartsWith("Only ")){puzzle.Cycle(target);puzzle.Cycle(target);}
-                    else{check(hint.StartsWith("Every possible queen"),"Unexpected deduction.");puzzle.Cycle(target);}
+                    var before=puzzle.Capture();string hint=puzzle.Hint(out target);
+                    check(puzzle.Cells.SequenceEqual(before.cells),"Hint never changes the board.");check(target>=0,"No-guess progress: "+level.id+" "+hint);steps.Add(hint);
+                    if(hint.StartsWith("Only "))
+                    {
+                        check(level.solution.Contains(target),"Queen hint is sound: "+level.id);
+                        puzzle.Cycle(target);puzzle.Cycle(target);
+                    }
+                    else
+                    {
+                        check(hint.StartsWith("Every possible queen"),"Unexpected deduction.");
+                        check(!level.solution.Contains(target),"Elimination hint preserves the unique solution: "+level.id);
+                        if(hint.Contains("This row belongs")||hint.Contains("This column belongs"))
+                        {
+                            int color=hint[hint.IndexOf("region ",StringComparison.Ordinal)+7]-'A';
+                            var queens=Enumerable.Range(0,puzzle.Cells.Length).Where(c=>puzzle.Cells[c]==2).ToArray();
+                            var options=Enumerable.Range(0,puzzle.Cells.Length).Where(c=>level.regions[c]==color&&puzzle.Cells[c]!=1&&!queens.Any(q=>level.Conflicts(q,c))).ToArray();
+                            bool row=hint.Contains("This row belongs");
+                            check(options.Length>=2&&options.All(c=>(row?c/level.size:c%level.size)==(row?options[0]/level.size:options[0]%level.size)),"Reservation keeps multiple candidates on one line.");
+                            check(level.regions[target]!=color&&(row?target/level.size:target%level.size)==(row?options[0]/level.size:options[0]%level.size),"Reservation removes a different color on that line.");
+                        }
+                        puzzle.Cycle(target);
+                    }
                 }
                 check(puzzle.Solved,"Rule hints solve level "+level.id);
+                if(level.id>=41&&level.id<=60)check(steps.Any(h=>h.Contains("This row belongs")),"Row chapter uses an explained reservation: "+level.id);
+                if(level.id>=61)check(steps.Any(h=>h.Contains("This column belongs")),"Column chapter uses an explained reservation: "+level.id);
+                if(level.id==35)check(steps.Count==4,"Small recovery is a direct singles chain.");
+                if(level.id==45||level.id==55||level.id==65)check(steps.Count==level.size+1,"Recovery has one reservation then singles.");
+                if(level.id>=31)
+                {
+                    var probe=new QueensPuzzle(level);int expectedTarget;string expected=probe.Hint(out expectedTarget);
+                    var solution=level.solution;
+                    try{level.solution=new int[0];int actual;check(probe.Hint(out actual)==expected&&actual==expectedTarget,"Hints use rules rather than the stored answer.");}
+                    finally{level.solution=solution;}
+                }
                 var restored=new QueensPuzzle(level);check(restored.Restore(puzzle.Capture())&&restored.Solved,"Solved save resumes.");
                 File.WriteAllText("Docs/level-"+level.id+"-deductions.txt",string.Join("\n",steps)+"\n");
             }

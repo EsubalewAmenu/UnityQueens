@@ -1,0 +1,43 @@
+{
+  "id": 62,
+  "revision": 1,
+  "title": "Column Stories \u2014 Bottom Anchor",
+  "size": 5,
+  "regions": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    4,
+    3,
+    3,
+    2,
+    2,
+    4,
+    3,
+    3
+  ],
+  "solution": [
+    0,
+    8,
+    11,
+    19,
+    22
+  ],
+  "givens": [],
+  "introduction": "A color confined to one column reserves that column. Check which other squares it rules out.",
+  "tutorial": false
+}

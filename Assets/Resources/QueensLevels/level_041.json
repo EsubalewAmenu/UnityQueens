@@ -1,0 +1,43 @@
+{
+  "id": 41,
+  "revision": 1,
+  "title": "Row Stories \u2014 Corner Seed",
+  "size": 5,
+  "regions": [
+    0,
+    0,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    1,
+    3,
+    1,
+    1,
+    2,
+    1,
+    3,
+    4,
+    4,
+    4
+  ],
+  "solution": [
+    0,
+    7,
+    14,
+    16,
+    23
+  ],
+  "givens": [],
+  "introduction": "A color confined to one row reserves that row. Use its candidates to rule out other colors.",
+  "tutorial": false
+}

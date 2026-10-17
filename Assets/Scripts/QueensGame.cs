@@ -269,7 +269,7 @@ namespace Queens
                     if(Application.isPlaying)ads.ShowCompletion(SelectedLevel,null);
                 }
                 message.text=SelectedLevel<QueensCampaign.Levels.Length?
-                    "Beautifully solved. Your next puzzle is ready.":"Your first ten puzzles are complete. More kingdoms will follow.";
+                    "Beautifully solved. Your next puzzle is ready.":"All "+QueensCampaign.Levels.Length+" available puzzles are complete. More kingdoms will follow.";
             }
             Save();Refresh();
         }

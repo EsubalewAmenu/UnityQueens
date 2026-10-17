@@ -1,0 +1,43 @@
+{
+  "id": 31,
+  "revision": 1,
+  "title": "Little Gardens \u2014 Distant Partners",
+  "size": 5,
+  "regions": [
+    2,
+    0,
+    0,
+    0,
+    0,
+    2,
+    2,
+    1,
+    0,
+    0,
+    2,
+    2,
+    3,
+    3,
+    3,
+    2,
+    4,
+    3,
+    3,
+    3,
+    4,
+    4,
+    3,
+    3,
+    3
+  ],
+  "solution": [
+    4,
+    7,
+    10,
+    18,
+    21
+  ],
+  "givens": [],
+  "introduction": "Read each connected color and look for its last safe square.",
+  "tutorial": false
+}
