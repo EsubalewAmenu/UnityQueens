@@ -1,6 +1,6 @@
-Every possible queen in row 1 conflicts with R2 C2. Mark that square X.
+Every possible queen in row 1 conflicts with R2 C2 (same column, same color, touching). Mark that square X.
 Every possible queen in region A is in row 1. This row belongs to region A, so R1 C1 cannot hold another queen. Mark that square X.
-Every possible queen in row 1 conflicts with R2 C3. Mark that square X.
+Every possible queen in row 1 touches R2 C3, including at a corner. Mark that square X.
 Every possible queen in region B is in column 4. This column belongs to region B, so R1 C4 cannot hold another queen. Mark that square X.
 Every possible queen in region B is in column 4. This column belongs to region B, so R4 C4 cannot hold another queen. Mark that square X.
 Every possible queen in region D is in column 3. This column belongs to region D, so R1 C3 cannot hold another queen. Mark that square X.

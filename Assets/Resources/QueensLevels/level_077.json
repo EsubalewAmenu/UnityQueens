@@ -1,0 +1,43 @@
+{
+  "id": 77,
+  "revision": 1,
+  "title": "Column Stories \u2014 Broken Balance",
+  "size": 5,
+  "regions": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3,
+    1,
+    1,
+    2,
+    2,
+    3,
+    1,
+    1,
+    2,
+    2,
+    3,
+    1,
+    4
+  ],
+  "solution": [
+    1,
+    8,
+    10,
+    17,
+    24
+  ],
+  "givens": [],
+  "introduction": "Look for a color confined to one column. That column belongs to its queen.",
+  "tutorial": false
+}

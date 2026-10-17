@@ -1,0 +1,43 @@
+{
+  "id": 103,
+  "revision": 1,
+  "title": "Color Reservations \u2014 Left Gate",
+  "size": 5,
+  "regions": [
+    2,
+    1,
+    1,
+    1,
+    0,
+    2,
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    4,
+    3,
+    3,
+    3,
+    2,
+    4,
+    4,
+    3,
+    3
+  ],
+  "solution": [
+    4,
+    7,
+    10,
+    18,
+    21
+  ],
+  "givens": [],
+  "introduction": "If every candidate in a row or column has the same color, that line owns the color.",
+  "tutorial": false
+}

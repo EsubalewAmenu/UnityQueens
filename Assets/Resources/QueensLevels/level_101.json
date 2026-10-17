@@ -1,0 +1,43 @@
+{
+  "id": 101,
+  "revision": 1,
+  "title": "Color Reservations \u2014 Corner Seed",
+  "size": 5,
+  "regions": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    3,
+    3,
+    2,
+    3,
+    3,
+    3,
+    3,
+    2,
+    3,
+    3,
+    3,
+    4
+  ],
+  "solution": [
+    1,
+    8,
+    10,
+    17,
+    24
+  ],
+  "givens": [],
+  "introduction": "If every candidate in a row or column has the same color, that line owns the color.",
+  "tutorial": false
+}

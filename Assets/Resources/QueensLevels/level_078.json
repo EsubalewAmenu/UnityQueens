@@ -1,0 +1,43 @@
+{
+  "id": 78,
+  "revision": 1,
+  "title": "Column Stories \u2014 Many Borders",
+  "size": 5,
+  "regions": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    2,
+    0,
+    0,
+    1,
+    4,
+    2,
+    0,
+    3,
+    3,
+    4,
+    2,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "solution": [
+    0,
+    7,
+    14,
+    16,
+    23
+  ],
+  "givens": [],
+  "introduction": "Look for a color confined to one column. That column belongs to its queen.",
+  "tutorial": false
+}

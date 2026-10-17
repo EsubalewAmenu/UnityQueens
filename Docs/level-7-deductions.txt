@@ -1,12 +1,12 @@
 Every possible queen in region A is in row 1. This row belongs to region A, so R1 C4 cannot hold another queen. Mark that square X.
 Every possible queen in region B is in row 2. This row belongs to region B, so R2 C1 cannot hold another queen. Mark that square X.
 Every possible queen in region C is in row 3. This row belongs to region C, so R3 C4 cannot hold another queen. Mark that square X.
-Every possible queen in row 1 conflicts with R2 C2. Mark that square X.
-Every possible queen in row 2 conflicts with R1 C3. Mark that square X.
-Every possible queen in row 2 conflicts with R3 C3. Mark that square X.
-Every possible queen in row 3 conflicts with R4 C1. Mark that square X.
-Every possible queen in row 3 conflicts with R4 C2. Mark that square X.
-Every possible queen in column 2 conflicts with R2 C3. Mark that square X.
+Every possible queen in row 1 touches R2 C2, including at a corner. Mark that square X.
+Every possible queen in row 2 touches R1 C3, including at a corner. Mark that square X.
+Every possible queen in row 2 touches R3 C3, including at a corner. Mark that square X.
+Every possible queen in row 3 touches R4 C1, including at a corner. Mark that square X.
+Every possible queen in row 3 touches R4 C2, including at a corner. Mark that square X.
+Every possible queen in column 2 touches R2 C3, including at a corner. Mark that square X.
 Only R2 C4 remains in row 2. Place its queen there.
 Only R4 C3 remains in row 4. Place its queen there.
 Only R3 C1 remains in row 3. Place its queen there.

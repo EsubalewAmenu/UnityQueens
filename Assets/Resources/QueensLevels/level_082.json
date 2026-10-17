@@ -1,0 +1,43 @@
+{
+  "id": 82,
+  "revision": 1,
+  "title": "Personal Space \u2014 Bottom Anchor",
+  "size": 5,
+  "regions": [
+    2,
+    2,
+    0,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1,
+    1,
+    2,
+    3,
+    3,
+    1,
+    1,
+    2,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4,
+    3,
+    3,
+    3
+  ],
+  "solution": [
+    2,
+    9,
+    10,
+    18,
+    21
+  ],
+  "givens": [],
+  "introduction": "Check every candidate of a required queen. A square they all touch cannot hold another queen.",
+  "tutorial": false
+}

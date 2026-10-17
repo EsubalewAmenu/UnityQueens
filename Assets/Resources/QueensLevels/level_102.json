@@ -1,0 +1,43 @@
+{
+  "id": 102,
+  "revision": 1,
+  "title": "Color Reservations \u2014 Bottom Anchor",
+  "size": 5,
+  "regions": [
+    2,
+    2,
+    0,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    3,
+    2,
+    4,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "solution": [
+    2,
+    9,
+    10,
+    18,
+    21
+  ],
+  "givens": [],
+  "introduction": "If every candidate in a row or column has the same color, that line owns the color.",
+  "tutorial": false
+}

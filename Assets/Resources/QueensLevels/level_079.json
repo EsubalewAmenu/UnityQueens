@@ -1,0 +1,43 @@
+{
+  "id": 79,
+  "revision": 1,
+  "title": "Column Stories \u2014 Long Return",
+  "size": 5,
+  "regions": [
+    2,
+    0,
+    1,
+    1,
+    1,
+    2,
+    0,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    3,
+    3,
+    1,
+    1,
+    4,
+    3,
+    3
+  ],
+  "solution": [
+    1,
+    8,
+    10,
+    19,
+    22
+  ],
+  "givens": [],
+  "introduction": "Look for a color confined to one column. That column belongs to its queen.",
+  "tutorial": false
+}

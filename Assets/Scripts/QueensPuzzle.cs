@@ -291,7 +291,21 @@ namespace Queens
                     if (!units[i].Contains(cell) && options.All(p => Level.Conflicts(p, cell)))
                     {
                         highlighted = cell;
-                        return "Every possible queen in " + names[i] + " conflicts with " + Position(cell) + ". Mark that square X.";
+                        string source=names[i];int color=Level.regions[options[0]];
+                        if((source.StartsWith("row ")||source.StartsWith("column "))&&
+                           options.All(p=>Level.regions[p]==color)&&Level.regions[cell]==color)
+                            return "Every possible queen in "+source+" is in region "+(char)('A'+color)+
+                                ". This color belongs to "+source+", so "+Position(cell)+" cannot hold another queen. Mark that square X.";
+                        if(options.All(p=>Math.Abs(p/Level.size-cell/Level.size)<=1&&Math.Abs(p%Level.size-cell%Level.size)<=1))
+                            return "Every possible queen in "+source+" touches "+Position(cell)+
+                                ", including at a corner. Mark that square X.";
+                        var reasons=new List<string>();
+                        if(options.Any(p=>p/Level.size==cell/Level.size))reasons.Add("same row");
+                        if(options.Any(p=>p%Level.size==cell%Level.size))reasons.Add("same column");
+                        if(options.Any(p=>Level.regions[p]==Level.regions[cell]))reasons.Add("same color");
+                        if(options.Any(p=>Math.Abs(p/Level.size-cell/Level.size)<=1&&Math.Abs(p%Level.size-cell%Level.size)<=1))reasons.Add("touching");
+                        return "Every possible queen in "+source+" conflicts with "+Position(cell)+
+                            " ("+string.Join(", ",reasons)+"). Mark that square X.";
                     }
             }
             return Solved ? "Every queen is in harmony. Puzzle complete!" : "Look for a color confined to one row or column. That line belongs to its queen.";

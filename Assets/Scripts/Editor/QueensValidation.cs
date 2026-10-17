@@ -28,12 +28,17 @@ namespace Queens.Editor
             }
             return n+":"+keys.OrderBy(k=>k,StringComparer.Ordinal).First();
         }
+        private static int ExpectedSize(int id)
+        {
+            if(id==84||id>=86&&id<=89||id>=91&&id<=94||id>=96&&id<=100||id==104||id>=106&&id<=109)return 6;
+            return id==8||id==24||id>=26&&id<=29||id>=31&&id!=35?5:4;
+        }
         [MenuItem("Tools/Queens/Validate Campaign")]
         public static void Run()
         {
             int assertions=0;
             Action<bool,string> check=(ok,message)=>{assertions++;if(!ok)throw new Exception(message);};
-            var levels=QueensCampaign.Levels;check(levels.Length==70,"Seventy levels ship.");
+            var levels=QueensCampaign.Levels;check(levels.Length==110,"One hundred ten levels ship.");
             var layouts = new HashSet<string>();
             foreach(var level in levels)
             {
@@ -43,7 +48,7 @@ namespace Queens.Editor
                 if(level.id>=11)
                 {
                     check(!layouts.Contains(layout),"New level is not a rotated/reflected prior partition: "+level.id);
-                    check(level.size==((level.id==24||level.id>=26&&level.id<=29||level.id>=31&&level.id!=35)?5:4),"Board size follows the design brief: "+level.id);
+                    check(level.size==ExpectedSize(level.id),"Board size follows the design brief: "+level.id);
                 }
                 layouts.Add(layout);
                 check(level.givens.Length==(level.id==1?2:level.id==2?1:0),"Only tutorials have fixed queens.");
@@ -83,12 +88,33 @@ namespace Queens.Editor
                             check(options.Length>=2&&options.All(c=>(row?c/level.size:c%level.size)==(row?options[0]/level.size:options[0]%level.size)),"Reservation keeps multiple candidates on one line.");
                             check(level.regions[target]!=color&&(row?target/level.size:target%level.size)==(row?options[0]/level.size:options[0]%level.size),"Reservation removes a different color on that line.");
                         }
+                        if(hint.Contains(" touches ")||hint.Contains("This color belongs"))
+                        {
+                            string source=hint.Substring("Every possible queen in ".Length);
+                            int type=source.StartsWith("row ")?0:source.StartsWith("column ")?1:2;
+                            int key=type==2?source[7]-'A':int.Parse(source.Substring(type==0?4:7).Split(' ')[0])-1;
+                            var queens=Enumerable.Range(0,puzzle.Cells.Length).Where(c=>puzzle.Cells[c]==2).ToArray();
+                            var options=Enumerable.Range(0,puzzle.Cells.Length).Where(c=>(type==0?c/level.size==key:type==1?c%level.size==key:level.regions[c]==key)&&puzzle.Cells[c]!=1&&!queens.Any(q=>level.Conflicts(q,c))).ToArray();
+                            check(options.Length>=2,"All-candidate deductions retain multiple possible queens.");
+                            check(options.All(c=>level.Conflicts(c,target)),"Every candidate really conflicts with the excluded square.");
+                            if(hint.Contains(" touches "))check(options.All(c=>Math.Abs(c/level.size-target/level.size)<=1&&Math.Abs(c%level.size-target%level.size)<=1),"Shared-neighbor explanation is exact.");
+                            else
+                            {
+                                check(type<2&&options.All(c=>level.regions[c]==level.regions[target]),"Line-to-color lock has a single candidate color.");
+                                check(type==0?target/level.size!=key:target%level.size!=key,"Line-to-color lock eliminates the color outside its reserved line.");
+                            }
+                        }
                         puzzle.Cycle(target);
                     }
                 }
                 check(puzzle.Solved,"Rule hints solve level "+level.id);
                 if(level.id>=41&&level.id<=60)check(steps.Any(h=>h.Contains("This row belongs")),"Row chapter uses an explained reservation: "+level.id);
-                if(level.id>=61)check(steps.Any(h=>h.Contains("This column belongs")),"Column chapter uses an explained reservation: "+level.id);
+                if(level.id>=61&&level.id<=80)check(steps.Any(h=>h.Contains("This column belongs")),"Column chapter uses an explained reservation: "+level.id);
+                if(level.id>=81&&level.id<=100&&level.id!=91&&level.id!=94)check(steps.Any(h=>h.Contains(" touches ")),"Personal Space chapter uses a shared-neighbor deduction: "+level.id);
+                if(level.id==91)check(steps.Any(h=>h.Contains("same row")&&h.Contains("same column")),"Distant partners use mixed row/column exclusion.");
+                if(level.id==94)check(steps.Any(h=>h.Contains("same color")&&h.Contains("touching")),"Mixed reasons include color and touching.");
+                if(level.id>=101)check(steps.Any(h=>h.Contains("This color belongs")),"Color chapter uses line-to-color reservation: "+level.id);
+                if(level.id==75||level.id==85||level.id==95||level.id==105)check(steps.Count==level.size+1,"New recovery puzzles have one exclusion and a singles finish.");
                 if(level.id==35)check(steps.Count==4,"Small recovery is a direct singles chain.");
                 if(level.id==45||level.id==55||level.id==65)check(steps.Count==level.size+1,"Recovery has one reservation then singles.");
                 if(level.id>=31)

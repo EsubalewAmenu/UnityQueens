@@ -5,7 +5,7 @@ Every possible queen in region D is in column 5. This column belongs to region D
 Every possible queen in region D is in column 5. This column belongs to region D, so R2 C5 cannot hold another queen. Mark that square X.
 Only R1 C4 remains in region A. Place its queen there.
 Every possible queen in region D is in column 5. This column belongs to region D, so R5 C5 cannot hold another queen. Mark that square X.
-Every possible queen in row 2 conflicts with R3 C1. Mark that square X.
+Every possible queen in row 2 touches R3 C1, including at a corner. Mark that square X.
 Only R2 C1 remains in column 1. Place its queen there.
 Only R3 C3 remains in region C. Place its queen there.
 Only R4 C5 remains in row 4. Place its queen there.

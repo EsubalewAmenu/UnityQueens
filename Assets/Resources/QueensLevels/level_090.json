@@ -1,0 +1,43 @@
+{
+  "id": 90,
+  "revision": 1,
+  "title": "Personal Space \u2014 Open Courtyard",
+  "size": 5,
+  "regions": [
+    1,
+    1,
+    0,
+    0,
+    2,
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    2,
+    2,
+    2,
+    4,
+    3,
+    4,
+    4,
+    4,
+    4
+  ],
+  "solution": [
+    3,
+    6,
+    14,
+    15,
+    22
+  ],
+  "givens": [],
+  "introduction": "Check every candidate of a required queen. A square they all touch cannot hold another queen.",
+  "tutorial": false
+}

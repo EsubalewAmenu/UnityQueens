@@ -1,0 +1,43 @@
+{
+  "id": 110,
+  "revision": 1,
+  "title": "Color Reservations \u2014 Open Courtyard",
+  "size": 5,
+  "regions": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    3,
+    3,
+    1,
+    2,
+    3,
+    3,
+    3,
+    1,
+    2,
+    2,
+    3,
+    3,
+    3,
+    2,
+    4,
+    4,
+    3,
+    3
+  ],
+  "solution": [
+    2,
+    9,
+    10,
+    18,
+    21
+  ],
+  "givens": [],
+  "introduction": "If every candidate in a row or column has the same color, that line owns the color.",
+  "tutorial": false
+}
