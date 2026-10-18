@@ -31,6 +31,7 @@ namespace Queens.Editor
         }
         private static int ExpectedSize(int id)
         {
+            if(id==304||id>=306&&id<=309)return 8;
             if(id>=191)return id==195||id>=201&&id<=203||id==205||id==210||id==215?6:7;
             if(id==184||id>=186&&id<=189)return 7;
             if(id>=111&&id!=115||id==84||id>=86&&id<=89||id>=91&&id<=94||id>=96&&id<=100||id==104||id>=106&&id<=109)return 6;
@@ -41,7 +42,7 @@ namespace Queens.Editor
         {
             int assertions=0;
             Action<bool,string> check=(ok,message)=>{assertions++;if(!ok)throw new Exception(message);};
-            var levels=QueensCampaign.Levels;check(levels.Length==270,"Two hundred seventy levels ship.");
+            var levels=QueensCampaign.Levels;check(levels.Length==310,"Three hundred ten levels ship.");
             var layouts = new HashSet<string>();
             foreach(var level in levels)
             {
@@ -233,6 +234,24 @@ namespace Queens.Editor
                     check(level.revision>=2&&steps.Count<=level.size+10,"Revised Level 227 has a shorter verified finish.");
                     var previousSave=puzzle.Capture();previousSave.revision=1;
                     var clean=new QueensPuzzle(level);check(!clean.Restore(previousSave)&&clean.Cells.All(v=>v==0),"Old Level 227 marks cannot restore into the replacement.");
+                }
+                if(level.id>=271&&level.id<=280)check(steps.Any(h=>h.StartsWith("Every possible queen in region ")&&(h.Contains(" touches ")||h.Contains(" conflicts "))),"Boundary chapter uses a justified color exclusion: "+level.id);
+                if(level.id==275||level.id==285||level.id==295)check(steps.Count<=level.size+4,"Boundary and mirror recoveries keep short traces.");
+                if(level.id==305)check(steps.Count<=level.size+7,"No-tiny-color recovery has a short reservation-led trace.");
+                if(level.id>=301)
+                {
+                    check(Enumerable.Range(0,level.size).All(k=>level.regions.Count(v=>v==k)>=3),"No Tiny Shortcuts: every color has at least three cells.");
+                    check(!steps[0].StartsWith("Only "),"No Tiny Shortcuts starts with a justified exclusion.");
+                }
+                if(level.id==301)check(steps[0].Contains("This row belongs")||steps[0].Contains("This column belongs"),"First no-tiny-color puzzle starts with a color reservation.");
+                if(level.id==302)check(steps.TakeWhile(h=>!h.StartsWith("Only ")).Any(h=>h.Contains(" touches ")),"Lower pair supplies shared touching before the first queen.");
+                if(level.id==303)check(steps.TakeWhile(h=>!h.StartsWith("Only ")).Any(h=>h.Contains("This color belongs")),"Line-to-color lock opens the left-side puzzle.");
+                if(level.id==306)check(steps.Any(h=>h.StartsWith("Regions ")&&h.Contains("only in rows ")),"Eight-by-eight staircase uses a row color-pair.");
+                if(level.id==307)check(steps.Any(h=>h.StartsWith("Regions ")&&h.Contains("only in columns ")),"Eight-by-eight elbows use a column color-pair.");
+                if(level.id==310)
+                {
+                    var opening=steps.TakeWhile(h=>!h.StartsWith("Only ")).ToArray();
+                    check(opening.Any(h=>h.Contains("This row belongs")||h.Contains("This column belongs"))&&opening.Any(h=>h.Contains(" touches ")),"Final checkpoint needs reservation and touching before the first queen.");
                 }
                 if(level.id>=31)
                 {

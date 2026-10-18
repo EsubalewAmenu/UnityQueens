@@ -1,0 +1,10 @@
+Only R2 C1 remains in region B. Place its queen there.
+Only R1 C4 remains in region A. Place its queen there.
+Only R3 C3 remains in region C. Place its queen there.
+Only R5 C2 remains in region E. Place its queen there.
+Every possible queen in region G is in row 7. This row belongs to region G, so R7 C5 cannot hold another queen. Mark that square X.
+Every possible queen in region F is in row 6. This row belongs to region F, so R6 C7 cannot hold another queen. Mark that square X.
+Every possible queen in row 6 touches R7 C6, including at a corner. Mark that square X.
+Only R7 C7 remains in row 7. Place its queen there.
+Only R6 C5 remains in row 6. Place its queen there.
+Only R4 C6 remains in row 4. Place its queen there.
