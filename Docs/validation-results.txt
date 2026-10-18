@@ -1,1 +1,1 @@
-PASS: 17391 puzzle assertions. Two guided tutorials and 228 normal empty-board puzzles; all uniquely solvable by rule deductions. Undo/Clear, fixed queens, and save revisions validated.
+PASS: 23437 puzzle assertions. Two guided tutorials and 268 normal empty-board puzzles; all uniquely solvable by rule deductions. Undo/Clear, fixed queens, and save revisions validated.

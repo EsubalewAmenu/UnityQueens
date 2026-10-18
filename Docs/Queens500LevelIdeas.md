@@ -3,7 +3,7 @@
 **Current implementation policy:** Only Levels 1–2 are tutorials. Level 3 onward
 is normal gameplay without fixed queens or required exercises; this overrides
 the earlier extended-onboarding proposals below. See [current Levels 1–10](OpeningLevels.md) and [implemented Levels 11–30](Levels11-30.md).
-Levels 1–230 are now playable; Levels 231–500 remain design briefs. See [implemented Levels 31–70](Levels31-70.md), [Levels 71–110](Levels71-110.md), [Levels 111–150](Levels111-150.md), [Levels 151–190](Levels151-190.md), and [Levels 191–230](Levels191-230.md).
+Levels 1–270 are now playable; Levels 271–500 remain design briefs. See [implemented Levels 31–70](Levels31-70.md), [Levels 71–110](Levels71-110.md), [Levels 111–150](Levels111-150.md), [Levels 151–190](Levels151-190.md), [Levels 191–230](Levels191-230.md), and [Levels 231–270](Levels231-270.md).
 
 **Design catalog only · 15 October 2026.** This document proposes all 500 levels.
 It does not add or modify playable boards, source code, scenes, or the current two
@@ -63,7 +63,7 @@ idea becomes a shipped level:
    needs a guessed branch or an unexplained contradiction search to make progress.
 4. Provide an explanatory hint for each required advanced deduction. The current
    hint engine supports singles, all-candidate conflicts, single-color locks, and
-   two-color row/column pairs. Triple and other mixed subset reservations still
+   two-color row/column pairs, and two-row/two-column line pairs. Triple and other mixed subset reservations still
    require explanatory hints before those designs can ship.
 5. Check candidate visibility, region labels, borders, and touch targets on mobile.
    Keep nine-by-nine legible; do not enlarge a board merely to raise difficulty.

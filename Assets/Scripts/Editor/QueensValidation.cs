@@ -41,7 +41,7 @@ namespace Queens.Editor
         {
             int assertions=0;
             Action<bool,string> check=(ok,message)=>{assertions++;if(!ok)throw new Exception(message);};
-            var levels=QueensCampaign.Levels;check(levels.Length==230,"Two hundred thirty levels ship.");
+            var levels=QueensCampaign.Levels;check(levels.Length==270,"Two hundred seventy levels ship.");
             var layouts = new HashSet<string>();
             foreach(var level in levels)
             {
@@ -81,8 +81,32 @@ namespace Queens.Editor
                     }
                     else
                     {
-                        check(hint.StartsWith("Every possible queen")||hint.StartsWith("Regions "),"Unexpected deduction.");
+                        check(hint.StartsWith("Every possible queen")||hint.StartsWith("Regions ")||hint.StartsWith("Rows ")||hint.StartsWith("Columns "),"Unexpected deduction.");
                         check(!level.solution.Contains(target),"Elimination hint preserves the unique solution: "+level.id);
+                        if(hint.StartsWith("Rows ")||hint.StartsWith("Columns "))
+                        {
+                            var match=Regex.Match(hint,@"^(Rows|Columns) (\d+) and (\d+) each have candidates only in (columns|rows) (\d+) and (\d+)\.");
+                            check(match.Success,"Line-pair hint names both source lines and both reserved lines.");
+                            bool row=match.Groups[1].Value=="Rows";int first=int.Parse(match.Groups[2].Value)-1,second=int.Parse(match.Groups[3].Value)-1;
+                            int line1=int.Parse(match.Groups[5].Value)-1,line2=int.Parse(match.Groups[6].Value)-1;
+                            var queens=Enumerable.Range(0,puzzle.Cells.Length).Where(c=>puzzle.Cells[c]==2).ToArray();
+                            var options=Enumerable.Range(0,puzzle.Cells.Length).Where(c=>puzzle.Cells[c]!=1&&!queens.Any(q=>level.Conflicts(q,c))).ToArray();
+                            check(first<second&&line1<line2&&match.Groups[4].Value==(row?"columns":"rows"),"Line pair uses distinct, perpendicular lines.");
+                            foreach(int source in new[]{first,second})
+                            {
+                                var live=options.Where(c=>(row?c/level.size:c%level.size)==source).ToArray();
+                                check(!queens.Any(q=>(row?q/level.size:q%level.size)==source)&&live.Length==2&&live.Select(c=>row?c%level.size:c/level.size).OrderBy(v=>v).SequenceEqual(new[]{line1,line2}),"Each unfilled source line has exactly the two reserved destinations.");
+                            }
+                            check(options.Contains(target)&&!new[]{first,second}.Contains(row?target/level.size:target%level.size)&&new[]{line1,line2}.Contains(row?target%level.size:target/level.size),"Line pair removes only an outside source line from its reserved destinations.");
+                            var answer=level.solution;
+                            try{level.solution=new int[0];int actual;check(puzzle.Hint(out actual)==hint&&actual==target,"Line-pair hint does not consult the answer.");}
+                            finally{level.solution=answer;}
+                            // Releasing earlier queens and one note exposes a third destination.
+                            var nearState=puzzle.Capture();for(int i=0;i<nearState.cells.Length;i++)if(nearState.cells[i]==2)nearState.cells[i]=0;
+                            int extra=Enumerable.Range(0,puzzle.Cells.Length).First(c=>(row?c/level.size:c%level.size)==first&&!new[]{line1,line2}.Contains(row?c%level.size:c/level.size));nearState.cells[extra]=0;
+                            var nearMiss=new QueensPuzzle(level);check(nearMiss.Restore(nearState),"Line-pair near-miss state restores.");
+                            int ignored;check(!nearMiss.Hint(out ignored).StartsWith(match.Value),"Three live destinations prevent the same line-pair deduction.");
+                        }
                         if(hint.StartsWith("Regions "))
                         {
                             var match=Regex.Match(hint,@"^Regions ([A-L]) and ([A-L]) each have candidates only in (rows|columns) (\d+) and (\d+)\.");
@@ -194,10 +218,22 @@ namespace Queens.Editor
                 if(level.id==188)check(steps.Any(h=>h.Contains("This color belongs")),"A surrounding line reserves the central color.");
                 if(level.id==190)check(steps.Any(h=>h.Contains("This row belongs"))&&steps.Any(h=>h.Contains("This color belongs"))&&steps.Any(h=>h.Contains(" touches ")),"Center checkpoint combines row, color, and touching deductions.");
                 if(level.id>=201&&level.id<=220)check(steps.Any(h=>h.StartsWith("Regions ")&&h.Contains("only in rows ")),"Row-pair chapter uses its new deduction: "+level.id);
-                if(level.id>=221)check(steps.Any(h=>h.StartsWith("Regions ")&&h.Contains("only in columns ")),"Column-pair chapter uses its new deduction: "+level.id);
+                if(level.id>=221&&level.id<=240)check(steps.Any(h=>h.StartsWith("Regions ")&&h.Contains("only in columns ")),"Column-pair chapter uses its new deduction: "+level.id);
                 if(level.id==195)check(steps.Count<=level.size+1,"Center recovery keeps a short finish.");
                 if(level.id==205||level.id==215||level.id==225)check(steps.Count<=level.size+6,"Pair recovery keeps a short trace with a single pair relationship.");
                 if(level.id==216)check(steps.Select((h,i)=>new{h,i}).Where(s=>s.h.StartsWith("Regions ")).Any(s=>steps.Skip(s.i+1).TakeWhile(h=>!h.StartsWith("Only ")).Any(h=>h.Contains("This color belongs"))),"Pair leads to a color lock before the next queen.");
+                if(level.id>=241&&level.id<=260)check(steps.Any(h=>h.StartsWith("Rows ")||h.StartsWith("Columns ")),"Line-pair chapter needs the new explained deduction: "+level.id);
+                if(level.id==252)check(steps.Any(h=>h.StartsWith("Columns ")),"Transpose uses columns reserving rows.");
+                if(level.id==235||level.id==245||level.id==255)check(steps.Count<=level.size+(level.id==235?6:8),"New pair recoveries have short traces.");
+                if(level.id==265)check(steps.Count<=level.size+5,"Boundary recovery has a short trace.");
+                if(level.id>=261&&level.id<=269&&level.id!=264)check(steps.Any(h=>h.StartsWith("Every possible queen in region ")&&(h.Contains(" touches ")||h.Contains(" conflicts "))),"Boundary chapter explains all candidates of a color: "+level.id);
+                if(level.id==264)check(steps.Any(h=>h.Contains("same column")&&h.Contains("same color")&&h.Contains(" conflicts ")),"Mixed-color line explains the right-side column/color exclusion.");
+                if(level.id==227)
+                {
+                    check(level.revision>=2&&steps.Count<=level.size+10,"Revised Level 227 has a shorter verified finish.");
+                    var previousSave=puzzle.Capture();previousSave.revision=1;
+                    var clean=new QueensPuzzle(level);check(!clean.Restore(previousSave)&&clean.Cells.All(v=>v==0),"Old Level 227 marks cannot restore into the replacement.");
+                }
                 if(level.id>=31)
                 {
                     var probe=new QueensPuzzle(level);int expectedTarget;string expected=probe.Hint(out expectedTarget);

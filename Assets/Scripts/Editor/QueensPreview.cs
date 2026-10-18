@@ -34,7 +34,7 @@ namespace Queens.Editor
                 {
                     if(!QueensGame.Unlocked(level.id))throw new Exception("Previous UI completion did not unlock "+level.id);
                     Capture(true,level.id,"level-"+level.id);
-                    if(level.id==201||level.id==221)Capture(true,level.id,"level-"+level.id+"-pair-hint",pairHint:true);
+                    if(level.id==201||level.id==221||level.id==241||level.id==252)Capture(true,level.id,"level-"+level.id+"-pair-hint",pairHint:true);
                     if(level.id==5)Capture(true,level.id,"level-5-hint-offer",false,false,false,true);
                     if(level.id==1)Capture(true,level.id,"level-"+level.id+"-practice",false,false,true);
                     Capture(true,level.id,"level-"+level.id+"-solved",true);
@@ -152,7 +152,7 @@ namespace Queens.Editor
                         {
                             int target;string explanation=game.Puzzle.Hint(out target);
                             if(target<0)throw new Exception("Pair preview stalled.");
-                            if(explanation.StartsWith("Regions "))
+                            if(id<241&&explanation.StartsWith("Regions ")||id==241&&explanation.StartsWith("Rows ")||id==252&&explanation.StartsWith("Columns "))
                             {
                                 PlayerPrefs.SetInt(QueensHintWallet.Key,3);var before=(int[])game.Puzzle.Cells.Clone();
                                 Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Hint button").onClick.Invoke();

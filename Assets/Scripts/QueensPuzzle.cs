@@ -333,6 +333,31 @@ namespace Queens
                         }
                     }
                 }
+            // Two rows confined to two columns (or its transpose) reserve both.
+            for(int axis=0;axis<2;axis++)
+                for(int first=0;first<Level.size;first++)
+                {
+                    if(queens.Any(q=>(axis==0?q/Level.size:q%Level.size)==first))continue;
+                    var firstOptions=candidates.Where(c=>(axis==0?c/Level.size:c%Level.size)==first).ToArray();
+                    var lines=firstOptions.Select(c=>axis==0?c%Level.size:c/Level.size).Distinct().OrderBy(v=>v).ToArray();
+                    if(lines.Length!=2)continue;
+                    for(int second=first+1;second<Level.size;second++)
+                    {
+                        if(queens.Any(q=>(axis==0?q/Level.size:q%Level.size)==second))continue;
+                        var secondOptions=candidates.Where(c=>(axis==0?c/Level.size:c%Level.size)==second).ToArray();
+                        var otherLines=secondOptions.Select(c=>axis==0?c%Level.size:c/Level.size).Distinct().OrderBy(v=>v).ToArray();
+                        if(!lines.SequenceEqual(otherLines))continue;
+                        foreach(int cell in candidates.OrderBy(c=>c))
+                        {
+                            int source=axis==0?cell/Level.size:cell%Level.size,target=axis==0?cell%Level.size:cell/Level.size;
+                            if(source==first||source==second||!lines.Contains(target))continue;
+                            highlighted=cell;string sources=axis==0?"Rows":"Columns",targets=axis==0?"columns":"rows",kind=axis==0?"row":"column";
+                            return sources+" "+(first+1)+" and "+(second+1)+" each have candidates only in "+targets+" "+
+                                (lines[0]+1)+" and "+(lines[1]+1)+". Their two queens must occupy both "+targets+
+                                ", so "+Position(cell)+" cannot hold another "+kind+"'s queen. Mark that square X.";
+                        }
+                    }
+                }
             return Solved ? "Every queen is in harmony. Puzzle complete!" : "Look for a color confined to one row or column. That line belongs to its queen.";
         }
         public string Guidance(out int highlighted)
