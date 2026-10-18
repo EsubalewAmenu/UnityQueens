@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 
@@ -30,6 +31,7 @@ namespace Queens.Editor
         }
         private static int ExpectedSize(int id)
         {
+            if(id>=191)return id==195||id>=201&&id<=203||id==205||id==210||id==215?6:7;
             if(id==184||id>=186&&id<=189)return 7;
             if(id>=111&&id!=115||id==84||id>=86&&id<=89||id>=91&&id<=94||id>=96&&id<=100||id==104||id>=106&&id<=109)return 6;
             return id==8||id==24||id>=26&&id<=29||id>=31&&id!=35?5:4;
@@ -39,7 +41,7 @@ namespace Queens.Editor
         {
             int assertions=0;
             Action<bool,string> check=(ok,message)=>{assertions++;if(!ok)throw new Exception(message);};
-            var levels=QueensCampaign.Levels;check(levels.Length==190,"One hundred ninety levels ship.");
+            var levels=QueensCampaign.Levels;check(levels.Length==230,"Two hundred thirty levels ship.");
             var layouts = new HashSet<string>();
             foreach(var level in levels)
             {
@@ -79,8 +81,36 @@ namespace Queens.Editor
                     }
                     else
                     {
-                        check(hint.StartsWith("Every possible queen"),"Unexpected deduction.");
+                        check(hint.StartsWith("Every possible queen")||hint.StartsWith("Regions "),"Unexpected deduction.");
                         check(!level.solution.Contains(target),"Elimination hint preserves the unique solution: "+level.id);
+                        if(hint.StartsWith("Regions "))
+                        {
+                            var match=Regex.Match(hint,@"^Regions ([A-L]) and ([A-L]) each have candidates only in (rows|columns) (\d+) and (\d+)\.");
+                            check(match.Success,"Pair hint names both colors and both lines.");
+                            int first=match.Groups[1].Value[0]-'A',second=match.Groups[2].Value[0]-'A';
+                            bool row=match.Groups[3].Value=="rows";int line1=int.Parse(match.Groups[4].Value)-1,line2=int.Parse(match.Groups[5].Value)-1;
+                            var queens=Enumerable.Range(0,puzzle.Cells.Length).Where(c=>puzzle.Cells[c]==2).ToArray();
+                            var options=Enumerable.Range(0,puzzle.Cells.Length).Where(c=>puzzle.Cells[c]!=1&&!queens.Any(q=>level.Conflicts(q,c))).ToArray();
+                            check(first!=second&&line1<line2&&!queens.Any(q=>level.regions[q]==first||level.regions[q]==second),"Pair uses two unfinished colors and distinct lines.");
+                            foreach(int color in new[]{first,second})
+                            {
+                                var live=options.Where(c=>level.regions[c]==color).ToArray();
+                                check(live.Length>=2&&live.Select(c=>row?c/level.size:c%level.size).Distinct().OrderBy(v=>v).SequenceEqual(new[]{line1,line2}),"Each color still has candidates in both reserved lines.");
+                            }
+                            check(options.Contains(target)&&level.regions[target]!=first&&level.regions[target]!=second&&new[]{line1,line2}.Contains(row?target/level.size:target%level.size),"Pair removes only another color from its two lines.");
+                            var answer=level.solution;
+                            try{level.solution=new int[0];int actual;check(puzzle.Hint(out actual)==hint&&actual==target,"Pair hint does not consult the answer.");}
+                            finally{level.solution=answer;}
+                            // An additional live candidate on a third line invalidates this pair.
+                            int extra=options.Where(c=>!new[]{line1,line2}.Contains(row?c/level.size:c%level.size)).DefaultIfEmpty(-1).First();
+                            if(extra>=0)
+                            {
+                                var changed=JsonUtility.FromJson<QueensLevel>(JsonUtility.ToJson(level));changed.regions[extra]=first;
+                                var nearMiss=new QueensPuzzle(changed);check(nearMiss.Restore(before),"Near-pair probe restores the same player marks.");
+                                int ignored;string next=nearMiss.Hint(out ignored);
+                                check(!next.StartsWith(match.Value),"A third live line prevents the same pair deduction.");
+                            }
+                        }
                         if(hint.Contains("This row belongs")||hint.Contains("This column belongs"))
                         {
                             int color=hint[hint.IndexOf("region ",StringComparison.Ordinal)+7]-'A';
@@ -163,6 +193,11 @@ namespace Queens.Editor
                 if(level.id==184)check(steps.Any(h=>h.StartsWith("Every possible queen in region ")&&h.Contains(" touches ")),"First seven-by-seven board uses an explained color neighborhood.");
                 if(level.id==188)check(steps.Any(h=>h.Contains("This color belongs")),"A surrounding line reserves the central color.");
                 if(level.id==190)check(steps.Any(h=>h.Contains("This row belongs"))&&steps.Any(h=>h.Contains("This color belongs"))&&steps.Any(h=>h.Contains(" touches ")),"Center checkpoint combines row, color, and touching deductions.");
+                if(level.id>=201&&level.id<=220)check(steps.Any(h=>h.StartsWith("Regions ")&&h.Contains("only in rows ")),"Row-pair chapter uses its new deduction: "+level.id);
+                if(level.id>=221)check(steps.Any(h=>h.StartsWith("Regions ")&&h.Contains("only in columns ")),"Column-pair chapter uses its new deduction: "+level.id);
+                if(level.id==195)check(steps.Count<=level.size+1,"Center recovery keeps a short finish.");
+                if(level.id==205||level.id==215||level.id==225)check(steps.Count<=level.size+6,"Pair recovery keeps a short trace with a single pair relationship.");
+                if(level.id==216)check(steps.Select((h,i)=>new{h,i}).Where(s=>s.h.StartsWith("Regions ")).Any(s=>steps.Skip(s.i+1).TakeWhile(h=>!h.StartsWith("Only ")).Any(h=>h.Contains("This color belongs"))),"Pair leads to a color lock before the next queen.");
                 if(level.id>=31)
                 {
                     var probe=new QueensPuzzle(level);int expectedTarget;string expected=probe.Hint(out expectedTarget);

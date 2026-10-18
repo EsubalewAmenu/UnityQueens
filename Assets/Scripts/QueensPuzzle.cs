@@ -308,6 +308,31 @@ namespace Queens
                             " ("+string.Join(", ",reasons)+"). Mark that square X.";
                     }
             }
+            // Two unfinished colors confined to the same two lines reserve both.
+            // Leave simpler deductions first, including on earlier campaign boards.
+            for(int axis=0;axis<2;axis++)
+                for(int first=0;first<Level.size;first++)
+                {
+                    if(queens.Any(q=>Level.regions[q]==first))continue;
+                    var firstOptions=candidates.Where(c=>Level.regions[c]==first).ToArray();
+                    var lines=firstOptions.Select(c=>axis==0?c/Level.size:c%Level.size).Distinct().OrderBy(v=>v).ToArray();
+                    if(lines.Length!=2)continue;
+                    for(int second=first+1;second<Level.size;second++)
+                    {
+                        if(queens.Any(q=>Level.regions[q]==second))continue;
+                        var secondOptions=candidates.Where(c=>Level.regions[c]==second).ToArray();
+                        var otherLines=secondOptions.Select(c=>axis==0?c/Level.size:c%Level.size).Distinct().OrderBy(v=>v).ToArray();
+                        if(!lines.SequenceEqual(otherLines))continue;
+                        foreach(int cell in candidates.OrderBy(c=>c))
+                        {
+                            if(Level.regions[cell]==first||Level.regions[cell]==second||!lines.Contains(axis==0?cell/Level.size:cell%Level.size))continue;
+                            highlighted=cell;string kind=axis==0?"rows":"columns";
+                            return "Regions "+(char)('A'+first)+" and "+(char)('A'+second)+" each have candidates only in "+kind+" "+
+                                (lines[0]+1)+" and "+(lines[1]+1)+". Their two queens must occupy both "+kind+
+                                ", so "+Position(cell)+" cannot hold another color's queen. Mark that square X.";
+                        }
+                    }
+                }
             return Solved ? "Every queen is in harmony. Puzzle complete!" : "Look for a color confined to one row or column. That line belongs to its queen.";
         }
         public string Guidance(out int highlighted)

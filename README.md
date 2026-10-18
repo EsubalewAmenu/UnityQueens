@@ -6,10 +6,10 @@ queens are allowed.
 
 Open `Assets/Scenes/Landing_Page.unity` and press Play. The existing landing and
 gameplay scenes now bootstrap Queens through `QueensGame`. The new campaign has
-**190 playable levels**, with **500 levels planned**. Levels 1–2 are guided
-introductions; Levels 3–190 are normal puzzles with no prefilled queens, forced
+**230 playable levels**, with **500 levels planned**. Levels 1–2 are guided
+introductions; Levels 3–230 are normal puzzles with no prefilled queens, forced
 exercises, or automatic target highlights. Each level unlocks after the previous
-one. The chooser scrolls through all 190 levels; 310 remain design ideas only.
+one. The chooser scrolls through all 230 levels; 270 remain design ideas only.
 
 Tap a cell to cycle **empty → X → queen → empty**. **Drag across empty cells to
 mark X**: fast movement paints crossed cells, starting on an X erases marks, queens are kept,
@@ -24,7 +24,8 @@ Levels 31–70 are also 5×5 except the 4×4 recovery at Level 35.
 Levels 71–110 introduce 6×6 boards at the catalog’s designated levels; the
 remaining boards in that range are 5×5. Levels 111–150 are 6×6 except the
 5×5 recovery at Level 115. Levels 151–190 are 6×6 except Levels 184 and
-186–189, which introduce 7×7 boards. Earlier boards not listed here are 4×4.
+186–189, which introduce 7×7 boards. Levels 191–230 are 7×7 except the
+6×6 boards at Levels 195, 201–203, 205, 210, and 215. Earlier boards not listed here are 4×4.
 
 **Ads start at Level 5**. Android release builds use the supplied production IDs;
 Unity Editor and development builds always use Google test IDs. iOS remains in
@@ -43,9 +44,9 @@ puzzles. Existing completion/unlock progress and earned hint credits are preserv
 
 ## Puzzle design
 
-See [the detailed opening puzzle designs](Docs/OpeningLevels.md), [Levels 11–30](Docs/Levels11-30.md), [Levels 31–70](Docs/Levels31-70.md), [Levels 71–110](Docs/Levels71-110.md), [Levels 111–150](Docs/Levels111-150.md), and [Levels 151–190](Docs/Levels151-190.md), including region
+See [the detailed opening puzzle designs](Docs/OpeningLevels.md), [Levels 11–30](Docs/Levels11-30.md), [Levels 31–70](Docs/Levels31-70.md), [Levels 71–110](Docs/Levels71-110.md), [Levels 111–150](Docs/Levels111-150.md), [Levels 151–190](Docs/Levels151-190.md), and [Levels 191–230](Docs/Levels191-230.md), including region
 maps, intended learning goals, solutions, and the current onboarding policy.
-Data lives in `Assets/Resources/QueensLevels/level_001.json` through `level_190.json`.
+Data lives in `Assets/Resources/QueensLevels/level_001.json` through `level_230.json`.
 IDs must be consecutive. Every board is checked for connected regions, exactly
 one region per board row, a legal stored solution, and exactly one solution.
 
@@ -63,9 +64,10 @@ interaction state, save validation, Undo/Clear, and full logical hint walkthroug
 without guessing. Row and column reservation hints explain why a color owns a line
 even before its queen is placed. Shared-touch and mixed-conflict hints explain
 all-candidate exclusions; line-to-color hints explain when a row or column owns
-a color. **Tools → Queens → Render Campaign Previews** additionally
-checks all 190 puzzles through their UI buttons, progression, fixed tutorial queen
-buttons, and scroll access to Level 190, then renders initial and completed screens.
+a color. Two-color hints name the two rows or columns reserved by a pair,
+without choosing either queen. **Tools → Queens → Render Campaign Previews** additionally
+checks all 230 puzzles through their UI buttons, progression, fixed tutorial queen
+buttons, and scroll access to Level 230, then renders initial and completed screens.
 Preview validation restores player preferences afterward. Reports are written to `Docs/`. The copied project targeted
 Unity 6000.3.23f1; local validation uses the installed 6000.3.26f1 patch.
 

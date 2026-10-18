@@ -34,6 +34,7 @@ namespace Queens.Editor
                 {
                     if(!QueensGame.Unlocked(level.id))throw new Exception("Previous UI completion did not unlock "+level.id);
                     Capture(true,level.id,"level-"+level.id);
+                    if(level.id==201||level.id==221)Capture(true,level.id,"level-"+level.id+"-pair-hint",pairHint:true);
                     if(level.id==5)Capture(true,level.id,"level-5-hint-offer",false,false,false,true);
                     if(level.id==1)Capture(true,level.id,"level-"+level.id+"-practice",false,false,true);
                     Capture(true,level.id,"level-"+level.id+"-solved",true);
@@ -42,7 +43,7 @@ namespace Queens.Editor
                 Capture(false,1,"landing-all-lessons",false,true);
                 Directory.CreateDirectory("Docs/StoreListing");
                 foreach(int id in new[]{1,3,12,24})Capture(true,id,"phone-level-"+id,storeMode:true);
-                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all "+QueensCampaign.Levels.Length+" puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Progress restored after validation.\n");
+                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all "+QueensCampaign.Levels.Length+" puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Pair-hint text fit, one-credit charging, and unchanged board state verified. Progress restored after validation.\n");
             }
             finally
             {
@@ -103,7 +104,7 @@ namespace Queens.Editor
             string cellName="R"+(cell/level.size+1)+" C"+(cell%level.size+1);
             return Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name==cellName);
         }
-        private static void Capture(bool gameplay,int id,string name,bool solve=false,bool scrollBottom=false,bool practice=false,bool hintOffer=false,bool storeMode=false)
+        private static void Capture(bool gameplay,int id,string name,bool solve=false,bool scrollBottom=false,bool practice=false,bool hintOffer=false,bool storeMode=false,bool pairHint=false)
         {
             typeof(QueensGame).GetProperty("SelectedLevel").SetValue(null,id);
             var root=new GameObject("Preview");var game=root.AddComponent<QueensGame>();
@@ -143,6 +144,28 @@ namespace Queens.Editor
                         // A no-op clear leaves the same paid hint free; change one note to create a new hint request.
                         CellButton(root,game.Puzzle.Level,0).onClick.Invoke();hint.onClick.Invoke();
                         if(!offer.gameObject.activeSelf)throw new Exception("New hint with no credits must offer reward.");
+                    }
+                    if(pairHint)
+                    {
+                        bool shown=false;
+                        for(int step=0;step<game.Puzzle.Cells.Length*3&&!game.Puzzle.Solved;step++)
+                        {
+                            int target;string explanation=game.Puzzle.Hint(out target);
+                            if(target<0)throw new Exception("Pair preview stalled.");
+                            if(explanation.StartsWith("Regions "))
+                            {
+                                PlayerPrefs.SetInt(QueensHintWallet.Key,3);var before=(int[])game.Puzzle.Cells.Clone();
+                                Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Hint button").onClick.Invoke();
+                                var label=root.GetComponentsInChildren<Text>().FirstOrDefault(t=>t.text==explanation);
+                                Canvas.ForceUpdateCanvases();
+                                if(label==null||label.preferredHeight>label.rectTransform.rect.height+1)throw new Exception("Pair explanation does not fit the mobile hint area.");
+                                if(!before.SequenceEqual(game.Puzzle.Cells)||QueensHintWallet.Credits!=2)throw new Exception("Pair UI hint must cost one credit without changing the board.");
+                                shown=true;break;
+                            }
+                            var button=CellButton(root,game.Puzzle.Level,target);button.onClick.Invoke();
+                            if(explanation.StartsWith("Only "))button.onClick.Invoke();
+                        }
+                        if(!shown)throw new Exception("Pair preview never reached its new deduction.");
                     }
                     if(practice)
                     {
