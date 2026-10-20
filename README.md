@@ -6,10 +6,10 @@ queens are allowed.
 
 Open `Assets/Scenes/Landing_Page.unity` and press Play. The existing landing and
 gameplay scenes now bootstrap Queens through `QueensGame`. The new campaign has
-**350 playable levels**, with **500 levels planned**. Levels 1–2 are guided
-introductions; Levels 3–350 are normal puzzles with no prefilled queens, forced
+**390 playable levels**, with **500 levels planned**. Levels 1–2 are guided
+introductions; Levels 3–390 are normal puzzles with no prefilled queens, forced
 exercises, or automatic target highlights. Each level unlocks after the previous
-one. The chooser scrolls through all 350 levels; 150 remain design ideas only.
+one. The chooser scrolls through all 390 levels; 110 remain design ideas only.
 It opens centered on the latest unfinished unlocked level, highlights that row,
 and allows normal manual scrolling. When all levels are complete, it opens at the last level.
 
@@ -31,7 +31,7 @@ remaining boards in that range are 5×5. Levels 111–150 are 6×6 except the
 6×6 boards at Levels 195, 201–203, 205, 210, and 215. Levels 231–300 are all 7×7. Levels 301–310 are 7×7 except Levels 304 and
 306–309, which introduce 8×8 boards. Every color in Levels 301–320 has at least
 three cells; these boards start with exclusions. Levels 311–350 are 8×8 except the
-7×7 boards at Levels 315, 321–323, 325, 330, and 335. Earlier boards not listed here are 4×4.
+7×7 boards at Levels 315, 321–323, 325, 330, and 335. Levels 351–390 are all 8×8. Earlier boards not listed here are 4×4.
 
 **Ads start at Level 5**. Android release builds use the supplied production IDs;
 Unity Editor and development builds always use Google test IDs. iOS remains in
@@ -82,9 +82,9 @@ See [daily and presentation validation](Docs/daily-feedback-validation.txt).
 
 ## Puzzle design
 
-See [the detailed opening puzzle designs](Docs/OpeningLevels.md), [Levels 11–30](Docs/Levels11-30.md), [Levels 31–70](Docs/Levels31-70.md), [Levels 71–110](Docs/Levels71-110.md), [Levels 111–150](Docs/Levels111-150.md), [Levels 151–190](Docs/Levels151-190.md), [Levels 191–230](Docs/Levels191-230.md), [Levels 231–270](Docs/Levels231-270.md), [Levels 271–310](Docs/Levels271-310.md), and [Levels 311–350](Docs/Levels311-350.md), including region
+See [the detailed opening puzzle designs](Docs/OpeningLevels.md), [Levels 11–30](Docs/Levels11-30.md), [Levels 31–70](Docs/Levels31-70.md), [Levels 71–110](Docs/Levels71-110.md), [Levels 111–150](Docs/Levels111-150.md), [Levels 151–190](Docs/Levels151-190.md), [Levels 191–230](Docs/Levels191-230.md), [Levels 231–270](Docs/Levels231-270.md), [Levels 271–310](Docs/Levels271-310.md), [Levels 311–350](Docs/Levels311-350.md), and [Levels 351–390](Docs/Levels351-390.md), including region
 maps, intended learning goals, solutions, and the current onboarding policy.
-Data lives in `Assets/Resources/QueensLevels/level_001.json` through `level_350.json`.
+Data lives in `Assets/Resources/QueensLevels/level_001.json` through `level_390.json`.
 IDs must be consecutive. Every board is checked for connected regions, exactly
 one region per board row, a legal stored solution, and exactly one solution.
 
@@ -108,8 +108,8 @@ a color. Two-color hints name the two rows or columns reserved by a pair,
 without choosing either queen. Three-color hints reserve the union of three rows
 or columns, allowing the colors to use different subsets of those lines. Line-pair hints explain when two rows reserve
 two columns or two columns reserve two rows. **Tools → Queens → Render Campaign Previews** additionally
-checks all 350 puzzles through their UI buttons, progression, fixed tutorial queen
-buttons, and scroll access to Level 350, then renders initial and completed screens.
+checks all 390 puzzles through their UI buttons, progression, fixed tutorial queen
+buttons, and scroll access to Level 390, then renders initial and completed screens.
 Preview validation restores player preferences afterward. Reports are written to `Docs/`. The copied project targeted
 Unity 6000.3.23f1; local validation uses the installed 6000.3.26f1 patch.
 

@@ -1,0 +1,22 @@
+Only R7 C6 remains in region F. Place its queen there.
+Only R5 C7 remains in region G. Place its queen there.
+Every possible queen in region H is in row 8. This row belongs to region H, so R8 C1 cannot hold another queen. Mark that square X.
+Every possible queen in region H is in row 8. This row belongs to region H, so R8 C2 cannot hold another queen. Mark that square X.
+Every possible queen in region H is in row 8. This row belongs to region H, so R8 C3 cannot hold another queen. Mark that square X.
+Every possible queen in region C conflicts with R2 C4 (same row, same column, touching). Mark that square X.
+Every possible queen in region D is in row 1. This row belongs to region D, so R1 C1 cannot hold another queen. Mark that square X.
+Every possible queen in region D is in row 1. This row belongs to region D, so R1 C2 cannot hold another queen. Mark that square X.
+Every possible queen in region D is in row 1. This row belongs to region D, so R1 C3 cannot hold another queen. Mark that square X.
+Every possible queen in region D is in row 1. This row belongs to region D, so R1 C8 cannot hold another queen. Mark that square X.
+Every possible queen in row 1 touches R2 C5, including at a corner. Mark that square X.
+Regions D, E and H have candidates only in columns 4, 5 and 8. Their three queens must occupy all three columns, so R3 C4 cannot hold another color's queen. Mark that square X.
+Regions D, E and H have candidates only in columns 4, 5 and 8. Their three queens must occupy all three columns, so R3 C5 cannot hold another color's queen. Mark that square X.
+Every possible queen in region C conflicts with R4 C2 (same row, touching). Mark that square X.
+Every possible queen in region C touches R4 C3, including at a corner. Mark that square X.
+Regions D, E and H have candidates only in columns 4, 5 and 8. Their three queens must occupy all three columns, so R4 C4 cannot hold another color's queen. Mark that square X.
+Only R3 C3 remains in region C. Place its queen there.
+Only R6 C2 remains in column 2. Place its queen there.
+Only R4 C5 remains in row 4. Place its queen there.
+Only R1 C4 remains in row 1. Place its queen there.
+Only R2 C1 remains in row 2. Place its queen there.
+Only R8 C8 remains in row 8. Place its queen there.

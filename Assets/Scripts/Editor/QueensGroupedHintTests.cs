@@ -9,6 +9,8 @@ namespace Queens.Editor
 {
     public static class QueensGroupedHintTests
     {
+        [Serializable] public class GroupMove { public bool markX; public int[] cells; public string key; }
+        [Serializable] public class GroupTrace { public GroupMove[] moves; }
         [MenuItem("Tools/Queens/Validate Grouped Hints")]
         public static void Run()
         {
@@ -18,7 +20,7 @@ namespace Queens.Editor
             foreach(var level in levels)
             {
                 if(level.tutorial)continue;
-                var puzzle=new QueensPuzzle(level);
+                var puzzle=new QueensPuzzle(level);var trace=new List<GroupMove>();
                 for(int step=0;step<level.size*level.size*3&&!puzzle.Solved;step++)
                 {
                     var before=puzzle.Capture();int first;string legacy=puzzle.Hint(out first);
@@ -27,6 +29,7 @@ namespace Queens.Editor
                     finally{level.solution=answer;}
                     check(puzzle.Cells.SequenceEqual(before.cells),"Grouped hints never mark the board.");
                     check(hint.Cells.Length>0&&hint.Cells.Contains(first)&&hint.Cells.Distinct().Count()==hint.Cells.Length,"Grouped hint retains the first verified target.");
+                    trace.Add(new GroupMove{markX=hint.MarkX,cells=hint.Cells,key=hint.Key});
                     if(hint.MarkX)
                     {
                         check(!legacy.StartsWith("Only ")&&hint.Cells.All(c=>puzzle.Cells[c]==0&&!answer.Contains(c)),"All grouped exclusions preserve the unique solution.");
@@ -40,10 +43,12 @@ namespace Queens.Editor
                     }
                 }
                 check(puzzle.Solved,"Whole-group hint walkthrough completes the puzzle: "+level.id);
+                if(level.id>=351&&QueensCampaign.Levels.Contains(level))
+                    File.WriteAllText("Docs/level-"+level.id+"-grouped-deductions.json",JsonUtility.ToJson(new GroupTrace{moves=trace.ToArray()},true));
             }
             check(new[]{"reservation","line-color","touch","conflict","pair","line-pair","triple"}.All(kinds.Contains),"Every elimination technique is covered.");
             check(multi>0,"Related deductions have multiple targets.");
-            string result="PASS: "+checks+" grouped-hint checks across all 350 campaign and 365 daily puzzles (two guided tutorials excepted). Every batch preserves the unique solution without reading it, all seven exclusion techniques exercised, and "+multi+" multi-cell groups verified.\n";
+            string result="PASS: "+checks+" grouped-hint checks across all "+QueensCampaign.Levels.Length+" campaign and 365 daily puzzles (two guided tutorials excepted). Every batch preserves the unique solution without reading it, all seven exclusion techniques exercised, and "+multi+" multi-cell groups verified.\n";
             File.WriteAllText("Docs/grouped-hint-validation.txt",result);Debug.Log(result);
         }
     }

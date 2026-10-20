@@ -1,0 +1,182 @@
+{
+    "moves": [
+        {
+            "markX": true,
+            "cells": [
+                3,
+                11,
+                19,
+                27,
+                35,
+                43
+            ],
+            "key": "reservation:5:1:3"
+        },
+        {
+            "markX": true,
+            "cells": [
+                2,
+                4,
+                5,
+                6,
+                7
+            ],
+            "key": "reservation:7:0:0"
+        },
+        {
+            "markX": true,
+            "cells": [
+                8,
+                9
+            ],
+            "key": "touch:row 1"
+        },
+        {
+            "markX": true,
+            "cells": [
+                50,
+                52,
+                58,
+                60
+            ],
+            "key": "touch:column 4"
+        },
+        {
+            "markX": true,
+            "cells": [
+                59,
+                61,
+                62,
+                63
+            ],
+            "key": "reservation:6:0:7"
+        },
+        {
+            "markX": false,
+            "cells": [
+                51
+            ],
+            "key": "Only R7 C4 remains in column 4. Place its queen there."
+        },
+        {
+            "markX": true,
+            "cells": [
+                17
+            ],
+            "key": "touch:region A"
+        },
+        {
+            "markX": true,
+            "cells": [
+                18
+            ],
+            "key": "conflict:region A"
+        },
+        {
+            "markX": true,
+            "cells": [
+                38
+            ],
+            "key": "touch:region E"
+        },
+        {
+            "markX": true,
+            "cells": [
+                16,
+                24,
+                25,
+                32,
+                33,
+                40,
+                41
+            ],
+            "key": "pair:1:6:7:0,1"
+        },
+        {
+            "markX": false,
+            "cells": [
+                10
+            ],
+            "key": "Only R2 C3 remains in region A. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                0
+            ],
+            "key": "Only R1 C1 remains in row 1. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                57
+            ],
+            "key": "Only R8 C2 remains in row 8. Place its queen there."
+        },
+        {
+            "markX": true,
+            "cells": [
+                22,
+                23
+            ],
+            "key": "reservation:1:0:2"
+        },
+        {
+            "markX": true,
+            "cells": [
+                28,
+                29
+            ],
+            "key": "reservation:2:0:3"
+        },
+        {
+            "markX": true,
+            "cells": [
+                39
+            ],
+            "key": "reservation:3:0:4"
+        },
+        {
+            "markX": true,
+            "cells": [
+                45
+            ],
+            "key": "touch:row 5"
+        },
+        {
+            "markX": true,
+            "cells": [
+                30
+            ],
+            "key": "touch:column 6"
+        },
+        {
+            "markX": false,
+            "cells": [
+                31
+            ],
+            "key": "Only R4 C8 remains in row 4. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                46
+            ],
+            "key": "Only R6 C7 remains in row 6. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                36
+            ],
+            "key": "Only R5 C5 remains in row 5. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                21
+            ],
+            "key": "Only R3 C6 remains in row 3. Place its queen there."
+        }
+    ]
+}

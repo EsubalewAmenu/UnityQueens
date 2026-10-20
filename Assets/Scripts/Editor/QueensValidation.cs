@@ -43,7 +43,7 @@ namespace Queens.Editor
         {
             int assertions=0;
             Action<bool,string> check=(ok,message)=>{assertions++;if(!ok)throw new Exception(message);};
-            var levels=QueensCampaign.Levels;check(levels.Length==350,"Three hundred fifty levels ship.");
+            var levels=QueensCampaign.Levels;check(levels.Length==390,"Three hundred ninety levels ship.");
             var layouts = new HashSet<string>();
             foreach(var level in levels)
             {
@@ -301,8 +301,10 @@ namespace Queens.Editor
                     var opening=steps.TakeWhile(h=>!h.StartsWith("Only ")).ToArray();
                     check(opening.Any(h=>h.Contains("This row belongs")||h.Contains("This column belongs"))&&opening.Any(h=>h.Contains(" touches ")),"Final checkpoint needs reservation and touching before the first queen.");
                 }
-                if(level.id>=321)check(steps.Any(h=>h.StartsWith("Regions ")&&h.Contains("Their three queens")&&h.Contains(level.id<=340?"only in rows ":"only in columns ")),"Triple chapter uses its explained deduction: "+level.id);
+                if(level.id>=321&&level.id<=360)check(steps.Any(h=>h.StartsWith("Regions ")&&h.Contains("Their three queens")&&h.Contains(level.id<=340?"only in rows ":"only in columns ")),"Triple chapter uses its explained deduction: "+level.id);
                 if(level.id==315||level.id==325||level.id==335||level.id==345)check(steps.Count<=level.size+9,"New recovery boards keep shorter deduction paths.");
+                if(level.id==355||level.id==365||level.id==375||level.id==385)check(steps.Count<=level.size+9,"New recovery puzzles have shorter solve paths.");
+                if(level.id==361||level.id==367||level.id==371)check(steps.Any(h=>h.StartsWith("Rows ")||h.StartsWith("Columns ")),"Crossroads line-pair board uses its documented technique.");
                 if(level.id>=31)
                 {
                     var probe=new QueensPuzzle(level);int expectedTarget;string expected=probe.Hint(out expectedTarget);
