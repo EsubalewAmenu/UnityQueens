@@ -1,0 +1,184 @@
+{
+    "moves": [
+        {
+            "markX": true,
+            "cells": [
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80
+            ],
+            "key": "reservation:8:0:8"
+        },
+        {
+            "markX": true,
+            "cells": [
+                63,
+                64
+            ],
+            "key": "touch:row 9"
+        },
+        {
+            "markX": true,
+            "cells": [
+                2,
+                11,
+                20,
+                29,
+                38
+            ],
+            "key": "reservation:0:1:2"
+        },
+        {
+            "markX": true,
+            "cells": [
+                55,
+                57
+            ],
+            "key": "touch:column 3"
+        },
+        {
+            "markX": true,
+            "cells": [
+                16
+            ],
+            "key": "conflict:column 9"
+        },
+        {
+            "markX": true,
+            "cells": [
+                52,
+                62,
+                69
+            ],
+            "key": "conflict:region B"
+        },
+        {
+            "markX": true,
+            "cells": [
+                36
+            ],
+            "key": "conflict:region C"
+        },
+        {
+            "markX": true,
+            "cells": [
+                13
+            ],
+            "key": "touch:region H"
+        },
+        {
+            "markX": true,
+            "cells": [
+                0,
+                1,
+                9,
+                10,
+                18,
+                19,
+                27,
+                28,
+                37
+            ],
+            "key": "pair:1:2:8:0,1"
+        },
+        {
+            "markX": true,
+            "cells": [
+                30
+            ],
+            "key": "conflict:region F"
+        },
+        {
+            "markX": true,
+            "cells": [
+                25,
+                41,
+                51
+            ],
+            "key": "conflict:row 4"
+        },
+        {
+            "markX": true,
+            "cells": [
+                48,
+                49,
+                50,
+                53,
+                58,
+                59,
+                66,
+                67,
+                68,
+                71
+            ],
+            "key": "triple:0:0,1,2:5,6,7"
+        },
+        {
+            "markX": false,
+            "cells": [
+                39
+            ],
+            "key": "Only R5 C4 remains in region D. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                22
+            ],
+            "key": "Only R3 C5 remains in region F. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                5
+            ],
+            "key": "Only R1 C6 remains in column 6. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                17
+            ],
+            "key": "Only R2 C9 remains in row 2. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                34
+            ],
+            "key": "Only R4 C8 remains in row 4. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                65
+            ],
+            "key": "Only R8 C3 remains in row 8. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                72
+            ],
+            "key": "Only R9 C1 remains in row 9. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                46
+            ],
+            "key": "Only R6 C2 remains in row 6. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                60
+            ],
+            "key": "Only R7 C7 remains in row 7. Place its queen there."
+        }
+    ]
+}

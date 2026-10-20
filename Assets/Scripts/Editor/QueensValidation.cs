@@ -31,6 +31,7 @@ namespace Queens.Editor
         }
         private static int ExpectedSize(int id)
         {
+            if(id>=431)return id==435||id>=441&&id<=443||id==445||id==450||id==455||id>=461&&id<=463||id==465||id==470?8:9;
             if(id>=391)return id==401||id==402||id==403||id==405||id==410||id==415?7:id==424||id>=426&&id<=429?9:8;
             if(id>=311)return id==315||id>=321&&id<=323||id==325||id==330||id==335?7:8;
             if(id==304||id>=306&&id<=309)return 8;
@@ -44,7 +45,7 @@ namespace Queens.Editor
         {
             int assertions=0;
             Action<bool,string> check=(ok,message)=>{assertions++;if(!ok)throw new Exception(message);};
-            var levels=QueensCampaign.Levels;check(levels.Length==430,"Four hundred thirty levels ship.");
+            var levels=QueensCampaign.Levels;check(levels.Length==470,"Four hundred seventy levels ship.");
             var layouts = new HashSet<string>();
             foreach(var level in levels)
             {
@@ -307,6 +308,7 @@ namespace Queens.Editor
                 if(level.id==355||level.id==365||level.id==375||level.id==385)check(steps.Count<=level.size+9,"New recovery puzzles have shorter solve paths.");
                 if(level.id==361||level.id==367||level.id==371)check(steps.Any(h=>h.StartsWith("Rows ")||h.StartsWith("Columns ")),"Crossroads line-pair board uses its documented technique.");
                 if(level.id==395||level.id==405||level.id==415||level.id==425)check(steps.Count<=level.size+9,"New recovery puzzles keep short paths.");
+                if(level.id==435||level.id==445||level.id==455||level.id==465)check(steps.Count<=level.size+9,"New recovery puzzles keep short paths.");
                 if(level.id>=31)
                 {
                     var probe=new QueensPuzzle(level);int expectedTarget;string expected=probe.Hint(out expectedTarget);

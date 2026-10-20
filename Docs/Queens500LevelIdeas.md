@@ -3,7 +3,7 @@
 **Current implementation policy:** Only Levels 1–2 are tutorials. Level 3 onward
 is normal gameplay without fixed queens or required exercises; this overrides
 the earlier extended-onboarding proposals below. See [current Levels 1–10](OpeningLevels.md) and [implemented Levels 11–30](Levels11-30.md).
-Levels 1–430 are now playable; Levels 431–500 remain design briefs. See [implemented Levels 31–70](Levels31-70.md), [Levels 71–110](Levels71-110.md), [Levels 111–150](Levels111-150.md), [Levels 151–190](Levels151-190.md), [Levels 191–230](Levels191-230.md), [Levels 231–270](Levels231-270.md), [Levels 271–310](Levels271-310.md), [Levels 311–350](Levels311-350.md), [Levels 351–390](Levels351-390.md), and [Levels 391–430](Levels391-430.md).
+Levels 1–470 are now playable; Levels 471–500 remain design briefs. See [implemented Levels 31–70](Levels31-70.md), [Levels 71–110](Levels71-110.md), [Levels 111–150](Levels111-150.md), [Levels 151–190](Levels151-190.md), [Levels 191–230](Levels191-230.md), [Levels 231–270](Levels231-270.md), [Levels 271–310](Levels271-310.md), [Levels 311–350](Levels311-350.md), [Levels 351–390](Levels351-390.md), [Levels 391–430](Levels391-430.md), and [Levels 431–470](Levels431-470.md).
 
 **Design catalog only · 15 October 2026.** This document proposes all 500 levels.
 It does not add or modify playable boards, source code, scenes, or the current two

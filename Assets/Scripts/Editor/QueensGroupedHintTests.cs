@@ -43,6 +43,12 @@ namespace Queens.Editor
                     }
                 }
                 check(puzzle.Solved,"Whole-group hint walkthrough completes the puzzle: "+level.id);
+                if(level.id>=441&&level.id<=460&&level.id!=445&&level.id!=455)
+                {
+                    check(trace.TakeWhile(move=>move.markX).Count()>=2,"Royal Reasoning starts with multiple justified groups: "+level.id);
+                    check(Enumerable.Range(0,level.size).All(color=>level.regions.Count(c=>c==color)>=2),"Expert boards have no singleton-color shortcut.");
+                    if(level.id==456)check(trace.TakeWhile(move=>move.markX).Count()==3,"Three grouped deductions reveal Level 456's first queen.");
+                }
                 if(level.id>=351&&QueensCampaign.Levels.Contains(level))
                     File.WriteAllText("Docs/level-"+level.id+"-grouped-deductions.json",JsonUtility.ToJson(new GroupTrace{moves=trace.ToArray()},true));
             }
