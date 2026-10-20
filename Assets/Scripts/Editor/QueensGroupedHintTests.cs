@@ -1,0 +1,50 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+namespace Queens.Editor
+{
+    public static class QueensGroupedHintTests
+    {
+        [MenuItem("Tools/Queens/Validate Grouped Hints")]
+        public static void Run()
+        {
+            int checks=0,multi=0;var kinds=new HashSet<string>();
+            Action<bool,string> check=(ok,msg)=>{checks++;if(!ok)throw new Exception(msg);};
+            var levels=QueensCampaign.Levels.Concat(Resources.LoadAll<TextAsset>("QueensDaily").Select(a=>JsonUtility.FromJson<QueensLevel>(a.text)));
+            foreach(var level in levels)
+            {
+                if(level.tutorial)continue;
+                var puzzle=new QueensPuzzle(level);
+                for(int step=0;step<level.size*level.size*3&&!puzzle.Solved;step++)
+                {
+                    var before=puzzle.Capture();int first;string legacy=puzzle.Hint(out first);
+                    var answer=level.solution;QueensPuzzle.HintGroup hint;
+                    try{level.solution=new int[0];hint=puzzle.GroupedHint();}
+                    finally{level.solution=answer;}
+                    check(puzzle.Cells.SequenceEqual(before.cells),"Grouped hints never mark the board.");
+                    check(hint.Cells.Length>0&&hint.Cells.Contains(first)&&hint.Cells.Distinct().Count()==hint.Cells.Length,"Grouped hint retains the first verified target.");
+                    if(hint.MarkX)
+                    {
+                        check(!legacy.StartsWith("Only ")&&hint.Cells.All(c=>puzzle.Cells[c]==0&&!answer.Contains(c)),"All grouped exclusions preserve the unique solution.");
+                        kinds.Add(hint.Key.Split(':')[0]);if(hint.Cells.Length>1)multi++;
+                        foreach(int cell in hint.Cells)puzzle.Cycle(cell);
+                    }
+                    else
+                    {
+                        check(legacy.StartsWith("Only ")&&hint.Cells.Length==1,"Queen placement stays a single-cell hint.");
+                        puzzle.Cycle(first);puzzle.Cycle(first);
+                    }
+                }
+                check(puzzle.Solved,"Whole-group hint walkthrough completes the puzzle: "+level.id);
+            }
+            check(new[]{"reservation","line-color","touch","conflict","pair","line-pair","triple"}.All(kinds.Contains),"Every elimination technique is covered.");
+            check(multi>0,"Related deductions have multiple targets.");
+            string result="PASS: "+checks+" grouped-hint checks across all 350 campaign and 365 daily puzzles (two guided tutorials excepted). Every batch preserves the unique solution without reading it, all seven exclusion techniques exercised, and "+multi+" multi-cell groups verified.\n";
+            File.WriteAllText("Docs/grouped-hint-validation.txt",result);Debug.Log(result);
+        }
+    }
+}

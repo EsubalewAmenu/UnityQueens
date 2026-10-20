@@ -10,7 +10,7 @@ namespace Queens.Editor
 {
     public static class QueensValidation
     {
-        public static void VerifyAndRender(){Run();QueensFeatureTests.Run();QueensAdTests.Run();QueensPreview.Render();}
+        public static void VerifyAndRender(){Run();QueensGroupedHintTests.Run();QueensFeatureTests.Run();QueensAdTests.Run();QueensPreview.Render();}
         // Normalize labels and all eight square symmetries to detect recycled layouts.
         private static string LayoutKey(QueensLevel level)
         {

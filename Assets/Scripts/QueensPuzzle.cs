@@ -254,8 +254,28 @@ namespace Queens
         }
         public List<int> IncorrectQueens() => Enumerable.Range(0,Cells.Length)
             .Where(c=>Cells[c]==2&&!IsGiven(c)&&!HasContinuation(requiredQueen:c,useMarks:false)).ToList();
+        private int[] groupedTargets;
+        private string groupedMessage,groupedKey;
+        public sealed class HintGroup
+        {
+            public int[] Cells;
+            public string Message,Key;
+            public bool MarkX;
+            public string Explain(int remaining)=>MarkX?Message+" Mark the "+remaining+" highlighted square"+(remaining==1?"":"s")+" X.":Message;
+        }
+        public HintGroup GroupedHint()
+        {
+            int cell;string text=Hint(out cell);
+            return new HintGroup{Cells=groupedTargets??(cell<0?new int[0]:new[]{cell}),Message=groupedMessage??text,
+                Key=groupedKey??text,MarkX=groupedTargets!=null};
+        }
+        private string Exclusion(string original,string message,string key,IEnumerable<int> targets)
+        {
+            groupedTargets=targets.OrderBy(c=>c).ToArray();groupedMessage=message;groupedKey=key;return original;
+        }
         public string Hint(out int highlighted)
         {
+            groupedTargets=null;groupedMessage=groupedKey=null;
             highlighted = -1;
             if (!ExerciseComplete) return Guidance(out highlighted);
             var incorrect=IncorrectQueens();
@@ -305,8 +325,11 @@ namespace Queens
                     {
                         if(Level.regions[cell]==region||(axis==0?cell/Level.size:cell%Level.size)!=line)continue;
                         highlighted=cell;string color="region "+(char)('A'+region),kind=axis==0?"row":"column";
-                        return "Every possible queen in "+color+" is in "+kind+" "+(line+1)+". This "+kind+
-                            " belongs to "+color+", so "+Position(cell)+" cannot hold another queen. Mark that square X.";
+                        return Exclusion("Every possible queen in "+color+" is in "+kind+" "+(line+1)+". This "+kind+
+                            " belongs to "+color+", so "+Position(cell)+" cannot hold another queen. Mark that square X.",
+                            color+" must use "+kind+" "+(line+1)+". Other colors cannot place a queen there.",
+                            "reservation:"+region+":"+axis+":"+line,
+                            candidates.Where(c=>Level.regions[c]!=region&&(axis==0?c/Level.size:c%Level.size)==line));
                     }
                 }
             }
@@ -320,18 +343,24 @@ namespace Queens
                         string source=names[i];int color=Level.regions[options[0]];
                         if((source.StartsWith("row ")||source.StartsWith("column "))&&
                            options.All(p=>Level.regions[p]==color)&&Level.regions[cell]==color)
-                            return "Every possible queen in "+source+" is in region "+(char)('A'+color)+
-                                ". This color belongs to "+source+", so "+Position(cell)+" cannot hold another queen. Mark that square X.";
+                            return Exclusion("Every possible queen in "+source+" is in region "+(char)('A'+color)+
+                                ". This color belongs to "+source+", so "+Position(cell)+" cannot hold another queen. Mark that square X.",
+                                source+" must use region "+(char)('A'+color)+". This color cannot place a queen outside that line.",
+                                "line-color:"+source+":"+color,candidates.Where(c=>!units[i].Contains(c)&&Level.regions[c]==color));
                         if(options.All(p=>Math.Abs(p/Level.size-cell/Level.size)<=1&&Math.Abs(p%Level.size-cell%Level.size)<=1))
-                            return "Every possible queen in "+source+" touches "+Position(cell)+
-                                ", including at a corner. Mark that square X.";
+                            return Exclusion("Every possible queen in "+source+" touches "+Position(cell)+
+                                ", including at a corner. Mark that square X.",
+                                "Every possible queen in "+source+" touches each highlighted square, including at a corner.",
+                                "touch:"+source,candidates.Where(c=>!units[i].Contains(c)&&options.All(p=>Math.Abs(p/Level.size-c/Level.size)<=1&&Math.Abs(p%Level.size-c%Level.size)<=1)));
                         var reasons=new List<string>();
                         if(options.Any(p=>p/Level.size==cell/Level.size))reasons.Add("same row");
                         if(options.Any(p=>p%Level.size==cell%Level.size))reasons.Add("same column");
                         if(options.Any(p=>Level.regions[p]==Level.regions[cell]))reasons.Add("same color");
                         if(options.Any(p=>Math.Abs(p/Level.size-cell/Level.size)<=1&&Math.Abs(p%Level.size-cell%Level.size)<=1))reasons.Add("touching");
-                        return "Every possible queen in "+source+" conflicts with "+Position(cell)+
-                            " ("+string.Join(", ",reasons)+"). Mark that square X.";
+                        return Exclusion("Every possible queen in "+source+" conflicts with "+Position(cell)+
+                            " ("+string.Join(", ",reasons)+"). Mark that square X.",
+                            "Every possible queen in "+source+" conflicts with each highlighted square by row, column, color, or touching.",
+                            "conflict:"+source,candidates.Where(c=>!units[i].Contains(c)&&options.All(p=>Level.Conflicts(p,c))));
                     }
             }
             // Two unfinished colors confined to the same two lines reserve both.
@@ -353,9 +382,12 @@ namespace Queens
                         {
                             if(Level.regions[cell]==first||Level.regions[cell]==second||!lines.Contains(axis==0?cell/Level.size:cell%Level.size))continue;
                             highlighted=cell;string kind=axis==0?"rows":"columns";
-                            return "Regions "+(char)('A'+first)+" and "+(char)('A'+second)+" each have candidates only in "+kind+" "+
+                            return Exclusion("Regions "+(char)('A'+first)+" and "+(char)('A'+second)+" each have candidates only in "+kind+" "+
                                 (lines[0]+1)+" and "+(lines[1]+1)+". Their two queens must occupy both "+kind+
-                                ", so "+Position(cell)+" cannot hold another color's queen. Mark that square X.";
+                                ", so "+Position(cell)+" cannot hold another color's queen. Mark that square X.",
+                                "Regions "+(char)('A'+first)+" and "+(char)('A'+second)+" reserve "+kind+" "+(lines[0]+1)+" and "+(lines[1]+1)+". Other colors cannot place queens there.",
+                                "pair:"+axis+":"+first+":"+second+":"+string.Join(",",lines),
+                                candidates.Where(c=>Level.regions[c]!=first&&Level.regions[c]!=second&&lines.Contains(axis==0?c/Level.size:c%Level.size)));
                         }
                     }
                 }
@@ -378,9 +410,12 @@ namespace Queens
                             int source=axis==0?cell/Level.size:cell%Level.size,target=axis==0?cell%Level.size:cell/Level.size;
                             if(source==first||source==second||!lines.Contains(target))continue;
                             highlighted=cell;string sources=axis==0?"Rows":"Columns",targets=axis==0?"columns":"rows",kind=axis==0?"row":"column";
-                            return sources+" "+(first+1)+" and "+(second+1)+" each have candidates only in "+targets+" "+
+                            return Exclusion(sources+" "+(first+1)+" and "+(second+1)+" each have candidates only in "+targets+" "+
                                 (lines[0]+1)+" and "+(lines[1]+1)+". Their two queens must occupy both "+targets+
-                                ", so "+Position(cell)+" cannot hold another "+kind+"'s queen. Mark that square X.";
+                                ", so "+Position(cell)+" cannot hold another "+kind+"'s queen. Mark that square X.",
+                                sources+" "+(first+1)+" and "+(second+1)+" reserve "+targets+" "+(lines[0]+1)+" and "+(lines[1]+1)+". Other "+sources.ToLowerInvariant()+" cannot place queens there.",
+                                "line-pair:"+axis+":"+first+":"+second+":"+string.Join(",",lines),
+                                candidates.Where(c=>(axis==0?c/Level.size:c%Level.size)!=first&&(axis==0?c/Level.size:c%Level.size)!=second&&lines.Contains(axis==0?c%Level.size:c/Level.size)));
                         }
                     }
                 }
@@ -400,10 +435,13 @@ namespace Queens
                             {
                                 if(colors.Contains(Level.regions[cell])||!lines.Contains(axis==0?cell/Level.size:cell%Level.size))continue;
                                 highlighted=cell;string kind=axis==0?"rows":"columns";
-                                return "Regions "+(char)('A'+first)+", "+(char)('A'+second)+" and "+(char)('A'+third)+
+                                return Exclusion("Regions "+(char)('A'+first)+", "+(char)('A'+second)+" and "+(char)('A'+third)+
                                     " have candidates only in "+kind+" "+(lines[0]+1)+", "+(lines[1]+1)+" and "+(lines[2]+1)+
                                     ". Their three queens must occupy all three "+kind+", so "+Position(cell)+
-                                    " cannot hold another color's queen. Mark that square X.";
+                                    " cannot hold another color's queen. Mark that square X.",
+                                    "Regions "+(char)('A'+first)+", "+(char)('A'+second)+" and "+(char)('A'+third)+" reserve "+kind+" "+string.Join(", ",lines.Select(l=>(l+1).ToString()))+". Other colors cannot place queens there.",
+                                    "triple:"+axis+":"+string.Join(",",colors)+":"+string.Join(",",lines),
+                                    candidates.Where(c=>!colors.Contains(Level.regions[c])&&lines.Contains(axis==0?c/Level.size:c%Level.size)));
                             }
                         }
             return Solved ? "Every queen is in harmony. Puzzle complete!" : "Look for a color confined to one row or column. That line belongs to its queen.";

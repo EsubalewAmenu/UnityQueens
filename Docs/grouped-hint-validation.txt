@@ -1,0 +1,1 @@
+PASS: 22660 grouped-hint checks across all 350 campaign and 365 daily puzzles (two guided tutorials excepted). Every batch preserves the unique solution without reading it, all seven exclusion techniques exercised, and 1617 multi-cell groups verified.

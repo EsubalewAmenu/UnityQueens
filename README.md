@@ -66,6 +66,13 @@ brief crown wave and chime before any eligible ad. Sounds and animations default
 on; completion haptics default off. Settings persist across sessions. Native sound
 and vibration should also be checked on a physical mobile device.
 
+X hints highlight every currently available square justified by the same
+reservation, shared conflict, pair, or triple. One credit covers the whole group.
+Marking some highlighted squares keeps the remaining targets visible; asking
+again for that same unfinished group is free. Players still mark the squares
+manually, including by dragging. Changing a queen or an unrelated mark cancels
+the group so stale guidance cannot persist. Queen-placement hints remain single-cell.
+
 Hint checks identify queens that cannot appear in any legal completion, using
 the rules rather than the stored answer. These queens turn red, with a direct
 removal message, at no hint-credit cost. Incorrect X marks do not make a valid

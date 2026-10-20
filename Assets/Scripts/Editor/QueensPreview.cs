@@ -59,7 +59,7 @@ namespace Queens.Editor
                 dailyProperty.SetValue(null,DateTime.Today);
                 Capture(true,5,"daily-puzzle");Capture(true,5,"daily-puzzle-solved",true);
                 dailyProperty.SetValue(null,null);Capture(false,1,"daily-calendar");Capture(false,1,"settings");
-                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all "+QueensCampaign.Levels.Length+" puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Current-level auto-scroll verified at fresh, middle, late, and complete campaign states; manual scrolling remains available. Pair/triple-hint text fit, one-credit charging, and unchanged board state verified. Progress restored after validation.\n");
+                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all "+QueensCampaign.Levels.Length+" puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Current-level auto-scroll verified at fresh, middle, late, and complete campaign states; manual scrolling remains available. Pair/triple-hint text fit, one-credit charging, and unchanged board state verified. Grouped exclusions highlight every related square; partially marking a group retains the remaining highlights and repeated requests consume no extra hint credit. Progress restored after validation.\n");
             }
             finally
             {
@@ -188,7 +188,9 @@ namespace Queens.Editor
                         PlayerPrefs.SetInt(QueensHintWallet.Key,0);
                         Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Clear button").onClick.Invoke();
                         // A no-op clear leaves the same paid hint free; change one note to create a new hint request.
-                        CellButton(root,game.Puzzle.Level,0).onClick.Invoke();hint.onClick.Invoke();
+                        var initialGroup=game.Puzzle.GroupedHint();
+                        int other=Enumerable.Range(0,game.Puzzle.Cells.Length).First(c=>!initialGroup.Cells.Contains(c)&&!game.Puzzle.Level.solution.Contains(c));
+                        CellButton(root,game.Puzzle.Level,other).onClick.Invoke();hint.onClick.Invoke();
                         if(!offer.gameObject.activeSelf)throw new Exception("New hint with no credits must offer reward.");
                     }
                     if(pairHint)
@@ -202,10 +204,20 @@ namespace Queens.Editor
                             {
                                 PlayerPrefs.SetInt(QueensHintWallet.Key,3);var before=(int[])game.Puzzle.Cells.Clone();
                                 Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Hint button").onClick.Invoke();
-                                var label=root.GetComponentsInChildren<Text>().FirstOrDefault(t=>t.text==explanation);
+                                var grouped=game.Puzzle.GroupedHint();
+                                var label=root.GetComponentsInChildren<Text>().FirstOrDefault(t=>t.text==grouped.Explain(grouped.Cells.Length));
                                 Canvas.ForceUpdateCanvases();
                                 if(label==null||label.preferredHeight>label.rectTransform.rect.height+1)throw new Exception("Pair explanation does not fit the mobile hint area.");
                                 if(!before.SequenceEqual(game.Puzzle.Cells)||QueensHintWallet.Credits!=2)throw new Exception("Pair UI hint must cost one credit without changing the board.");
+                                int outlined=grouped.Cells.Count(c=>CellButton(root,game.Puzzle.Level,c).GetComponent<Outline>().enabled);
+                                if(outlined!=grouped.Cells.Length)throw new Exception("Grouped hint must highlight every related exclusion.");
+                                if(grouped.Cells.Length>1)
+                                {
+                                    CellButton(root,game.Puzzle.Level,grouped.Cells[0]).onClick.Invoke();
+                                    Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Hint button").onClick.Invoke();
+                                    if(QueensHintWallet.Credits!=2||!grouped.Cells.Skip(1).All(c=>CellButton(root,game.Puzzle.Level,c).GetComponent<Outline>().enabled))
+                                        throw new Exception("A partly marked group must keep its remaining highlights without charging again.");
+                                }
                                 shown=true;break;
                             }
                             var button=CellButton(root,game.Puzzle.Level,target);button.onClick.Invoke();

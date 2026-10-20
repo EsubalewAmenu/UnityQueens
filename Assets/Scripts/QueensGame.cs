@@ -48,6 +48,20 @@ namespace Queens
         private int focusCell = -1;
         private bool awarded,completionPending;
         private int hintCell = -1;
+        private QueensPuzzle.HintGroup activeHintGroup;
+        private int[] activeHintBoard;
+        private readonly System.Collections.Generic.HashSet<int> hintGroupCells=new System.Collections.Generic.HashSet<int>();
+        private bool GroupStillValid()=>activeHintGroup!=null&&activeHintGroup.MarkX&&activeHintBoard!=null&&
+            Enumerable.Range(0,Puzzle.Cells.Length).All(c=>Puzzle.Cells[c]==activeHintBoard[c]||
+                activeHintGroup.Cells.Contains(c)&&activeHintBoard[c]==0&&Puzzle.Cells[c]==1);
+        private bool ShowRemainingGroup()
+        {
+            hintGroupCells.Clear();
+            if(!GroupStillValid()){activeHintGroup=null;activeHintBoard=null;return false;}
+            foreach(int c in activeHintGroup.Cells)if(Puzzle.Cells[c]==0)hintGroupCells.Add(c);
+            if(hintGroupCells.Count==0)return false;
+            hintCell=-1;message.text=activeHintGroup.Explain(hintGroupCells.Count);return true;
+        }
         private Rect lastSafe;
         private Vector2 lastScreen;
         public const string SavePrefix = "Queens.v2.";
@@ -297,7 +311,7 @@ namespace Queens
                 message.text=IsDaily?"Daily kingdom complete · "+QueensDaily.Streak(DateTime.Today)+" day streak. Come back tomorrow!":SelectedLevel<QueensCampaign.Levels.Length?
                     "Beautifully solved. Your next puzzle is ready.":"All "+QueensCampaign.Levels.Length+" available puzzles are complete. More kingdoms will follow.";
             }
-            Save();Refresh();
+            ShowRemainingGroup();Save();Refresh();
         }
         private System.Collections.IEnumerator CompletionAd()
         {
@@ -329,10 +343,10 @@ namespace Queens
                 marks[i].gameObject.SetActive(Puzzle.Cells[i]==1);crowns[i].gameObject.SetActive(Puzzle.Cells[i]==2);
                 crowns[i].color=conflicts.Contains(i)?new Color(.80f,.12f,.23f):Ink;
                 cellButtons[i].interactable=Puzzle.CanCycle(i);
-                guideFrames[i].SetActive(conflicts.Contains(i)||hintCell==i);
+                guideFrames[i].SetActive(conflicts.Contains(i)||hintCell==i||hintGroupCells.Contains(i));
                 foreach(var line in guideFrames[i].GetComponentsInChildren<Image>())
                     line.color=conflicts.Contains(i)?new Color(.80f,.12f,.23f):Accent;
-                outlines[i].enabled=conflicts.Contains(i)||hintCell==i;
+                outlines[i].enabled=conflicts.Contains(i)||hintCell==i||hintGroupCells.Contains(i);
                 outlines[i].effectColor=conflicts.Contains(i)?new Color(.80f,.12f,.23f):Accent;
             }
             int total=Puzzle.Level.size-Puzzle.Level.givens.Length;
@@ -346,13 +360,16 @@ namespace Queens
         {
             if(ads.Busy||Puzzle.Solved)return;
             dragBoard.Cancel();
-            int target;string text=Puzzle.Hint(out target);
+            if(ShowRemainingGroup()){Refresh();return;}
+            var group=Puzzle.GroupedHint();int target=(group.Cells.Length>0?group.Cells[0]:-1);string text=group.Explain(group.Cells.Length);
             hintErrors.Clear();foreach(int cell in Puzzle.IncorrectQueens())hintErrors.Add(cell);
             bool cached=target==paidHintCell&&text==paidHintText&&paidHintBoard==string.Join(",",Puzzle.Cells);
             // Rule-error feedback never costs a credit. A new actionable hint costs one from Level 5.
             if(target<0||hintErrors.Count>0||Puzzle.ConflictCells().Count>0||cached||QueensHintWallet.TrySpend(AdLevel))
             {
-                hintCell=target;message.text=text;
+                activeHintGroup=group;activeHintBoard=(int[])Puzzle.Cells.Clone();
+                hintGroupCells.Clear();hintCell=target;message.text=text;
+                if(group.MarkX)ShowRemainingGroup();
                 if(target>=0){paidHintCell=target;paidHintText=text;paidHintBoard=string.Join(",",Puzzle.Cells);}
                 Refresh();return;
             }
