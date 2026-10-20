@@ -265,6 +265,24 @@ namespace Queens.Editor
                     var previousSave=puzzle.Capture();previousSave.revision=1;
                     var clean=new QueensPuzzle(level);check(!clean.Restore(previousSave)&&clean.Cells.All(v=>v==0),"Old Level 227 marks cannot restore into the replacement.");
                 }
+                if(level.id==339)
+                {
+                    check(level.revision>=2&&steps.Count<=level.size+14,"Revised Level 339 has a shorter logical path.");
+                    var oldSave=puzzle.Capture();oldSave.revision=1;
+                    var clean=new QueensPuzzle(level);check(!clean.Restore(oldSave)&&clean.Cells.All(v=>v==0),"Previous Level 339 marks cannot restore into the replacement.");
+                    var blocked=new QueensPuzzle(level);blocked.Cycle(level.solution[0]);
+                    var before=blocked.Capture();int ignored;var answer=level.solution;
+                    try
+                    {
+                        level.solution=new int[0];
+                        check(blocked.Hint(out ignored).StartsWith("Your queens or X marks leave no legal completion")&&ignored<0,"Impossible X marks receive free recovery guidance without consulting the stored answer.");
+                        check(blocked.Cells.SequenceEqual(before.cells),"Recovery guidance never deletes player marks.");
+                    }
+                    finally{level.solution=answer;}
+                    blocked.Undo();check(blocked.Hint(out ignored).StartsWith("Only ")&&ignored>=0,"Undo restores an actionable hint on revised Level 339.");
+                    blocked=new QueensPuzzle(level);int wrong=Enumerable.Range(0,level.regions.Length).First(c=>!level.solution.Contains(c));blocked.Cycle(wrong);blocked.Cycle(wrong);
+                    check(blocked.ConflictCells().Count==0&&blocked.Hint(out ignored).StartsWith("Your queens or X marks leave no legal completion")&&ignored<0,"A locally legal but impossible queen receives recovery guidance.");
+                }
                 if(level.id>=271&&level.id<=280)check(steps.Any(h=>h.StartsWith("Every possible queen in region ")&&(h.Contains(" touches ")||h.Contains(" conflicts "))),"Boundary chapter uses a justified color exclusion: "+level.id);
                 if(level.id==275||level.id==285||level.id==295)check(steps.Count<=level.size+4,"Boundary and mirror recoveries keep short traces.");
                 if(level.id==305)check(steps.Count<=level.size+7,"No-tiny-color recovery has a short reservation-led trace.");

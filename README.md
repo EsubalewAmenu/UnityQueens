@@ -10,12 +10,15 @@ gameplay scenes now bootstrap Queens through `QueensGame`. The new campaign has
 introductions; Levels 3–350 are normal puzzles with no prefilled queens, forced
 exercises, or automatic target highlights. Each level unlocks after the previous
 one. The chooser scrolls through all 350 levels; 150 remain design ideas only.
+It opens centered on the latest unfinished unlocked level, highlights that row,
+and allows normal manual scrolling. When all levels are complete, it opens at the last level.
 
 Tap a cell to cycle **empty → X → queen → empty**. **Drag across empty cells to
 mark X**: fast movement paints crossed cells, starting on an X erases marks, queens are kept,
 and one Undo reverts the whole painting or erasing stroke.
 Completed levels reopen clean, preserving tutorial givens and completion/unlocks.
-Unfinished levels continue to resume saved moves. Releasing a drag does not add another tap.
+Unfinished levels continue to resume saved moves. Level 339 revision 2 rejects the old
+board save while preserving completion/unlock progress. Releasing a drag does not add another tap.
 Undo, undoable Clear,
 rule-based hints, saved boards, conflict highlighting, and completion progress are
 included. Tutorial queens marked **FIXED** are immutable. Level 1 asks for two
@@ -64,7 +67,9 @@ Unity -batchmode -nographics -projectPath "$PWD" \
 
 This checks uniqueness, connected regions, local diagonal rules, conflicts,
 interaction state, save validation, Undo/Clear, and full logical hint walkthroughs
-without guessing. Row and column reservation hints explain why a color owns a line
+without guessing. If player queens or X marks leave no legal completion, hints
+give free Undo/Clear guidance without changing the board or consulting its stored answer.
+Row and column reservation hints explain why a color owns a line
 even before its queen is placed. Shared-touch and mixed-conflict hints explain
 all-candidate exclusions; line-to-color hints explain when a row or column owns
 a color. Two-color hints name the two rows or columns reserved by a pair,

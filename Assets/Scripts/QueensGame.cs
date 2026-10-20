@@ -50,6 +50,8 @@ namespace Queens
 
         public static bool Completed(int id) => PlayerPrefs.GetInt(Prefix + "Complete." + id, 0) == 1;
         public static bool Unlocked(int id) => id >= 1 && id <= QueensCampaign.Levels.Length && (id == 1 || Completed(id - 1));
+        public static int CurrentLevel => QueensCampaign.Levels.LastOrDefault(l=>Unlocked(l.id)&&!Completed(l.id))?.id
+            ?? QueensCampaign.Levels.Last(l=>Unlocked(l.id)).id;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -128,7 +130,8 @@ namespace Queens
             Label("Queens",page,72,new Vector2(900,100),new Vector2(0,610),Ink);
             Label("COLOR KINGDOMS",page,24,new Vector2(900,45),new Vector2(0,555),Accent);
             Label("Your kingdom · " + QueensCampaign.Levels.Length + " puzzles",page,28,new Vector2(900,60),new Vector2(0,505),Accent);
-            Label("Start with only two queens to place.",page,25,new Vector2(900,50),new Vector2(0,455),Ink);
+            int current=CurrentLevel;
+            Label(current==1?"Start with only two queens to place.":Completed(current)?"Your kingdom is complete · Replay any puzzle.":"Your next puzzle · Level "+current.ToString("00"),page,25,new Vector2(900,50),new Vector2(0,455),Ink);
             var viewport=Box("Level viewport",page,new Vector2(860,875),new Vector2(0,-20));
             viewport.gameObject.AddComponent<Image>().color=Paper;
             viewport.gameObject.AddComponent<RectMask2D>();
@@ -139,7 +142,7 @@ namespace Queens
             for(int i=0;i<QueensCampaign.Levels.Length;i++)
             {
                 var level=QueensCampaign.Levels[i];int id=level.id;bool unlocked=Unlocked(id);
-                var button=MakeButton("",new Vector2(840,120),Vector2.zero,()=>OpenLevel(id),unlocked?Color.white:new Color(.91f,.90f,.88f));
+                var button=MakeButton("",new Vector2(840,120),Vector2.zero,()=>OpenLevel(id),id==current?new Color(.93f,.90f,1):unlocked?Color.white:new Color(.91f,.90f,.88f));
                 var rect=button.GetComponent<RectTransform>();rect.SetParent(content,false);
                 rect.anchorMin=rect.anchorMax=new Vector2(.5f,1);rect.anchoredPosition=new Vector2(0,-60-i*136);
                 button.interactable=unlocked;
@@ -151,7 +154,10 @@ namespace Queens
                     "Complete Level "+(id-1).ToString("00")+" to unlock";
                 Label(detail,button.transform,22,new Vector2(630,42),new Vector2(70,-26),Ink,TextAnchor.MiddleLeft);
             }
-            Canvas.ForceUpdateCanvases();scroll.verticalNormalizedPosition=1;
+            Canvas.ForceUpdateCanvases();
+            float travel=Mathf.Max(0,content.rect.height-viewport.rect.height);
+            float offset=Mathf.Clamp((current-1)*136+60-viewport.rect.height/2,0,travel);
+            scroll.verticalNormalizedPosition=travel>0?1-offset/travel:1;
             Label(QueensCampaign.Levels.Length+" available  /  "+QueensCampaign.PlannedLevelCount+" planned · Scroll for all levels",page,24,new Vector2(900,50),new Vector2(0,-505),Accent);
             Label("HOW TO PLAY\nOne queen per row, column, and color.\nQueens cannot touch, even at a corner.\nQueens marked FIXED are already placed for you.",page,26,new Vector2(900,165),new Vector2(0,-640),Ink);
         }

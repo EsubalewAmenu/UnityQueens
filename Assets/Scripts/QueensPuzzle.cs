@@ -236,12 +236,29 @@ namespace Queens
             return bad;
         }
         // Explain a rule deduction; hints never reveal a stored answer or mutate the board.
+        // Check the player's marks against the rules, independently of the
+        // authored answer. Stop misleading singles from an inconsistent board.
+        private bool HasContinuation(int row=0,int columns=0,int colors=0,int previousColumn=-2)
+        {
+            if(row==Level.size)return true;
+            int queen=-1;
+            for(int col=0;col<Level.size;col++)if(Cells[row*Level.size+col]==2)queen=col;
+            for(int col=0;col<Level.size;col++)
+            {
+                int cell=row*Level.size+col,color=Level.regions[cell];
+                if(Cells[cell]==1||queen>=0&&col!=queen||(columns&(1<<col))!=0||(colors&(1<<color))!=0||Math.Abs(col-previousColumn)<=1)continue;
+                if(HasContinuation(row+1,columns|(1<<col),colors|(1<<color),col))return true;
+            }
+            return false;
+        }
         public string Hint(out int highlighted)
         {
             highlighted = -1;
             if (!ExerciseComplete) return Guidance(out highlighted);
             var bad = ConflictCells();
             if (bad.Count > 0) { highlighted = bad.Min(); return "The outlined queens share a row, column, color, or touch. Remove one before continuing."; }
+            if(Cells.Any(c=>c!=0)&&!HasContinuation())
+                return "Your queens or X marks leave no legal completion. Use Undo to revisit your recent moves, or Clear to restart this puzzle. This check uses no hint credit.";
             var queens = Enumerable.Range(0, Cells.Length).Where(c => Cells[c] == 2).ToArray();
             var candidates = new HashSet<int>(Enumerable.Range(0, Cells.Length)
                 .Where(c => Cells[c] != 1 && !queens.Any(q => Level.Conflicts(c, q))));

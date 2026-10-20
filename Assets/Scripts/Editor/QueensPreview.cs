@@ -30,6 +30,12 @@ namespace Queens.Editor
             {
                 foreach(var key in keys)PlayerPrefs.DeleteKey(key);PlayerPrefs.SetInt(QueensHintWallet.Key,0);
                 Capture(false,1,"landing");
+                foreach(int frontier in new[]{8,149,339})
+                {
+                    for(int id=1;id<frontier;id++)PlayerPrefs.SetInt(QueensGame.SavePrefix+"Complete."+id,1);
+                    Capture(false,1,"landing-current-"+frontier);
+                }
+                foreach(var key in keys)PlayerPrefs.DeleteKey(key);
                 foreach(var level in QueensCampaign.Levels)
                 {
                     if(!QueensGame.Unlocked(level.id))throw new Exception("Previous UI completion did not unlock "+level.id);
@@ -44,7 +50,7 @@ namespace Queens.Editor
                 Capture(false,1,"landing-all-lessons",false,true);
                 Directory.CreateDirectory("Docs/StoreListing");
                 foreach(int id in new[]{1,3,12,24})Capture(true,id,"phone-level-"+id,storeMode:true);
-                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all "+QueensCampaign.Levels.Length+" puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Pair/triple-hint text fit, one-credit charging, and unchanged board state verified. Progress restored after validation.\n");
+                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all "+QueensCampaign.Levels.Length+" puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Current-level auto-scroll verified at fresh, middle, late, and complete campaign states; manual scrolling remains available. Pair/triple-hint text fit, one-credit charging, and unchanged board state verified. Progress restored after validation.\n");
             }
             finally
             {
@@ -115,6 +121,19 @@ namespace Queens.Editor
             try
             {
                 game.Build(gameplay);
+                if(!gameplay)
+                {
+                    Canvas.ForceUpdateCanvases();var chooser=root.GetComponentInChildren<ScrollRect>();
+                    int current=QueensGame.CurrentLevel;
+                    var targetButton=root.GetComponentsInChildren<Button>().First(b=>b.GetComponentsInChildren<Text>().Any(t=>t.text==current.ToString("00")));
+                    var bounds=RectTransformUtility.CalculateRelativeRectTransformBounds(chooser.viewport,targetButton.transform);
+                    if(!targetButton.interactable||bounds.min.y<chooser.viewport.rect.yMin-1||bounds.max.y>chooser.viewport.rect.yMax+1)
+                        throw new Exception("Current unlocked level is not fully visible by default: "+current);
+                    float initial=chooser.verticalNormalizedPosition;
+                    chooser.verticalNormalizedPosition=1;Canvas.ForceUpdateCanvases();
+                    if(Math.Abs(chooser.verticalNormalizedPosition-1)>.001f)throw new Exception("Manual scrolling snapped back to the current level.");
+                    chooser.verticalNormalizedPosition=initial;
+                }
                 if(storeMode)QueensAds.Instance.SetBanner(false);
                 if(gameplay)
                 {
