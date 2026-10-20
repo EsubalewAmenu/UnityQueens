@@ -1,0 +1,157 @@
+{
+    "moves": [
+        {
+            "markX": true,
+            "cells": [
+                6,
+                14,
+                22,
+                30,
+                54,
+                62
+            ],
+            "key": "reservation:6:1:6"
+        },
+        {
+            "markX": true,
+            "cells": [
+                7,
+                15,
+                23,
+                31,
+                39,
+                47
+            ],
+            "key": "reservation:7:1:7"
+        },
+        {
+            "markX": true,
+            "cells": [
+                24,
+                25,
+                32,
+                40
+            ],
+            "key": "conflict:row 3"
+        },
+        {
+            "markX": true,
+            "cells": [
+                20,
+                21,
+                35
+            ],
+            "key": "conflict:row 4"
+        },
+        {
+            "markX": true,
+            "cells": [
+                37,
+                45
+            ],
+            "key": "touch:column 7"
+        },
+        {
+            "markX": true,
+            "cells": [
+                42
+            ],
+            "key": "touch:region B"
+        },
+        {
+            "markX": true,
+            "cells": [
+                48,
+                57
+            ],
+            "key": "conflict:region B"
+        },
+        {
+            "markX": true,
+            "cells": [
+                19
+            ],
+            "key": "conflict:region D"
+        },
+        {
+            "markX": true,
+            "cells": [
+                9
+            ],
+            "key": "touch:row 3"
+        },
+        {
+            "markX": true,
+            "cells": [
+                51,
+                60
+            ],
+            "key": "conflict:region F"
+        },
+        {
+            "markX": true,
+            "cells": [
+                43,
+                46,
+                55
+            ],
+            "key": "pair:0:1:5:5,6"
+        },
+        {
+            "markX": false,
+            "cells": [
+                38
+            ],
+            "key": "Only R5 C7 remains in column 7. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                63
+            ],
+            "key": "Only R8 C8 remains in column 8. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                28
+            ],
+            "key": "Only R4 C5 remains in region E. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                41
+            ],
+            "key": "Only R6 C2 remains in row 6. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                53
+            ],
+            "key": "Only R7 C6 remains in row 7. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                18
+            ],
+            "key": "Only R3 C3 remains in region C. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                8
+            ],
+            "key": "Only R2 C1 remains in row 2. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                3
+            ],
+            "key": "Only R1 C4 remains in row 1. Place its queen there."
+        }
+    ]
+}

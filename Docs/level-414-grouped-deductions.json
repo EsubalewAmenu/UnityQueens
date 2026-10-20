@@ -1,0 +1,117 @@
+{
+    "moves": [
+        {
+            "markX": false,
+            "cells": [
+                37
+            ],
+            "key": "Only R5 C6 remains in region D. Place its queen there."
+        },
+        {
+            "markX": true,
+            "cells": [
+                59,
+                60,
+                62,
+                63
+            ],
+            "key": "reservation:0:0:7"
+        },
+        {
+            "markX": true,
+            "cells": [
+                1,
+                9,
+                41,
+                49,
+                57
+            ],
+            "key": "reservation:4:1:1"
+        },
+        {
+            "markX": true,
+            "cells": [
+                16,
+                18,
+                24,
+                26
+            ],
+            "key": "touch:column 2"
+        },
+        {
+            "markX": true,
+            "cells": [
+                50,
+                51
+            ],
+            "key": "conflict:region C"
+        },
+        {
+            "markX": true,
+            "cells": [
+                15,
+                23,
+                31,
+                54
+            ],
+            "key": "conflict:region F"
+        },
+        {
+            "markX": true,
+            "cells": [
+                47,
+                55
+            ],
+            "key": "pair:0:1:2:5,6"
+        },
+        {
+            "markX": false,
+            "cells": [
+                7
+            ],
+            "key": "Only R1 C8 remains in column 8. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                22
+            ],
+            "key": "Only R3 C7 remains in column 7. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                25
+            ],
+            "key": "Only R4 C2 remains in column 2. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                43
+            ],
+            "key": "Only R6 C4 remains in column 4. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                48
+            ],
+            "key": "Only R7 C1 remains in row 7. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                58
+            ],
+            "key": "Only R8 C3 remains in row 8. Place its queen there."
+        },
+        {
+            "markX": false,
+            "cells": [
+                12
+            ],
+            "key": "Only R2 C5 remains in row 2. Place its queen there."
+        }
+    ]
+}

@@ -1,0 +1,14 @@
+Only R1 C7 remains in region A. Place its queen there.
+Only R5 C3 remains in region E. Place its queen there.
+Every possible queen in row 4 conflicts with R3 C2 (same color, touching). Mark that square X.
+Every possible queen in region B conflicts with R3 C4 (same row, touching). Mark that square X.
+Every possible queen in region B conflicts with R4 C5 (same column, touching). Mark that square X.
+Regions C and F each have candidates only in rows 6 and 7. Their two queens must occupy both rows, so R6 C6 cannot hold another color's queen. Mark that square X.
+Every possible queen in region D touches R3 C5, including at a corner. Mark that square X.
+Rows 3 and 4 each have candidates only in columns 1 and 6. Their two queens must occupy both columns, so R2 C1 cannot hold another row's queen. Mark that square X.
+Rows 3 and 4 each have candidates only in columns 1 and 6. Their two queens must occupy both columns, so R6 C1 cannot hold another row's queen. Mark that square X.
+Only R6 C5 remains in row 6. Place its queen there.
+Only R2 C4 remains in column 4. Place its queen there.
+Only R4 C1 remains in row 4. Place its queen there.
+Only R3 C6 remains in row 3. Place its queen there.
+Only R7 C2 remains in row 7. Place its queen there.
