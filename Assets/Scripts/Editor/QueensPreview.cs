@@ -125,6 +125,22 @@ namespace Queens.Editor
             string cellName="R"+(cell/level.size+1)+" C"+(cell%level.size+1);
             return Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name==cellName);
         }
+        public static void RenderReminderPreviews()
+        {
+            int selected=QueensGame.SelectedLevel;
+            var daily=typeof(QueensGame).GetProperty("SelectedDailyDate");var oldDaily=daily.GetValue(null);
+            string key=QueensReminders.Prefix+"Enabled";bool existed=PlayerPrefs.HasKey(key);int enabled=PlayerPrefs.GetInt(key);
+            try
+            {
+                daily.SetValue(null,null);PlayerPrefs.SetInt(key,0);Directory.CreateDirectory("Docs/Previews");
+                Capture(false,1,"settings");Capture(false,1,"reminder-invitation");
+            }
+            finally
+            {
+                typeof(QueensGame).GetProperty("SelectedLevel").SetValue(null,selected);daily.SetValue(null,oldDaily);
+                if(existed)PlayerPrefs.SetInt(key,enabled);else PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();
+            }
+        }
         private static void Capture(bool gameplay,int id,string name,bool solve=false,bool scrollBottom=false,bool practice=false,bool hintOffer=false,bool storeMode=false,bool pairHint=false)
         {
             typeof(QueensGame).GetProperty("SelectedLevel").SetValue(null,id);
@@ -137,6 +153,13 @@ namespace Queens.Editor
                 game.Build(gameplay);
                 if(name=="daily-calendar")game.ShowCalendar(DateTime.Today);
                 if(name=="settings")Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Settings button").onClick.Invoke();
+                if(name=="reminder-invitation")typeof(QueensGame).GetMethod("ShowReminderInvitation",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(game,null);
+                if(name=="settings")
+                {
+                    var labels=root.GetComponentsInChildren<Text>();
+                    if(!labels.Any(t=>t.text.StartsWith("Daily reminders · "))||!labels.Any(t=>t.text=="Remind me around "+QueensReminders.TimeLabel)||!labels.Any(t=>t.text=="Device notification settings"))
+                        throw new Exception("Reminder controls are missing from Settings.");
+                }
                 if(name=="wrong-queen-hint")
                 {
                     int wrong=Enumerable.Range(0,game.Puzzle.Cells.Length).First(c=>!game.Puzzle.Level.solution.Contains(c));

@@ -1,0 +1,1 @@
+PASS: 75 reminder checks. Twelve rotating messages; opt-in, hour preferences, one per local day, completion suppression, no backfill, duplicate-attempt suppression, payload validation, leap/month/year boundaries, and notification build settings verified. Actual OS delivery, permission dialogs, reboot, timezone travel, and cold/warm notification taps require mobile device checks.

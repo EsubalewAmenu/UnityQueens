@@ -85,6 +85,9 @@ queen red, and no moves are removed automatically.
 
 See [daily and presentation validation](Docs/daily-feedback-validation.txt).
 
+Daily challenge reminders are opt-in, default to 19:00 local time, and use 12 rotating messages.
+Settings includes a reminder hour and off switch. [Reminder behavior and device checks](Docs/DailyReminders.md).
+
 ## Puzzle design
 
 See [the detailed opening puzzle designs](Docs/OpeningLevels.md), [Levels 11–30](Docs/Levels11-30.md), [Levels 31–70](Docs/Levels31-70.md), [Levels 71–110](Docs/Levels71-110.md), [Levels 111–150](Docs/Levels111-150.md), [Levels 151–190](Docs/Levels151-190.md), [Levels 191–230](Docs/Levels191-230.md), [Levels 231–270](Docs/Levels231-270.md), [Levels 271–310](Docs/Levels271-310.md), [Levels 311–350](Docs/Levels311-350.md), [Levels 351–390](Docs/Levels351-390.md), [Levels 391–430](Docs/Levels391-430.md), [Levels 431–470](Docs/Levels431-470.md), and [Levels 471–500](Docs/Levels471-500.md), including region

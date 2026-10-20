@@ -3,7 +3,9 @@
   "rootNamespace": "Queens",
   "references": [
     "UnityEngine.UI",
-    "Unity.InputSystem"
+    "Unity.InputSystem",
+    "Unity.Notifications.Android",
+    "Unity.Notifications.iOS"
   ],
   "includePlatforms": [],
   "autoReferenced": true

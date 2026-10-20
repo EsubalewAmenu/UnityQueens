@@ -4,7 +4,8 @@
   "references": [
     "Queens",
     "UnityEngine.UI",
-    "Unity.InputSystem"
+    "Unity.InputSystem",
+    "Unity.Notifications"
   ],
   "includePlatforms": [
     "Editor"

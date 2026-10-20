@@ -8,6 +8,8 @@ namespace Queens
     {
         private GameObject calendarOverlay,settingsOverlay;
         private DateTime calendarMonth;
+        private Button reminderToggle;
+        private Text reminderTime,reminderDescription;
         private DateTime landingDate;
         private static string DayCount(int count)=>count+(count==1?" day":" days");
         private void BuildDailyCard()
@@ -64,21 +66,56 @@ namespace Queens
         private void ShowSettings()
         {
             if(ads.Busy||settingsOverlay!=null)return;
-            settingsOverlay=Modal("Settings",new Vector2(850,660));var panel=settingsOverlay.transform.Find("Panel");
-            Label("Make it yours",panel,43,new Vector2(750,70),new Vector2(0,250),Accent);
+            settingsOverlay=Modal("Settings",new Vector2(850,1080));var panel=settingsOverlay.transform.Find("Panel");
+            Label("Make it yours",panel,43,new Vector2(750,70),new Vector2(0,455),Accent);
             Button sound=null,haptics=null,motion=null;
-            sound=PanelButton(panel,"Sound · "+(QueensFeedback.Sound?"On":"Off"),new Vector2(650,75),new Vector2(0,135),()=>{
+            sound=PanelButton(panel,"Sound · "+(QueensFeedback.Sound?"On":"Off"),new Vector2(650,75),new Vector2(0,350),()=>{
                 QueensFeedback.Sound=!QueensFeedback.Sound;sound.GetComponentInChildren<Text>().text="Sound · "+(QueensFeedback.Sound?"On":"Off");
             },Color.white);
-            haptics=PanelButton(panel,"Completion haptics · "+(QueensFeedback.Haptics?"On":"Off"),new Vector2(650,75),new Vector2(0,35),()=>{
+            haptics=PanelButton(panel,"Completion haptics · "+(QueensFeedback.Haptics?"On":"Off"),new Vector2(650,75),new Vector2(0,250),()=>{
                 QueensFeedback.Haptics=!QueensFeedback.Haptics;haptics.GetComponentInChildren<Text>().text="Completion haptics · "+(QueensFeedback.Haptics?"On":"Off");
             },Color.white);
-            motion=PanelButton(panel,"Animations · "+(QueensFeedback.Motion?"On":"Off"),new Vector2(650,75),new Vector2(0,-65),()=>{
+            motion=PanelButton(panel,"Animations · "+(QueensFeedback.Motion?"On":"Off"),new Vector2(650,75),new Vector2(0,150),()=>{
                 QueensFeedback.Motion=!QueensFeedback.Motion;motion.GetComponentInChildren<Text>().text="Animations · "+(QueensFeedback.Motion?"On":"Off");
             },Color.white);
-            Label("Haptics play on supported mobile devices.",panel,22,new Vector2(750,45),new Vector2(0,-155),Ink);
-            PanelButton(panel,"Done",new Vector2(400,65),new Vector2(0,-245),()=>Destroy(settingsOverlay),Color.white);
+            reminderToggle=PanelButton(panel,"",new Vector2(650,75),new Vector2(0,50),()=>{
+                if(QueensReminders.Enabled)QueensReminders.Disable();else QueensReminders.RequestEnable();
+                RefreshReminderSettings();
+            },Color.white);
+            PanelButton(panel,"‹",new Vector2(80,65),new Vector2(-285,-55),()=>QueensReminders.SetHour(QueensReminders.Hour==6?22:QueensReminders.Hour-1),Color.white);
+            reminderTime=Label("",panel,27,new Vector2(470,60),new Vector2(0,-55),Ink);
+            PanelButton(panel,"›",new Vector2(80,65),new Vector2(285,-55),()=>QueensReminders.SetHour(QueensReminders.Hour==22?6:QueensReminders.Hour+1),Color.white);
+            reminderDescription=Label("",panel,23,new Vector2(750,105),new Vector2(0,-165),Ink);
+            PanelButton(panel,"Device notification settings",new Vector2(650,60),new Vector2(0,-285),QueensReminders.OpenDeviceSettings,Color.white);
+            Label("Local time · At most one reminder a day",panel,22,new Vector2(750,45),new Vector2(0,-355),Ink);
+            PanelButton(panel,"Done",new Vector2(400,65),new Vector2(0,-445),()=>Destroy(settingsOverlay),Color.white);
+            RefreshReminderSettings();
         }
+        private void RefreshReminderSettings()
+        {
+            if(settingsOverlay==null||reminderToggle==null)return;
+            reminderToggle.GetComponentInChildren<Text>().text="Daily reminders · "+QueensReminders.Status;
+            reminderToggle.interactable=!QueensReminders.Busy;
+            reminderTime.text="Remind me around "+QueensReminders.TimeLabel;
+            reminderDescription.text=string.IsNullOrEmpty(QueensReminders.LastError)?
+                "A gentle nudge if today's daily puzzle is unfinished.\nTurn reminders off whenever you like.":QueensReminders.LastError;
+        }
+        private void MaybeOfferReminders()
+        {
+            if(QueensReminders.Offered||QueensReminders.Enabled||QueensDaily.BestStreak()==0)return;
+            QueensReminders.MarkOffered();
+            ShowReminderInvitation();
+        }
+        private void ShowReminderInvitation()
+        {
+            var offer=Modal("Daily reminder invitation",new Vector2(850,560));var panel=offer.transform.Find("Panel");
+            Label("Keep your daily rhythm",panel,40,new Vector2(750,70),new Vector2(0,190),Accent);
+            Label("Would you like a gentle reminder around "+QueensReminders.TimeLabel+"\nwhen your daily puzzle is still waiting?\nYou can change the time or turn it off in Settings.",panel,26,new Vector2(750,170),new Vector2(0,50),Ink);
+            var enable=PanelButton(panel,"Enable daily reminders",new Vector2(650,70),new Vector2(0,-100),()=>{Destroy(offer);QueensReminders.RequestEnable();ShowSettings();},Accent);
+            enable.GetComponentInChildren<Text>().color=Color.white;
+            PanelButton(panel,"Maybe later",new Vector2(400,60),new Vector2(0,-200),()=>Destroy(offer),Color.white);
+        }
+
         private void RefreshDailyDate()
         {
             if(Puzzle==null&&landingDate!=DateTime.Today&&ads!=null&&!ads.Busy)

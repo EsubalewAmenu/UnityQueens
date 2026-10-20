@@ -1,0 +1,1 @@
+PASS: ANDROID and IOS notification adapters compiled against Unity Mobile Notifications 2.4.3 without UNITY_EDITOR after the final lifecycle changes. Native OS delivery and notification taps still require device tests.

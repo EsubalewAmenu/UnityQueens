@@ -35,6 +35,7 @@ namespace Queens
             var dates=PlayerPrefs.GetString(Prefix+"Dates","").Split('|').Where(s=>s.Length>0).Append(stamp).Distinct().OrderBy(s=>s);
             PlayerPrefs.SetString(Prefix+"Dates",string.Join("|",dates));
             PlayerPrefs.SetInt(CompleteKey(date),1);PlayerPrefs.Save();
+            QueensReminders.DailyCompleted();
         }
         public static int Streak(DateTime today)
         {

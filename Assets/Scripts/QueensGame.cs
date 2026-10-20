@@ -122,10 +122,17 @@ namespace Queens
             privacy=MakeButton("Ad privacy",new Vector2(200,50),new Vector2(320,710),()=>ads.ShowPrivacyOptions(text=>{if(message!=null)message.text=text;}),Color.white);
             MakeButton("Settings",new Vector2(190,50),new Vector2(-335,gameplay?620:710),ShowSettings,Color.white);
             AdsChanged();
+            if(!gameplay&&Application.isPlaying)MaybeOfferReminders();
         }
         private void Update()
         {
             RefreshDailyDate();
+            RefreshReminderSettings();
+            if(QueensReminders.HasDailyOpenRequest&&!completionPending&&ads!=null&&!ads.Busy)
+            {
+                QueensReminders.ConsumeDailyOpenRequest();
+                if(!IsDaily||SelectedDailyDate!=DateTime.Today)OpenDaily();
+            }
             if (lastSafe != Screen.safeArea || lastScreen != new Vector2(Screen.width,Screen.height) || (ads!=null&&lastBannerPixels!=ads.BannerReservedPixels)) Layout();
         }
         private void Layout()
