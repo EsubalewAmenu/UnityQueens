@@ -10,7 +10,7 @@ namespace Queens.Editor
 {
     public static class QueensValidation
     {
-        public static void VerifyAndRender(){Run();QueensAdTests.Run();QueensPreview.Render();}
+        public static void VerifyAndRender(){Run();QueensFeatureTests.Run();QueensAdTests.Run();QueensPreview.Render();}
         // Normalize labels and all eight square symmetries to detect recycled layouts.
         private static string LayoutKey(QueensLevel level)
         {
@@ -281,7 +281,7 @@ namespace Queens.Editor
                     finally{level.solution=answer;}
                     blocked.Undo();check(blocked.Hint(out ignored).StartsWith("Only ")&&ignored>=0,"Undo restores an actionable hint on revised Level 339.");
                     blocked=new QueensPuzzle(level);int wrong=Enumerable.Range(0,level.regions.Length).First(c=>!level.solution.Contains(c));blocked.Cycle(wrong);blocked.Cycle(wrong);
-                    check(blocked.ConflictCells().Count==0&&blocked.Hint(out ignored).StartsWith("Your queens or X marks leave no legal completion")&&ignored<0,"A locally legal but impossible queen receives recovery guidance.");
+                    check(blocked.ConflictCells().Count==0&&blocked.Hint(out ignored).StartsWith("The queen at ")&&ignored==wrong,"A locally legal but impossible queen receives a specific correction.");
                 }
                 if(level.id>=271&&level.id<=280)check(steps.Any(h=>h.StartsWith("Every possible queen in region ")&&(h.Contains(" touches ")||h.Contains(" conflicts "))),"Boundary chapter uses a justified color exclusion: "+level.id);
                 if(level.id==275||level.id==285||level.id==295)check(steps.Count<=level.size+4,"Boundary and mirror recoveries keep short traces.");

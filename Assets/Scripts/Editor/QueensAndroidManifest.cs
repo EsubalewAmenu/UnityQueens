@@ -32,7 +32,12 @@ namespace Queens.Editor
                     entry=item;
                 }
             if(entry==null){entry=new XElement("meta-data",new XAttribute(android+"name",AppIdKey));app.Add(entry);}
-            entry.SetAttributeValue(android+"value",AppId);xml.Save(path);
+            entry.SetAttributeValue(android+"value",AppId);
+            bool vibrate=false;
+            foreach(var permission in xml.Root.Elements("uses-permission"))
+                if((string)permission.Attribute(android+"name")=="android.permission.VIBRATE")vibrate=true;
+            if(!vibrate)xml.Root.AddFirst(new XElement("uses-permission",new XAttribute(android+"name","android.permission.VIBRATE")));
+            xml.Save(path);
         }
         public static void Verify(string manifest,int versionCode)
         {

@@ -1,0 +1,1 @@
+PASS: 5248 daily/feedback checks. All 365 daily boards uniquely solvable through logical hints; date rotation, leap-day streaks, missed days, replay, separate saves/progress, settings, and answer-independent queen correction verified. Native audio/haptics require device listening/touch checks.

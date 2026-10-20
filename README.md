@@ -48,6 +48,31 @@ so saved prefilled tutorial boards for Levels 3–10 do not restore into regular
 puzzles. Existing completion/unlock progress and earned hint credits are preserved.
 
 
+## Daily play and feedback
+
+The home screen offers a **daily 6×6 puzzle** and a month calendar with completion
+crowns, current streak, and best streak. Daily play uses 365 separately authored,
+uniquely solvable boards, rotating by local device date from 20 October 2026.
+It works offline. The active puzzle keeps its starting date across midnight;
+returning home picks up the new day. Daily saves and completion history are
+separate from campaign progress; unfinished boards resume and completed replays
+start clean. Replaying never adds a streak day. Yesterday's streak remains visible
+until today's opportunity has passed. Daily hints use the existing wallet and
+voluntary rewarded ads; daily play follows the Level 5 ad policy and 60-second gap.
+
+**Settings** offers separate sound, animation, and completion-haptics toggles.
+Placement has a gentle crown pop and soft synthesized tones; completion adds a
+brief crown wave and chime before any eligible ad. Sounds and animations default
+on; completion haptics default off. Settings persist across sessions. Native sound
+and vibration should also be checked on a physical mobile device.
+
+Hint checks identify queens that cannot appear in any legal completion, using
+the rules rather than the stored answer. These queens turn red, with a direct
+removal message, at no hint-credit cost. Incorrect X marks do not make a valid
+queen red, and no moves are removed automatically.
+
+See [daily and presentation validation](Docs/daily-feedback-validation.txt).
+
 ## Puzzle design
 
 See [the detailed opening puzzle designs](Docs/OpeningLevels.md), [Levels 11–30](Docs/Levels11-30.md), [Levels 31–70](Docs/Levels31-70.md), [Levels 71–110](Docs/Levels71-110.md), [Levels 111–150](Docs/Levels111-150.md), [Levels 151–190](Docs/Levels151-190.md), [Levels 191–230](Docs/Levels191-230.md), [Levels 231–270](Docs/Levels231-270.md), [Levels 271–310](Docs/Levels271-310.md), and [Levels 311–350](Docs/Levels311-350.md), including region
@@ -67,7 +92,7 @@ Unity -batchmode -nographics -projectPath "$PWD" \
 
 This checks uniqueness, connected regions, local diagonal rules, conflicts,
 interaction state, save validation, Undo/Clear, and full logical hint walkthroughs
-without guessing. If player queens or X marks leave no legal completion, hints
+without guessing. Incorrect queens receive a direct red highlight; if X marks block completion, hints
 give free Undo/Clear guidance without changing the board or consulting its stored answer.
 Row and column reservation hints explain why a color owns a line
 even before its queen is placed. Shared-touch and mixed-conflict hints explain

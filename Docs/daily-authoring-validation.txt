@@ -1,0 +1,1 @@
+PASS: 365 connected 6×6 daily boards; exactly one independently enumerated solution each, rule-based hint finish, 2–12 exclusions, and no layouts duplicated under rotation, reflection, or color relabeling with each other or the campaign.

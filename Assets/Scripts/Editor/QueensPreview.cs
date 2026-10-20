@@ -24,10 +24,15 @@ namespace Queens.Editor
             }
             bool walletExisted=PlayerPrefs.HasKey(QueensHintWallet.Key);int wallet=QueensHintWallet.Credits;
             int selected=QueensGame.SelectedLevel;
+            var dailyProperty=typeof(QueensGame).GetProperty("SelectedDailyDate");var previousDaily=QueensGame.SelectedDailyDate;
+            string dailyBoard=QueensDaily.BoardKey(DateTime.Today),dailyDone=QueensDaily.CompleteKey(DateTime.Today),dailyDates=QueensDaily.Prefix+"Dates";
+            bool hadDailyBoard=PlayerPrefs.HasKey(dailyBoard),hadDailyDone=PlayerPrefs.HasKey(dailyDone),hadDailyDates=PlayerPrefs.HasKey(dailyDates);
+            string savedDailyBoard=PlayerPrefs.GetString(dailyBoard),savedDates=PlayerPrefs.GetString(dailyDates);int savedDone=PlayerPrefs.GetInt(dailyDone);
             var property=typeof(QueensGame).GetProperty("SelectedLevel",BindingFlags.Public|BindingFlags.Static);
             Directory.CreateDirectory("Docs/Previews");
             try
             {
+                dailyProperty.SetValue(null,null);PlayerPrefs.DeleteKey(dailyBoard);PlayerPrefs.DeleteKey(dailyDone);
                 foreach(var key in keys)PlayerPrefs.DeleteKey(key);PlayerPrefs.SetInt(QueensHintWallet.Key,0);
                 Capture(false,1,"landing");
                 foreach(int frontier in new[]{8,149,339})
@@ -50,6 +55,10 @@ namespace Queens.Editor
                 Capture(false,1,"landing-all-lessons",false,true);
                 Directory.CreateDirectory("Docs/StoreListing");
                 foreach(int id in new[]{1,3,12,24})Capture(true,id,"phone-level-"+id,storeMode:true);
+                Capture(true,339,"wrong-queen-hint");
+                dailyProperty.SetValue(null,DateTime.Today);
+                Capture(true,5,"daily-puzzle");Capture(true,5,"daily-puzzle-solved",true);
+                dailyProperty.SetValue(null,null);Capture(false,1,"daily-calendar");Capture(false,1,"settings");
                 File.WriteAllText("Docs/ui-validation-results.txt","PASS: all "+QueensCampaign.Levels.Length+" puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Current-level auto-scroll verified at fresh, middle, late, and complete campaign states; manual scrolling remains available. Pair/triple-hint text fit, one-credit charging, and unchanged board state verified. Progress restored after validation.\n");
             }
             finally
@@ -61,6 +70,11 @@ namespace Queens.Editor
                 }
                 if(walletExisted)PlayerPrefs.SetInt(QueensHintWallet.Key,wallet);else PlayerPrefs.DeleteKey(QueensHintWallet.Key);
                 property.SetValue(null,selected);PlayerPrefs.Save();
+                dailyProperty.SetValue(null,previousDaily);
+                if(hadDailyBoard)PlayerPrefs.SetString(dailyBoard,savedDailyBoard);else PlayerPrefs.DeleteKey(dailyBoard);
+                if(hadDailyDone)PlayerPrefs.SetInt(dailyDone,savedDone);else PlayerPrefs.DeleteKey(dailyDone);
+                if(hadDailyDates)PlayerPrefs.SetString(dailyDates,savedDates);else PlayerPrefs.DeleteKey(dailyDates);
+                PlayerPrefs.Save();
             }
         }
         private static void VerifyDrag(GameObject root,QueensGame game,Camera camera)
@@ -121,6 +135,18 @@ namespace Queens.Editor
             try
             {
                 game.Build(gameplay);
+                if(name=="daily-calendar")game.ShowCalendar(DateTime.Today);
+                if(name=="settings")Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Settings button").onClick.Invoke();
+                if(name=="wrong-queen-hint")
+                {
+                    int wrong=Enumerable.Range(0,game.Puzzle.Cells.Length).First(c=>!game.Puzzle.Level.solution.Contains(c));
+                    var cell=CellButton(root,game.Puzzle.Level,wrong);cell.onClick.Invoke();cell.onClick.Invoke();
+                    int balance=QueensHintWallet.Credits;var before=(int[])game.Puzzle.Cells.Clone();
+                    Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Hint button").onClick.Invoke();
+                    var crown=cell.GetComponentInChildren<CrownGraphic>();
+                    if(crown==null||crown.color.r<.7f||crown.color.g>.3f||QueensHintWallet.Credits!=balance||!before.SequenceEqual(game.Puzzle.Cells))
+                        throw new Exception("Wrong queen must turn red for free without changing the board.");
+                }
                 if(!gameplay)
                 {
                     Canvas.ForceUpdateCanvases();var chooser=root.GetComponentInChildren<ScrollRect>();
@@ -208,11 +234,18 @@ namespace Queens.Editor
                             var button=CellButton(root,game.Puzzle.Level,cell);
                             button.onClick.Invoke();button.onClick.Invoke();
                         }
+                        if(game.IsDaily)
+                        {
+                            if(!game.Puzzle.Solved||!QueensDaily.Completed(QueensGame.SelectedDailyDate.Value))throw new Exception("Daily UI did not complete.");
+                        }
+                        else
+                        {
                         if(!game.Puzzle.Solved||!QueensGame.Completed(id))throw new Exception("UI puzzle did not complete: "+id);
                         if(id<QueensCampaign.Levels.Length&&!QueensGame.Unlocked(id+1))throw new Exception("Next level not unlocked: "+id);
                         var next=Array.Find(root.GetComponentsInChildren<Button>(),b=>b.GetComponentInChildren<Text>()?.text.StartsWith("Continue to Level ")==true);
                         if(id<QueensCampaign.Levels.Length&&(next==null||!next.GetComponentInChildren<Text>().text.Contains((id+1).ToString("00"))))
                             throw new Exception("Continue label has wrong destination: "+id);
+                        }
                     }
                 }
                 else if(scrollBottom)

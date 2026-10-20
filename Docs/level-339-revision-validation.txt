@@ -1,4 +1,4 @@
 Original Level 339 independently enumerated: exactly one legal solution. Its clean hint path completed, so the reported stall was not reproduced from a clean board. Original opening required 21 exclusions before its first queen, with 29 exclusions total.
 Revision 2: exactly one legal solution, connected regions, eight queens, a required row triple with separated live pockets, 14 exclusions total, and an immediate opening single. Old revision-1 board marks are rejected; completion and unlock progress remain intact.
-PASS: impossible X marks and a locally legal but impossible queen return free Undo/Clear guidance, without changing marks or reading the stored answer. Undo restores an actionable hint.
+PASS: impossible X marks return free Undo/Clear guidance, while a locally legal but impossible queen receives a specific red correction, without changing marks or reading the stored answer. Undo restores an actionable hint.
 PASS: all 350 levels completed through Unity UI; current-level scrolling checked at Levels 1, 8, 149, 339, and an all-complete campaign. Manual scrolling remains available.
