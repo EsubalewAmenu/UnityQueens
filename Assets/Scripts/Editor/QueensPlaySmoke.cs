@@ -68,13 +68,25 @@ namespace Queens.Editor
                         if(game.Puzzle.Cells[cell]==2)continue;Cell(cell).onClick.Invoke();Cell(cell).onClick.Invoke();
                     }
                     Check(game.Puzzle.Solved&&QueensDaily.Completed(DateTime.Today),"Daily completion is recorded in real play.");
-                    Check(!Button(" button").interactable,"Continue waits for the short completion celebration.");
+                    Check(!game.CompletionVisible,"Results wait for the short completion celebration.");
                     deadline=EditorApplication.timeSinceStartup+.85;stage=2;
                 }
                 else if(stage==2&&EditorApplication.timeSinceStartup>=deadline)
                 {
                     Check(feedback.ActiveAnimations==0&&root.GetComponentsInChildren<CrownGraphic>().All(c=>c.rectTransform.localScale==Vector3.one),"Completion animation settles without altering crown geometry.");
-                    Check(Button(" button").interactable&&!QueensAds.Instance.Busy,"Continue is available after celebration when no ad is ready.");
+                    Check(game.CompletionVisible&&Button("Completion next button").interactable&&Button("Completion share button").interactable&&!QueensAds.Instance.Busy,"Completion actions are available after celebration when no ad is ready.");
+                    Button("View board button").onClick.Invoke();Button("Clear button").onClick.Invoke();
+                    QueensAds.Instance.SimulateUnavailable=false;
+                    typeof(QueensAds).GetProperty("LastFullscreenAt").SetValue(QueensAds.Instance,-999d);
+                    foreach(int cell in game.Puzzle.Level.solution){Cell(cell).onClick.Invoke();Cell(cell).onClick.Invoke();}
+                    Check(!game.CompletionVisible,"Results stay hidden during the next completion celebration.");
+                    deadline=EditorApplication.timeSinceStartup+.85;stage=3;
+                }
+                else if(stage==3&&EditorApplication.timeSinceStartup>=deadline)
+                {
+                    Check(QueensAds.Instance.Busy&&!game.CompletionVisible,"Interstitial finishes before results appear.");
+                    QueensAds.Instance.FinishEditorAd(false);
+                    Check(!QueensAds.Instance.Busy&&game.CompletionVisible&&Button("Completion share button").interactable,"Closing the interstitial exposes responsive Next and Share actions.");
                     Finish(null);
                 }
                 if(stage>0&&EditorApplication.timeSinceStartup-started>25)throw new Exception("Live feedback smoke timed out.");
@@ -94,7 +106,7 @@ namespace Queens.Editor
                 PlayerPrefs.Save();
             }
             Directory.CreateDirectory("Docs");
-            string result=error==null?"PASS: "+checks+" live play-mode checks. Crown motion, audio initialization, red-queen correction without credit spending, daily completion, celebration delay, and restored controls verified. Physical-device listening and vibration remain manual checks.\n":"FAIL: "+error+"\n";
+            string result=error==null?"PASS: "+checks+" live play-mode checks. Crown motion, audio initialization, red-queen correction without credit spending, daily completion, celebration delay, completion popup actions with no-fill and after interstitial close, and restored controls verified. Physical-device listening and vibration remain manual checks.\n":"FAIL: "+error+"\n";
             File.WriteAllText("Docs/play-feedback-validation.txt",result);Debug.Log(result);EditorApplication.Exit(error==null?0:1);
         }
     }

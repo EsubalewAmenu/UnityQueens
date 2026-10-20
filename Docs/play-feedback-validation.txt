@@ -1,1 +1,1 @@
-PASS: 9 live play-mode checks. Crown motion, audio initialization, red-queen correction without credit spending, daily completion, celebration delay, and restored controls verified. Physical-device listening and vibration remain manual checks.
+PASS: 12 live play-mode checks. Crown motion, audio initialization, red-queen correction without credit spending, daily completion, celebration delay, completion popup actions with no-fill and after interstitial close, and restored controls verified. Physical-device listening and vibration remain manual checks.

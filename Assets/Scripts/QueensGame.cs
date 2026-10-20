@@ -238,9 +238,7 @@ namespace Queens
             undo = MakeButton("Undo",new Vector2(260,80),new Vector2(-290,-675),()=>{ dragBoard.Cancel();Puzzle.Undo(); focusCell=-1; Changed(); },Color.white);
             MakeButton("Clear",new Vector2(260,80),new Vector2(0,-675),()=>{ dragBoard.Cancel();Puzzle.Clear(); awarded=false; focusCell=Puzzle.Level.givens.FirstOrDefault(); Changed(); },Color.white);
             MakeButton("Hint",new Vector2(260,80),new Vector2(290,-675),RequestHint,Color.white);
-            next = MakeButton("",new Vector2(840,65),new Vector2(0,-755),()=>{
-                if (!IsDaily&&SelectedLevel < QueensCampaign.Levels.Length) OpenLevel(SelectedLevel+1); else Home();
-            },Accent);
+            next = MakeButton("Level complete · Results",new Vector2(840,65),new Vector2(0,-755),ShowCompletionPopup,Accent);
             next.GetComponentInChildren<Text>().color=Color.white;
             BuildCreditPanel();
             awarded=Puzzle.Solved&&(IsDaily?QueensDaily.Completed(SelectedDailyDate.Value):Completed(SelectedLevel));
@@ -319,12 +317,16 @@ namespace Queens
                     "Beautifully solved. Your next puzzle is ready.":"All "+QueensCampaign.Levels.Length+" kingdoms complete. You've mastered the campaign!";
             }
             ShowRemainingGroup();Save();Refresh();
+            if(Puzzle.Solved&&!Application.isPlaying)ShowCompletionPopup();
         }
         private System.Collections.IEnumerator CompletionAd()
         {
             yield return new WaitForSecondsRealtime(.65f);
-            completionPending=false;
-            if(Puzzle!=null&&Puzzle.Solved&&awarded){Refresh();ads.ShowCompletion(AdLevel,null);}
+            if(Puzzle==null||!Puzzle.Solved||!awarded){completionPending=false;yield break;}
+            ads.ShowCompletion(AdLevel,()=>{
+                if(this==null)return;
+                completionPending=false;Refresh();ShowCompletionPopup();
+            });
         }
         private bool LessonFocus(int cell)
         {
@@ -359,9 +361,9 @@ namespace Queens
             int total=Puzzle.Level.size-Puzzle.Level.givens.Length;
             status.text=Puzzle.Solved?"All queens in harmony":hintErrors.Count>0?"Incorrect queen · remove the red queen":conflicts.Count>0?"Rule conflict · use Undo or remove a queen":
                 Puzzle.PlayerQueenCount+" / "+total+" queens placed by you"+(Puzzle.Level.givens.Length>0?" · "+Puzzle.Level.givens.Length+" fixed":"");
-            undo.interactable=Puzzle.CanUndo;next.gameObject.SetActive(Puzzle.Solved);next.interactable=!completionPending;
-            next.GetComponentInChildren<Text>().text=IsDaily?"Back to your kingdom  →":SelectedLevel<QueensCampaign.Levels.Length?
-                "Continue to Level "+(SelectedLevel+1).ToString("00")+"  →":"Back to your puzzles  →";
+            undo.interactable=Puzzle.CanUndo;
+            if(!Puzzle.Solved&&completionOverlay!=null)completionOverlay.SetActive(false);
+            next.gameObject.SetActive(Puzzle.Solved&&!CompletionVisible);next.interactable=!completionPending&&!ads.Busy;
         }
         private void RequestHint()
         {

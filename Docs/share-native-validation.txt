@@ -1,0 +1,1 @@
+PASS: Android and iOS sharing adapters compile without UNITY_EDITOR; Objective-C++ activity-sheet plugin passes Apple iOS SDK syntax compilation with ARC. Native share-sheet presentation, cancel/return behavior, and final device linking require Android/iOS device build checks.

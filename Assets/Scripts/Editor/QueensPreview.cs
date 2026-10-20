@@ -59,7 +59,7 @@ namespace Queens.Editor
                 dailyProperty.SetValue(null,DateTime.Today);
                 Capture(true,5,"daily-puzzle");Capture(true,5,"daily-puzzle-solved",true);
                 dailyProperty.SetValue(null,null);Capture(false,1,"daily-calendar");Capture(false,1,"settings");
-                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all "+QueensCampaign.Levels.Length+" puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Final campaign mastery message, absence of a next-level button, and return-to-chooser label verified. Current-level auto-scroll verified at fresh, middle, late, and complete campaign states; manual scrolling remains available. Pair/triple-hint text fit, one-credit charging, and unchanged board state verified. Grouped exclusions highlight every related square; partially marking a group retains the remaining highlights and repeated requests consume no extra hint credit. Progress restored after validation.\n");
+                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all "+QueensCampaign.Levels.Length+" puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Completion popup Next/Share actions, final mastery message, and return-to-chooser label verified. Current-level auto-scroll verified at fresh, middle, late, and complete campaign states; manual scrolling remains available. Pair/triple-hint text fit, one-credit charging, and unchanged board state verified. Grouped exclusions highlight every related square; partially marking a group retains the remaining highlights and repeated requests consume no extra hint credit. Progress restored after validation.\n");
             }
             finally
             {
@@ -277,15 +277,17 @@ namespace Queens.Editor
                         {
                         if(!game.Puzzle.Solved||!QueensGame.Completed(id))throw new Exception("UI puzzle did not complete: "+id);
                         if(id<QueensCampaign.Levels.Length&&!QueensGame.Unlocked(id+1))throw new Exception("Next level not unlocked: "+id);
-                        var next=Array.Find(root.GetComponentsInChildren<Button>(),b=>b.GetComponentInChildren<Text>()?.text.StartsWith("Continue to Level ")==true);
-                        if(id<QueensCampaign.Levels.Length&&(next==null||!next.GetComponentInChildren<Text>().text.Contains((id+1).ToString("00"))))
-                            throw new Exception("Continue label has wrong destination: "+id);
+                        var next=Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Completion next button");
+                        if(!game.CompletionVisible||next==null||!root.GetComponentsInChildren<Button>().Any(b=>b.name=="Completion share button"))
+                            throw new Exception("Completion popup needs Next and Share: "+id);
+                        if(id<QueensCampaign.Levels.Length&&!next.GetComponentInChildren<Text>().text.Contains((id+1).ToString("00")))
+                            throw new Exception("Next Level label has wrong destination: "+id);
                         if(id==QueensCampaign.Levels.Length)
                         {
                             var text=root.GetComponentsInChildren<Text>();
-                            if(next!=null||!text.Any(t=>t.text=="All "+QueensCampaign.Levels.Length+" kingdoms complete. You've mastered the campaign!")||
-                                !root.GetComponentsInChildren<Button>().Any(b=>b.GetComponentInChildren<Text>()?.text=="Back to your puzzles  →"))
-                                throw new Exception("Final campaign completion must celebrate mastery and return to the puzzle chooser.");
+                            if(!text.Any(t=>t.text=="All "+QueensCampaign.Levels.Length+" kingdoms complete. You've mastered the campaign!")||
+                                next.GetComponentInChildren<Text>().text!="Back to your puzzles  →")
+                                throw new Exception("Final campaign popup must celebrate mastery and return to the puzzle chooser.");
                         }
                         }
                     }
