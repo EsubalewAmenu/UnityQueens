@@ -49,6 +49,17 @@ namespace Queens.Editor
                     check(Enumerable.Range(0,level.size).All(color=>level.regions.Count(c=>c==color)>=2),"Expert boards have no singleton-color shortcut.");
                     if(level.id==456)check(trace.TakeWhile(move=>move.markX).Count()==3,"Three grouped deductions reveal Level 456's first queen.");
                 }
+                if(level.id>=471&&level.id<=500&&level.id!=475&&level.id!=485&&level.id!=495)
+                {
+                    check(trace[0].markX,"Final normal puzzles start with a deduction.");
+                    check(Enumerable.Range(0,level.size).All(color=>level.regions.Count(c=>c==color)>=2),"Final normal puzzles have no singleton-color shortcut.");
+                    if(level.id==500)
+                    {
+                        int opening=trace.TakeWhile(move=>move.markX).Count();
+                        check(opening>=4&&opening<=9,"Finale gives multiple justified opening groups without an excessive opening.");
+                        check(trace.Skip(trace.Count-4).All(move=>!move.markX),"Finale ends with four forced crowns.");
+                    }
+                }
                 if(level.id>=351&&QueensCampaign.Levels.Contains(level))
                     File.WriteAllText("Docs/level-"+level.id+"-grouped-deductions.json",JsonUtility.ToJson(new GroupTrace{moves=trace.ToArray()},true));
             }

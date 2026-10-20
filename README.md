@@ -6,10 +6,10 @@ queens are allowed.
 
 Open `Assets/Scenes/Landing_Page.unity` and press Play. The existing landing and
 gameplay scenes now bootstrap Queens through `QueensGame`. The new campaign has
-**470 playable levels**, with **500 levels planned**. Levels 1–2 are guided
-introductions; Levels 3–470 are normal puzzles with no prefilled queens, forced
+**500 playable levels**, completing the full campaign. Levels 1–2 are guided
+introductions; Levels 3–500 are normal puzzles with no prefilled queens, forced
 exercises, or automatic target highlights. Each level unlocks after the previous
-one. The chooser scrolls through all 470 levels; 30 remain design ideas only.
+one. The chooser scrolls through all 500 levels.
 It opens centered on the latest unfinished unlocked level, highlights that row,
 and allows normal manual scrolling. When all levels are complete, it opens at the last level.
 
@@ -34,7 +34,9 @@ three cells; these boards start with exclusions. Levels 311–350 are 8×8 excep
 7×7 boards at Levels 315, 321–323, 325, 330, and 335. Levels 351–390 are all 8×8.
 Levels 391–430 follow the catalog: Levels 401–403, 405, 410, and 415 are 7×7;
 Levels 424 and 426–429 are 9×9; the rest are 8×8. Levels 431–470 are 9×9 except the 8×8 boards at Levels 435, 441–443, 445, 450,
-455, 461–463, 465, and 470. Earlier boards not listed here are 4×4.
+455, 461–463, 465, and 470. Levels 471–500 are 9×9 except the 8×8 boards at Levels 475, 481–483, 485,
+490, and 495. Earlier boards not listed here are 4×4.
+Level 500 ends with four forced crowns and a campaign-complete message.
 
 **Ads start at Level 5**. Android release builds use the supplied production IDs;
 Unity Editor and development builds always use Google test IDs. iOS remains in
@@ -85,9 +87,9 @@ See [daily and presentation validation](Docs/daily-feedback-validation.txt).
 
 ## Puzzle design
 
-See [the detailed opening puzzle designs](Docs/OpeningLevels.md), [Levels 11–30](Docs/Levels11-30.md), [Levels 31–70](Docs/Levels31-70.md), [Levels 71–110](Docs/Levels71-110.md), [Levels 111–150](Docs/Levels111-150.md), [Levels 151–190](Docs/Levels151-190.md), [Levels 191–230](Docs/Levels191-230.md), [Levels 231–270](Docs/Levels231-270.md), [Levels 271–310](Docs/Levels271-310.md), [Levels 311–350](Docs/Levels311-350.md), [Levels 351–390](Docs/Levels351-390.md), [Levels 391–430](Docs/Levels391-430.md), and [Levels 431–470](Docs/Levels431-470.md), including region
+See [the detailed opening puzzle designs](Docs/OpeningLevels.md), [Levels 11–30](Docs/Levels11-30.md), [Levels 31–70](Docs/Levels31-70.md), [Levels 71–110](Docs/Levels71-110.md), [Levels 111–150](Docs/Levels111-150.md), [Levels 151–190](Docs/Levels151-190.md), [Levels 191–230](Docs/Levels191-230.md), [Levels 231–270](Docs/Levels231-270.md), [Levels 271–310](Docs/Levels271-310.md), [Levels 311–350](Docs/Levels311-350.md), [Levels 351–390](Docs/Levels351-390.md), [Levels 391–430](Docs/Levels391-430.md), [Levels 431–470](Docs/Levels431-470.md), and [Levels 471–500](Docs/Levels471-500.md), including region
 maps, intended learning goals, solutions, and the current onboarding policy.
-Data lives in `Assets/Resources/QueensLevels/level_001.json` through `level_470.json`.
+Data lives in `Assets/Resources/QueensLevels/level_001.json` through `level_500.json`.
 IDs must be consecutive. Every board is checked for connected regions, exactly
 one region per board row, a legal stored solution, and exactly one solution.
 
@@ -111,8 +113,8 @@ a color. Two-color hints name the two rows or columns reserved by a pair,
 without choosing either queen. Three-color hints reserve the union of three rows
 or columns, allowing the colors to use different subsets of those lines. Line-pair hints explain when two rows reserve
 two columns or two columns reserve two rows. **Tools → Queens → Render Campaign Previews** additionally
-checks all 470 puzzles through their UI buttons, progression, fixed tutorial queen
-buttons, and scroll access to Level 470, then renders initial and completed screens.
+checks all 500 puzzles through their UI buttons, progression, fixed tutorial queen
+buttons, and scroll access to Level 500, then renders initial and completed screens.
 Preview validation restores player preferences afterward. Reports are written to `Docs/`. The copied project targeted
 Unity 6000.3.23f1; local validation uses the installed 6000.3.26f1 patch.
 

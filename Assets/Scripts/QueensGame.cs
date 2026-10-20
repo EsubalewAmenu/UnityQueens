@@ -309,7 +309,7 @@ namespace Queens
                     if(Application.isPlaying){completionPending=true;StartCoroutine(CompletionAd());}
                 }
                 message.text=IsDaily?"Daily kingdom complete · "+QueensDaily.Streak(DateTime.Today)+" day streak. Come back tomorrow!":SelectedLevel<QueensCampaign.Levels.Length?
-                    "Beautifully solved. Your next puzzle is ready.":"All "+QueensCampaign.Levels.Length+" available puzzles are complete. More kingdoms will follow.";
+                    "Beautifully solved. Your next puzzle is ready.":"All "+QueensCampaign.Levels.Length+" kingdoms complete. You've mastered the campaign!";
             }
             ShowRemainingGroup();Save();Refresh();
         }
