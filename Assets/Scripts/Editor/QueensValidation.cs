@@ -31,6 +31,7 @@ namespace Queens.Editor
         }
         private static int ExpectedSize(int id)
         {
+            if(id>=311)return id==315||id>=321&&id<=323||id==325||id==330||id==335?7:8;
             if(id==304||id>=306&&id<=309)return 8;
             if(id>=191)return id==195||id>=201&&id<=203||id==205||id==210||id==215?6:7;
             if(id==184||id>=186&&id<=189)return 7;
@@ -42,7 +43,7 @@ namespace Queens.Editor
         {
             int assertions=0;
             Action<bool,string> check=(ok,message)=>{assertions++;if(!ok)throw new Exception(message);};
-            var levels=QueensCampaign.Levels;check(levels.Length==310,"Three hundred ten levels ship.");
+            var levels=QueensCampaign.Levels;check(levels.Length==350,"Three hundred fifty levels ship.");
             var layouts = new HashSet<string>();
             foreach(var level in levels)
             {
@@ -108,7 +109,36 @@ namespace Queens.Editor
                             var nearMiss=new QueensPuzzle(level);check(nearMiss.Restore(nearState),"Line-pair near-miss state restores.");
                             int ignored;check(!nearMiss.Hint(out ignored).StartsWith(match.Value),"Three live destinations prevent the same line-pair deduction.");
                         }
-                        if(hint.StartsWith("Regions "))
+                        if(hint.StartsWith("Regions ")&&hint.Contains("Their three queens"))
+                        {
+                            var match=Regex.Match(hint,@"^Regions ([A-L]), ([A-L]) and ([A-L]) have candidates only in (rows|columns) (\d+), (\d+) and (\d+)\.");
+                            check(match.Success,"Triple hint names three colors and three reserved lines.");
+                            var colors=new[]{match.Groups[1].Value[0]-'A',match.Groups[2].Value[0]-'A',match.Groups[3].Value[0]-'A'};
+                            bool row=match.Groups[4].Value=="rows";
+                            var lines=new[]{int.Parse(match.Groups[5].Value)-1,int.Parse(match.Groups[6].Value)-1,int.Parse(match.Groups[7].Value)-1};
+                            var queens=Enumerable.Range(0,puzzle.Cells.Length).Where(c=>puzzle.Cells[c]==2).ToArray();
+                            var options=Enumerable.Range(0,puzzle.Cells.Length).Where(c=>puzzle.Cells[c]!=1&&!queens.Any(q=>level.Conflicts(q,c))).ToArray();
+                            check(colors.Distinct().Count()==3&&lines.Distinct().Count()==3&&!queens.Any(q=>colors.Contains(level.regions[q])),"Triple uses three unfinished colors and three distinct lines.");
+                            foreach(int color in colors)
+                            {
+                                var live=options.Where(c=>level.regions[c]==color).ToArray();
+                                check(live.Length>=2&&live.All(c=>lines.Contains(row?c/level.size:c%level.size)),"Each triple color has multiple candidates inside its reserved lines.");
+                            }
+                            check(options.Where(c=>colors.Contains(level.regions[c])).Select(c=>row?c/level.size:c%level.size).Distinct().OrderBy(v=>v).SequenceEqual(lines),"The union of live candidate lines is exactly three.");
+                            check(options.Contains(target)&&!colors.Contains(level.regions[target])&&lines.Contains(row?target/level.size:target%level.size),"Triple excludes only another color from the reserved lines.");
+                            var answer=level.solution;
+                            try{level.solution=new int[0];int actual;check(puzzle.Hint(out actual)==hint&&actual==target,"Triple hint does not consult the answer.");}
+                            finally{level.solution=answer;}
+                            // A live candidate on a fourth line breaks this reservation.
+                            var nearState=puzzle.Capture();
+                            for(int i=0;i<nearState.cells.Length;i++)if(nearState.cells[i]==2)nearState.cells[i]=0;
+                            int extra=Enumerable.Range(0,puzzle.Cells.Length).First(c=>!lines.Contains(row?c/level.size:c%level.size));
+                            nearState.cells[extra]=0;
+                            var changed=JsonUtility.FromJson<QueensLevel>(JsonUtility.ToJson(level));changed.regions[extra]=colors[0];
+                            var nearMiss=new QueensPuzzle(changed);check(nearMiss.Restore(nearState),"Near-triple probe restores the player marks.");
+                            int ignored;check(!nearMiss.Hint(out ignored).StartsWith(match.Value),"A fourth live line prevents the same triple deduction.");
+                        }
+                        else if(hint.StartsWith("Regions "))
                         {
                             var match=Regex.Match(hint,@"^Regions ([A-L]) and ([A-L]) each have candidates only in (rows|columns) (\d+) and (\d+)\.");
                             check(match.Success,"Pair hint names both colors and both lines.");
@@ -238,7 +268,7 @@ namespace Queens.Editor
                 if(level.id>=271&&level.id<=280)check(steps.Any(h=>h.StartsWith("Every possible queen in region ")&&(h.Contains(" touches ")||h.Contains(" conflicts "))),"Boundary chapter uses a justified color exclusion: "+level.id);
                 if(level.id==275||level.id==285||level.id==295)check(steps.Count<=level.size+4,"Boundary and mirror recoveries keep short traces.");
                 if(level.id==305)check(steps.Count<=level.size+7,"No-tiny-color recovery has a short reservation-led trace.");
-                if(level.id>=301)
+                if(level.id>=301&&level.id<=320)
                 {
                     check(Enumerable.Range(0,level.size).All(k=>level.regions.Count(v=>v==k)>=3),"No Tiny Shortcuts: every color has at least three cells.");
                     check(!steps[0].StartsWith("Only "),"No Tiny Shortcuts starts with a justified exclusion.");
@@ -253,6 +283,8 @@ namespace Queens.Editor
                     var opening=steps.TakeWhile(h=>!h.StartsWith("Only ")).ToArray();
                     check(opening.Any(h=>h.Contains("This row belongs")||h.Contains("This column belongs"))&&opening.Any(h=>h.Contains(" touches ")),"Final checkpoint needs reservation and touching before the first queen.");
                 }
+                if(level.id>=321)check(steps.Any(h=>h.StartsWith("Regions ")&&h.Contains("Their three queens")&&h.Contains(level.id<=340?"only in rows ":"only in columns ")),"Triple chapter uses its explained deduction: "+level.id);
+                if(level.id==315||level.id==325||level.id==335||level.id==345)check(steps.Count<=level.size+9,"New recovery boards keep shorter deduction paths.");
                 if(level.id>=31)
                 {
                     var probe=new QueensPuzzle(level);int expectedTarget;string expected=probe.Hint(out expectedTarget);

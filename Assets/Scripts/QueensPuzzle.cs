@@ -358,6 +358,28 @@ namespace Queens
                         }
                     }
                 }
+            // Three unfinished colors confined to a union of three lines reserve
+            // those lines. Each color may use a different subset of the union.
+            for(int axis=0;axis<2;axis++)
+                for(int first=0;first<Level.size;first++)
+                    for(int second=first+1;second<Level.size;second++)
+                        for(int third=second+1;third<Level.size;third++)
+                        {
+                            var colors=new[]{first,second,third};
+                            if(queens.Any(q=>colors.Contains(Level.regions[q])))continue;
+                            var options=candidates.Where(c=>colors.Contains(Level.regions[c])).ToArray();
+                            var lines=options.Select(c=>axis==0?c/Level.size:c%Level.size).Distinct().OrderBy(v=>v).ToArray();
+                            if(lines.Length!=3)continue;
+                            foreach(int cell in candidates.OrderBy(c=>c))
+                            {
+                                if(colors.Contains(Level.regions[cell])||!lines.Contains(axis==0?cell/Level.size:cell%Level.size))continue;
+                                highlighted=cell;string kind=axis==0?"rows":"columns";
+                                return "Regions "+(char)('A'+first)+", "+(char)('A'+second)+" and "+(char)('A'+third)+
+                                    " have candidates only in "+kind+" "+(lines[0]+1)+", "+(lines[1]+1)+" and "+(lines[2]+1)+
+                                    ". Their three queens must occupy all three "+kind+", so "+Position(cell)+
+                                    " cannot hold another color's queen. Mark that square X.";
+                            }
+                        }
             return Solved ? "Every queen is in harmony. Puzzle complete!" : "Look for a color confined to one row or column. That line belongs to its queen.";
         }
         public string Guidance(out int highlighted)

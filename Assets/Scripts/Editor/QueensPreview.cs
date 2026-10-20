@@ -35,6 +35,7 @@ namespace Queens.Editor
                     if(!QueensGame.Unlocked(level.id))throw new Exception("Previous UI completion did not unlock "+level.id);
                     Capture(true,level.id,"level-"+level.id);
                     if(level.id==201||level.id==221||level.id==241||level.id==252)Capture(true,level.id,"level-"+level.id+"-pair-hint",pairHint:true);
+                    if(level.id==321||level.id==341)Capture(true,level.id,"level-"+level.id+"-triple-hint",pairHint:true);
                     if(level.id==5)Capture(true,level.id,"level-5-hint-offer",false,false,false,true);
                     if(level.id==1)Capture(true,level.id,"level-"+level.id+"-practice",false,false,true);
                     Capture(true,level.id,"level-"+level.id+"-solved",true);
@@ -43,7 +44,7 @@ namespace Queens.Editor
                 Capture(false,1,"landing-all-lessons",false,true);
                 Directory.CreateDirectory("Docs/StoreListing");
                 foreach(int id in new[]{1,3,12,24})Capture(true,id,"phone-level-"+id,storeMode:true);
-                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all "+QueensCampaign.Levels.Length+" puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Pair-hint text fit, one-credit charging, and unchanged board state verified. Progress restored after validation.\n");
+                File.WriteAllText("Docs/ui-validation-results.txt","PASS: all "+QueensCampaign.Levels.Length+" puzzles completed using their cell buttons. Next-level unlocking, fixed-queen buttons, normal puzzles without tutorial overlays and banner-reserved layouts, scrolling to the last level, and crown geometry checked. Pair/triple-hint text fit, one-credit charging, and unchanged board state verified. Progress restored after validation.\n");
             }
             finally
             {
@@ -152,7 +153,7 @@ namespace Queens.Editor
                         {
                             int target;string explanation=game.Puzzle.Hint(out target);
                             if(target<0)throw new Exception("Pair preview stalled.");
-                            if(id<241&&explanation.StartsWith("Regions ")||id==241&&explanation.StartsWith("Rows ")||id==252&&explanation.StartsWith("Columns "))
+                            if(id<241&&explanation.StartsWith("Regions ")||id==241&&explanation.StartsWith("Rows ")||id==252&&explanation.StartsWith("Columns ")||id>=321&&explanation.StartsWith("Regions ")&&explanation.Contains("Their three queens"))
                             {
                                 PlayerPrefs.SetInt(QueensHintWallet.Key,3);var before=(int[])game.Puzzle.Cells.Clone();
                                 Array.Find(root.GetComponentsInChildren<Button>(),b=>b.name=="Hint button").onClick.Invoke();
