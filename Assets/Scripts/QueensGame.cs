@@ -128,6 +128,7 @@ namespace Queens
         }
         private void Update()
         {
+            TickLevelTimer(Time.unscaledDeltaTime);
             RefreshDailyDate();
             RefreshReminderSettings();
             if(QueensReminders.HasDailyOpenRequest&&!completionPending&&ads!=null&&!ads.Busy)
@@ -179,7 +180,7 @@ namespace Queens
             var puzzle=new QueensPuzzle(QueensCampaign.Levels[id-1]);
             if(Completed(id))
             {
-                PlayerPrefs.DeleteKey(Prefix+"Board."+id);QueensMastery.BeginReplay(id);return puzzle;
+                PlayerPrefs.DeleteKey(Prefix+"Board."+id);QueensMastery.BeginReplay(id);QueensLevelTime.Replay(QueensLevelTime.Key(id));return puzzle;
             }
             try
             {
@@ -193,6 +194,7 @@ namespace Queens
         {
             if (!IsDaily&&!Unlocked(SelectedLevel)) SelectedLevel = 1;
             Puzzle=IsDaily?QueensDaily.Load(SelectedDailyDate.Value):LoadBoard(SelectedLevel);
+            StartLevelTimer();
             MakeButton("‹  Home",new Vector2(190,68),new Vector2(-335,705),Home,Color.white);
             Label("QUEENS",page,29,new Vector2(400,45),new Vector2(0,715),Accent);
             Label("COLOR KINGDOMS",page,18,new Vector2(400,30),new Vector2(0,680),Accent);
@@ -279,6 +281,7 @@ namespace Queens
                 if(!awarded)
                 {
                     awarded=true;
+                    newBestTime=QueensLevelTime.Complete(timeKey,elapsedSeconds);RefreshTimer();
                     if(IsDaily)QueensDaily.Complete(SelectedDailyDate.Value);
                     else{QueensMastery.Complete(SelectedLevel);PlayerPrefs.SetInt(Prefix+"Complete."+SelectedLevel,1);PlayerPrefs.Save();}
                     presentation.Complete(crowns.Where((c,i)=>Puzzle.Cells[i]==2).Select(c=>c.rectTransform),status.rectTransform);
@@ -320,8 +323,13 @@ namespace Queens
             for(int i=0;i<Puzzle.Cells.Length;i++)
             {
                 cellImages[i].color=Color.Lerp(Palette[Puzzle.Level.regions[i]],Color.white,LessonFocus(i)?.25f:0);
-                marks[i].gameObject.SetActive(Puzzle.Cells[i]==1);crowns[i].gameObject.SetActive(Puzzle.Cells[i]==2);
-                crowns[i].color=conflicts.Contains(i)?new Color(.80f,.12f,.23f):Ink;
+                bool shade=hintGroupCells.Contains(i)&&Puzzle.Cells[i]==0;
+                bool ghostQueen=activeHintGroup!=null&&!activeHintGroup.MarkX&&hintCell==i&&Puzzle.Cells[i]!=2&&
+                    activeHintBoard!=null&&activeHintBoard.SequenceEqual(Puzzle.Cells)&&hintErrors.Count==0&&conflicts.Count==0;
+                if(shade)cellImages[i].color=Color.Lerp(cellImages[i].color,Accent,.35f);
+                marks[i].gameObject.SetActive(!ghostQueen&&(Puzzle.Cells[i]==1||shade));marks[i].color=shade?new Color(.40f,.28f,.67f,.65f):Ink;
+                crowns[i].gameObject.SetActive(Puzzle.Cells[i]==2||ghostQueen);
+                crowns[i].color=conflicts.Contains(i)?new Color(.80f,.12f,.23f):ghostQueen?new Color(.40f,.28f,.67f,.55f):Ink;
                 cellButtons[i].interactable=Puzzle.CanCycle(i);
                 guideFrames[i].SetActive(conflicts.Contains(i)||hintCell==i||hintGroupCells.Contains(i));
                 foreach(var line in guideFrames[i].GetComponentsInChildren<Image>())
@@ -350,6 +358,8 @@ namespace Queens
                 if(!IsDaily&&target>=0&&!cached&&hintErrors.Count==0&&Puzzle.ConflictCells().Count==0)QueensMastery.RecordHint(SelectedLevel);
                 activeHintGroup=group;activeHintBoard=(int[])Puzzle.Cells.Clone();
                 hintGroupCells.Clear();hintCell=target;message.text=text;
+                if(target>=0&&!group.MarkX&&hintErrors.Count==0&&Puzzle.ConflictCells().Count==0)
+                    message.text+="\nQueen preview · "+(Puzzle.Cells[target]==0?"Tap twice":"Tap")+" to place.";
                 if(group.MarkX)ShowRemainingGroup();
                 if(target>=0){paidHintCell=target;paidHintText=text;paidHintBoard=string.Join(",",Puzzle.Cells);}
                 Refresh();return;
@@ -391,10 +401,11 @@ namespace Queens
         }
         private void Save()
         {
-            if(Puzzle==null)return;
+            if(Puzzle==null||progressReset)return;
+            if(timeKey!=null)QueensLevelTime.Save(timeKey,elapsedSeconds);
             PlayerPrefs.SetString(IsDaily?QueensDaily.BoardKey(SelectedDailyDate.Value):Prefix+"Board."+Puzzle.Level.id,JsonUtility.ToJson(Puzzle.Capture()));PlayerPrefs.Save();
         }
-        private void OnApplicationPause(bool paused) { if(paused)Save(); }
+        private void OnApplicationPause(bool paused) { applicationPaused=paused;skipTimerFrame=true;if(paused)Save(); }
         private void OnApplicationQuit() { Save(); }
         private static RectTransform Box(string name,Transform parent,Vector2 size,Vector2 pos)
         {

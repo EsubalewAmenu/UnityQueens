@@ -24,7 +24,7 @@ namespace Queens
         public static QueensPuzzle Load(DateTime date)
         {
             var puzzle=new QueensPuzzle(Level(date));
-            if(Completed(date)){PlayerPrefs.DeleteKey(BoardKey(date));return puzzle;}
+            if(Completed(date)){PlayerPrefs.DeleteKey(BoardKey(date));QueensLevelTime.Replay(QueensLevelTime.Key(0,date));return puzzle;}
             try{puzzle.Restore(JsonUtility.FromJson<QueensBoardState>(PlayerPrefs.GetString(BoardKey(date),"{}")));}
             catch(ArgumentException){PlayerPrefs.DeleteKey(BoardKey(date));}
             return puzzle;

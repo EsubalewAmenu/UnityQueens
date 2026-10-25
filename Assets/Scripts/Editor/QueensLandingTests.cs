@@ -17,8 +17,8 @@ namespace Queens.Editor
         public static void Run()
         {
             Directory.CreateDirectory("Docs/Previews/Refresh");
-            var keys=Enumerable.Range(1,500).SelectMany(id=>new[]{QueensGame.SavePrefix+"Complete."+id,QueensGame.SavePrefix+"Board."+id,QueensMastery.Prefix+"Hints."+id,QueensMastery.Prefix+"Stars."+id}).Concat(new[]{QueensHintWallet.Key}).ToArray();
-            var existed=keys.ToDictionary(k=>k,PlayerPrefs.HasKey);var values=keys.ToDictionary(k=>k,k=>k.Contains("Board.")?PlayerPrefs.GetString(k):PlayerPrefs.GetInt(k).ToString());
+            var keys=Enumerable.Range(1,500).SelectMany(id=>new[]{QueensGame.SavePrefix+"Complete."+id,QueensGame.SavePrefix+"Board."+id,QueensMastery.Prefix+"Hints."+id,QueensMastery.Prefix+"Stars."+id,QueensLevelTime.Key(id)+".Elapsed",QueensLevelTime.Key(id)+".Best"}).Concat(new[]{QueensHintWallet.Key}).ToArray();
+            var existed=keys.ToDictionary(k=>k,PlayerPrefs.HasKey);var values=keys.ToDictionary(k=>k,k=>k.Contains("Board.")?PlayerPrefs.GetString(k):k.StartsWith(QueensLevelTime.Prefix)?PlayerPrefs.GetFloat(k).ToString(System.Globalization.CultureInfo.InvariantCulture):PlayerPrefs.GetInt(k).ToString());
             int selected=QueensGame.SelectedLevel;var daily=QueensGame.SelectedDailyDate;
             try
             {
@@ -49,7 +49,7 @@ namespace Queens.Editor
             }
             finally
             {
-                foreach(var key in keys)if(!existed[key])PlayerPrefs.DeleteKey(key);else if(key.Contains("Board."))PlayerPrefs.SetString(key,values[key]);else PlayerPrefs.SetInt(key,int.Parse(values[key]));
+                foreach(var key in keys)if(!existed[key])PlayerPrefs.DeleteKey(key);else if(key.Contains("Board."))PlayerPrefs.SetString(key,values[key]);else if(key.StartsWith(QueensLevelTime.Prefix))PlayerPrefs.SetFloat(key,float.Parse(values[key],System.Globalization.CultureInfo.InvariantCulture));else PlayerPrefs.SetInt(key,int.Parse(values[key]));
                 typeof(QueensGame).GetProperty("SelectedLevel").SetValue(null,selected);typeof(QueensGame).GetProperty("SelectedDailyDate").SetValue(null,daily);PlayerPrefs.Save();
                 QueensAds.Instance.Enter(0);
             }
@@ -95,6 +95,7 @@ namespace Queens.Editor
                 canvas.GetComponent<CanvasScaler>().enabled=false;canvas.worldCamera=camera;
                 var inset=width<600&&height>700?new Rect(0,34,width,height-81):new Rect(0,12,width,height-24);
                 typeof(QueensGame).GetMethod("LayoutForViewport",Private).Invoke(game,new object[]{new Vector2(width,height),inset,gameplay?height*.07f:0});
+                QueensSessionTests.PrepareRender(game,name);
                 if(name=="star-guide"||name=="how-to-play")typeof(QueensGame).GetMethod(name=="star-guide"?"ShowStarGuide":"ShowHowToPlay",Private).Invoke(game,null);
                 if(name=="completion-stars")
                 {

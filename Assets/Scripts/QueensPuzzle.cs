@@ -267,7 +267,7 @@ namespace Queens
         {
             int cell;string text=Hint(out cell);
             return new HintGroup{Cells=groupedTargets??(cell<0?new int[0]:new[]{cell}),Message=groupedMessage??text,
-                Key=groupedKey??text,MarkX=groupedTargets!=null};
+                Key=groupedKey??text,MarkX=groupedTargets!=null||!ExerciseComplete&&!NotePracticed&&cell>=0};
         }
         private string Exclusion(string original,string message,string key,IEnumerable<int> targets)
         {

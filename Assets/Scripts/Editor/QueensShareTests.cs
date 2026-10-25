@@ -13,6 +13,7 @@ namespace Queens.Editor
         [MenuItem("Tools/Queens/Validate Completion Sharing")]
         public static void Run()
         {
+            using var mastery=new QueensEditorMasteryScope();
             int checks=0;Action<bool,string> check=(ok,msg)=>{checks++;if(!ok)throw new Exception(msg);};
             check(QueensShare.AndroidAppUrl=="https://play.google.com/store/apps/details?id=com.herma.queensgame","Share link uses the production app package.");
             check(QueensShare.Text(8).Contains("Level 8")&&QueensShare.Text(8).Contains(QueensShare.AppUrl),"Normal win includes level and game link.");

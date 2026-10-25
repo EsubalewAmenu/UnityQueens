@@ -37,3 +37,21 @@ Suggested next improvements, in order:
 
 The LinkedIn reference informs the board-first hierarchy, obvious Undo/Hint
 actions and on-demand rules. Queens retains its own crown and purple identity.
+
+Session features
+Settings includes Reset progress with a separate confirmation. It clears all
+campaign and daily progress, saved boards, stars, elapsed times and best times
+on this device; settings, privacy choices and hint credits remain.
+
+Placement hints preview a translucent crown. Exclusion hints shade the related
+cells and preview X marks. Players confirm moves with the existing tap/drag
+controls; previews do not edit the board or consume Undo history. Incorrect
+queens continue to show red feedback instead of a suggested placement.
+
+The level timer records active play time, including thinking and reading hints.
+It pauses during ads, modal panels, application pause or lost focus, and stops
+on completion. Unfinished levels resume their elapsed time. Completed replays
+start clean, retain the previous best, and show New best when solved faster.
+Daily challenges also retain times separately for each date. Stars remain based
+on hints only. Time is periodically saved and saved on moves, navigation and
+application pause. See session-features-validation.txt for verification.

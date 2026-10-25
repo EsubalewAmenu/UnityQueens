@@ -118,7 +118,7 @@ namespace Queens
             var modal=Modal("Star guide",new Vector2(860,720));var panel=modal.transform.Find("Panel");
             Stars(panel,3,new Vector2(0,225),55,75);
             Label("A little more mastery",panel,39,new Vector2(770,70),new Vector2(0,130),Ink);
-            Label("1 star · Complete the puzzle\n2 stars · Finish with at most 2 hints\n3 stars · Solve without hints\n\nNo timer. Undo and X notes are always free.\nReplay to improve · Your best score stays.\nEarlier wins keep 1 completion star.",panel,27,new Vector2(760,330),new Vector2(0,-75),Ink);
+            Label("1 star · Complete the puzzle\n2 stars · Finish with at most 2 hints\n3 stars · Solve without hints\n\nStars are not timed. Undo and X notes are free.\nReplay to improve · Your best score stays.\nEarlier wins keep 1 completion star.",panel,27,new Vector2(760,330),new Vector2(0,-75),Ink);
             PanelButton(panel,"Got it",new Vector2(400,70),new Vector2(0,-280),()=>Destroy(modal),Color.white);
         }
         private void ShowHowToPlay()
@@ -126,7 +126,7 @@ namespace Queens
             if(ads.Busy)return;
             var modal=Modal("How to play",new Vector2(880,900));var panel=modal.transform.Find("Panel");
             Label("Every crown has a place",panel,39,new Vector2(790,80),new Vector2(0,330),Accent);
-            Label("1. Place exactly one queen in each row,\n    column, and colored region.\n\n2. Queens cannot touch — even at a corner.\n    Queens farther apart diagonally are allowed.\n\n3. Tap: empty → X → queen → empty.\n    Drag from an empty cell to mark X notes.\n    Drag from an X to erase notes.\n\nStuck? Hint highlights a deduction.\nUndo and Clear give you room to rethink.",panel,29,new Vector2(770,600),new Vector2(0,-15),Ink,TextAnchor.MiddleLeft);
+            Label("1. Place exactly one queen in each row,\n    column, and colored region.\n\n2. Queens cannot touch — even at a corner.\n    Queens farther apart diagonally are allowed.\n\n3. Tap: empty → X → queen → empty.\n    Drag from an empty cell to mark X notes.\n    Drag from an X to erase notes.\n\nHint previews a crown or shaded X notes.\nUndo and Clear give you room to rethink.",panel,29,new Vector2(770,600),new Vector2(0,-15),Ink,TextAnchor.MiddleLeft);
             PanelButton(panel,"Let's play",new Vector2(500,75),new Vector2(0,-350),()=>Destroy(modal),Color.white);
         }
     }

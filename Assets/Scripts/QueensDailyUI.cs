@@ -27,6 +27,7 @@ namespace Queens
             shade.anchorMin=Vector2.zero;shade.anchorMax=Vector2.one;shade.offsetMin=shade.offsetMax=Vector2.zero;
             shade.gameObject.AddComponent<Image>().color=new Color(.10f,.08f,.15f,.82f);
             var panel=Box("Panel",shade,size,Vector2.zero);panel.gameObject.AddComponent<Image>().color=Paper;
+            timerModals.RemoveAll(m=>m==null);timerModals.Add(shade.gameObject);
             return shade.gameObject;
         }
         private Button PanelButton(Transform parent,string text,Vector2 size,Vector2 pos,UnityEngine.Events.UnityAction action,Color color)
@@ -67,7 +68,7 @@ namespace Queens
         private void ShowSettings()
         {
             if(ads.Busy||settingsOverlay!=null)return;
-            settingsOverlay=Modal("Settings",new Vector2(850,1080));var panel=settingsOverlay.transform.Find("Panel");
+            settingsOverlay=Modal("Settings",new Vector2(850,1240));var panel=settingsOverlay.transform.Find("Panel");
             Label("Make it yours",panel,43,new Vector2(750,70),new Vector2(0,455),Accent);
             Button sound=null,haptics=null,motion=null;
             sound=PanelButton(panel,"Sound · "+(QueensFeedback.Sound?"On":"Off"),new Vector2(650,75),new Vector2(0,350),()=>{
@@ -99,7 +100,9 @@ namespace Queens
             const float footerY=-355,doneY=-445;
 #endif
             Label("Local time · At most one reminder a day",panel,22,new Vector2(750,45),new Vector2(0,footerY),Ink);
-            PanelButton(panel,"Done",new Vector2(400,65),new Vector2(0,doneY),()=>Destroy(settingsOverlay),Color.white);
+            var reset=PanelButton(panel,"Reset progress",new Vector2(650,65),new Vector2(0,doneY-20),ConfirmResetProgress,Color.white);
+            reset.GetComponentInChildren<Text>().color=new Color(.72f,.16f,.24f);
+            PanelButton(panel,"Done",new Vector2(400,65),new Vector2(0,-565),()=>Destroy(settingsOverlay),Color.white);
             RefreshReminderSettings();
         }
         private void RefreshReminderSettings()

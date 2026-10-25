@@ -15,6 +15,7 @@ namespace Queens.Editor
         [MenuItem("Tools/Queens/Render Campaign Previews")]
         public static void Render()
         {
+            using var mastery=new QueensEditorMasteryScope();
             var keys=QueensCampaign.Levels.SelectMany(l=>new[]{QueensGame.SavePrefix+"Complete."+l.id,QueensGame.SavePrefix+"Board."+l.id}).ToArray();
             var existed=new HashSet<string>();var boards=new Dictionary<string,string>();var completions=new Dictionary<string,int>();
             foreach(var key in keys)
