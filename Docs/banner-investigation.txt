@@ -1,0 +1,25 @@
+Android banner investigation — release 1.2.0 (4)
+
+Verified the source snapshot used for the released Android build contains:
+ca-app-pub-8011674951494696/3447145123
+Production ads are enabled. Banner policy starts at playable Level 1; the home
+screen intentionally has no banner. Completion/reward thresholds are unchanged.
+
+Chrome AdMob verification: Queens Android app, unit Top, format Banner, same ID.
+Automatic refresh: Google optimized. eCPM floor: Google optimized (All prices).
+No account settings changed. Policy warning is visible, but Policy center failed
+to load details; its applicability to Queens is unconfirmed.
+
+Source changes after release 1.2.0:
+- Measure safe width in dp via MobileAds.Utils.GetDeviceSafeWidth(), matching the
+  installed SDK sample and Google's adaptive banner guide.
+- Explicitly Show() a newly loaded banner when the current screen permits it.
+- Log banner requests, successful loads/heights and full load failure details.
+- Keep the existing 60-second retry after failed requests.
+
+The installed Android plugin explicitly resolves FullWidth (-1) to display dp.
+The previous sizing argument alone therefore does not establish the cause.
+No phone was attached to ADB, so there is no actual device error response yet.
+The new source has not been released; the phone's installed app is unchanged.
+
+Reference: https://developers.google.com/admob/unity/banner/anchored-adaptive

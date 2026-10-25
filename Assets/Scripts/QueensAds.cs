@@ -133,10 +133,15 @@ namespace Queens
             if(!sdkReady||!ConsentInformation.CanRequestAds())return;
             if(banner!=null&&bannerWidth==Screen.width){banner.Show();bannerVisible=true;Changed?.Invoke();return;}
             banner?.Destroy();bannerWidth=Screen.width;
-            var size=AdSize.GetCurrentOrientationAnchoredAdaptiveBannerAdSizeWithWidth(AdSize.FullWidth);
+            // Use the safe width in dp, matching Google's adaptive-banner sample
+            // and accounting for display cutouts instead of the full display.
+            int safeWidth=MobileAds.Utils.GetDeviceSafeWidth();
+            if(safeWidth<=0){banner=null;bannerVisible=false;bannerRetry=Time.unscaledTime+5;Debug.LogWarning("Queens banner: safe width is unavailable; retrying.");Changed?.Invoke();return;}
+            var size=AdSize.GetCurrentOrientationAnchoredAdaptiveBannerAdSizeWithWidth(safeWidth);
+            Debug.Log("Queens banner: requesting adaptive banner, width="+safeWidth+"dp.");
             banner=new BannerView(settings.Unit(0),size,AdPosition.Top);var current=banner;
-            current.OnBannerAdLoaded+=()=>Main(()=>{if(banner!=current)return;bannerPixels=current.GetHeightInPixels();bannerVisible=wantsBanner&&!busy;if(!bannerVisible)current.Hide();Changed?.Invoke();});
-            current.OnBannerAdLoadFailed+=error=>Main(()=>{if(banner!=current)return;current.Destroy();banner=null;bannerVisible=false;bannerRetry=Time.unscaledTime+60;Changed?.Invoke();});
+            current.OnBannerAdLoaded+=()=>Main(()=>{if(banner!=current)return;bannerPixels=current.GetHeightInPixels();bannerVisible=wantsBanner&&!busy;if(bannerVisible)current.Show();else current.Hide();Debug.Log("Queens banner: loaded, height="+bannerPixels+"px, visible="+bannerVisible+".");Changed?.Invoke();});
+            current.OnBannerAdLoadFailed+=error=>Main(()=>{if(banner!=current)return;Debug.LogWarning("Queens banner: load failed; retry in 60 seconds. "+error);current.Destroy();banner=null;bannerVisible=false;bannerRetry=Time.unscaledTime+60;Changed?.Invoke();});
             current.OnAdFullScreenContentOpened+=()=>Main(BeginFullScreen);
             current.OnAdFullScreenContentClosed+=()=>Main(EndFullScreen);
             current.LoadAd(new AdRequest());
