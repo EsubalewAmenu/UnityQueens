@@ -1,0 +1,1 @@
+PASS: 62 ad checks. Simulator-compatible UI button raycasts/clicks, level-1 banners, level-6 completion eligibility, level-5 rewards, free early hints, 60-second gap, no-fill/cancellation, reward deduplication, persisted credits, and production/test ID routing validated in editor.

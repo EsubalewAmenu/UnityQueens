@@ -121,8 +121,8 @@ namespace Queens
             bannerLabel.rectTransform.offsetMin=bannerLabel.rectTransform.offsetMax=Vector2.zero;
 #endif
             if (gameplay) BuildPuzzle(); else BuildLanding();
-            privacy=MakeButton("Ad privacy",new Vector2(200,50),new Vector2(320,gameplay?710:page.rect.height/2-185),()=>ads.ShowPrivacyOptions(text=>{if(message!=null)message.text=text;}),Color.white);
-            MakeButton("Settings",new Vector2(190,50),new Vector2(-335,gameplay?620:page.rect.height/2-185),ShowSettings,Color.white);
+            privacy=MakeButton("Ad privacy",new Vector2(200,50),new Vector2(320,gameplay?-755:page.rect.height/2-185),()=>ads.ShowPrivacyOptions(text=>{if(message!=null)message.text=text;}),Color.white);
+            MakeButton("Settings",new Vector2(190,68),new Vector2(gameplay?335:-335,gameplay?705:page.rect.height/2-185),ShowSettings,Color.white);
             AdsChanged();
             if(!gameplay&&Application.isPlaying)MaybeOfferReminders();
         }
@@ -343,6 +343,7 @@ namespace Queens
             undo.interactable=Puzzle.CanUndo;
             if(!Puzzle.Solved&&completionOverlay!=null)completionOverlay.SetActive(false);
             next.gameObject.SetActive(Puzzle.Solved&&!CompletionVisible);next.interactable=!completionPending&&!ads.Busy;
+            if(privacy!=null)privacy.gameObject.SetActive(ads.PrivacyRequired&&!Puzzle.Solved);
         }
         private void RequestHint()
         {
@@ -389,7 +390,7 @@ namespace Queens
             if(this==null||ads==null)return;
             if(ads.Busy&&dragBoard!=null)dragBoard.Cancel();
             if(pageInput!=null)pageInput.interactable=!ads.Busy;
-            if(privacy!=null)privacy.gameObject.SetActive(ads.PrivacyRequired);
+            if(privacy!=null)privacy.gameObject.SetActive(ads.PrivacyRequired&&(Puzzle==null||!Puzzle.Solved));
             if(watchReward!=null)watchReward.interactable=ads.RewardReady(RewardPlacement.Hint);
             if(creditOverlay!=null&&creditOverlay.activeSelf)
                 creditText.text=ads.RewardReady(RewardPlacement.Hint)?"Watch a rewarded ad for 3 hint credits. Each new hint uses 1 credit.":"An ad is not ready yet. You can keep playing and try again later.";

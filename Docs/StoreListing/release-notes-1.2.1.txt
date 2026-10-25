@@ -1,0 +1,5 @@
+<en-US>
+• Home and Settings now share one header row for easier navigation.
+• Learn the rules with clearer instructions and illustrated examples for rows, columns, colors, and neighboring cells.
+• Improved banner sizing, display handling, and diagnostics.
+</en-US>

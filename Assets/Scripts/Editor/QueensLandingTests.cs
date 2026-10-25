@@ -43,6 +43,8 @@ namespace Queens.Editor
                 Render(390,844,true,3,"completion-stars");
                 Render(390,844,true,500,"board-500-phone");
                 Render(768,1024,true,500,"board-500-tablet");
+                for(int example=0;example<4;example++)Render(example==0?320:390,example==0?568:844,true,3,"rules-example-"+example);
+                Render(768,1024,false,1,"rules-example-tablet");
                 QueensShareTests.Run();
                 QueensAdTests.Run();
                 File.WriteAllText("Docs/landing-refresh-validation.txt","PASS: "+checks+" checks. Six viewport sizes, safe-area insets, landing edge use, current-level visibility and manual scrolling, all 500 grid buttons, locks, star migration, live hint accounting, restart persistence and replay best-score preservation verified. Editor renders in Docs/Previews/Refresh. Physical device validation remains recommended.\n");
@@ -97,6 +99,16 @@ namespace Queens.Editor
                 typeof(QueensGame).GetMethod("LayoutForViewport",Private).Invoke(game,new object[]{new Vector2(width,height),inset,gameplay?height*.07f:0});
                 QueensSessionTests.PrepareRender(game,name);
                 if(name=="star-guide"||name=="how-to-play")typeof(QueensGame).GetMethod(name=="star-guide"?"ShowStarGuide":"ShowHowToPlay",Private).Invoke(game,null);
+                if(name.StartsWith("rules-example-"))
+                {
+                    typeof(QueensGame).GetMethod("ShowHowToPlay",Private).Invoke(game,null);
+                    int example=name.EndsWith("tablet")?3:int.Parse(name.Substring("rules-example-".Length));
+                    root.GetComponentsInChildren<Button>().First(b=>b.name=="Rule example "+example+" button").onClick.Invoke();
+                    var board=root.GetComponentsInChildren<RectTransform>().First(r=>r.name=="Example board "+example&&r.gameObject.activeInHierarchy);
+                    Check(board.GetComponentsInChildren<CrownGraphic>().Length==1,"Each example shows one queen.");
+                    int xCount=board.GetComponentsInChildren<Text>().Count(t=>t.text=="×");
+                    Check(xCount==(example==3?8:example==2?3:4),"Example marks exactly the correct related cells.");
+                }
                 if(name=="completion-stars")
                 {
                     foreach(int cell in game.Puzzle.Level.solution)
@@ -109,6 +121,11 @@ namespace Queens.Editor
                 }
                 Canvas.ForceUpdateCanvases();
                 var safe=rect.Find("Safe area").GetComponent<RectTransform>();var page=safe.Find("Page").GetComponent<RectTransform>();
+                if(gameplay)
+                {
+                    var home=page.Find("‹  Home button").GetComponent<RectTransform>();var settings=page.Find("Settings button").GetComponent<RectTransform>();
+                    Check(Mathf.Abs(home.anchoredPosition.y-settings.anchoredPosition.y)<1&&home.anchoredPosition.x<0&&settings.anchoredPosition.x>0,"Home and Settings share the header at opposite ends.");
+                }
                 var pageBottom=safe.InverseTransformPoint(page.TransformPoint(new Vector3(0,page.rect.yMin,0))).y;
                 var pageTop=safe.InverseTransformPoint(page.TransformPoint(new Vector3(0,page.rect.yMax,0))).y;
                 if(!gameplay)
