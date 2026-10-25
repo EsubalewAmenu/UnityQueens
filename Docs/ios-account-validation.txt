@@ -1,0 +1,4 @@
+PASS: source JSON valid; iOS AdMob app and three unit IDs configured; Apple Team ID 827LZW9HU5; numeric App Store app ID 6825800557; HTTPS support/privacy URLs configured.
+Browser verified: explicit bundle registration, app record creation, version metadata saved and privacy URL saved.
+Re-export, CocoaPods resolution, signing/archive, final privacy declarations and device tests are pending. Test ads remain enabled.
+Privacy URL verified in Chrome: currently website-only policy; Queens app-specific disclosures must be added before review.

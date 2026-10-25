@@ -1,0 +1,39 @@
+Queens landing and mastery refresh
+
+The landing page now uses a four-column grid for all 500 levels, a highlighted
+current level, automatic scrolling to that level, campaign progress, a Continue
+card, and a daily challenge card with calendar and streak access. Its level
+viewport grows with the available safe-area height on tall devices.
+
+Campaign stars are untimed:
+  1 star: complete the level.
+  2 stars: complete with no more than two actionable hints.
+  3 stars: complete without actionable hints.
+
+Only new actionable hints count. Repeated highlights, incorrect-queen feedback,
+Undo, Clear and X notes do not count as additional hints. Hint use persists while
+an unfinished board is resumed. Replaying a completed level starts a clean board
+and fresh hint count. Only the best result is retained. Existing wins receive one
+completion star because previous hint use was not recorded.
+
+The completion popup shows the stars earned and the best result. A star guide
+explains scoring. How to Play opens from the landing page or board, keeping long
+instructions out of the main playing area.
+
+Validation: Tools/Queens editor tests include responsive renders at 320x568,
+360x640, 390x844, 430x932, 768x1024 and 1024x1366; safe-area insets and reserved
+banner space; auto-scroll and manual scrolling; 500 grid entries; saved star
+migration, live hint scoring and replay preservation; rules and completion
+panels; and Level 500 on phone and tablet. See landing-refresh-validation.txt.
+These are Unity editor renders and checks; real-device testing is still needed.
+
+Suggested next improvements, in order:
+  1. Optional subtle queen-placement haptics, sound and a short win animation,
+     with reduced-motion and mute controls.
+  2. Chapter milestones and unlockable board themes every 25 or 50 levels.
+  3. Optional high-contrast palettes and region symbols for color accessibility.
+  4. A daily/weekly progress goal and shareable result image featuring the board,
+     stars and app link, without exposing the puzzle solution.
+
+The LinkedIn reference informs the board-first hierarchy, obvious Undo/Hint
+actions and on-demand rules. Queens retains its own crown and purple identity.

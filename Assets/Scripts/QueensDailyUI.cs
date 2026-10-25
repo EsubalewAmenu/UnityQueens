@@ -23,7 +23,8 @@ namespace Queens
         }
         private GameObject Modal(string name,Vector2 size)
         {
-            var shade=Box(name,page,new Vector2(1000,1600),Vector2.zero);
+            var shade=Box(name,page,Vector2.zero,Vector2.zero);
+            shade.anchorMin=Vector2.zero;shade.anchorMax=Vector2.one;shade.offsetMin=shade.offsetMax=Vector2.zero;
             shade.gameObject.AddComponent<Image>().color=new Color(.10f,.08f,.15f,.82f);
             var panel=Box("Panel",shade,size,Vector2.zero);panel.gameObject.AddComponent<Image>().color=Paper;
             return shade.gameObject;
@@ -87,8 +88,18 @@ namespace Queens
             PanelButton(panel,"›",new Vector2(80,65),new Vector2(285,-55),()=>QueensReminders.SetHour(QueensReminders.Hour==22?6:QueensReminders.Hour+1),Color.white);
             reminderDescription=Label("",panel,23,new Vector2(750,105),new Vector2(0,-165),Ink);
             PanelButton(panel,"Device notification settings",new Vector2(650,60),new Vector2(0,-285),QueensReminders.OpenDeviceSettings,Color.white);
-            Label("Local time · At most one reminder a day",panel,22,new Vector2(750,45),new Vector2(0,-355),Ink);
-            PanelButton(panel,"Done",new Vector2(400,65),new Vector2(0,-445),()=>Destroy(settingsOverlay),Color.white);
+#if UNITY_IOS
+            var store=QueensStore.Load();
+            if(QueensStore.IsWebUrl(store.privacyPolicyUrl))PanelButton(panel,"Privacy policy",new Vector2(310,50),new Vector2(-170,-355),()=>Application.OpenURL(store.privacyPolicyUrl),Color.white);
+            if(QueensStore.IsWebUrl(store.supportUrl))PanelButton(panel,"Support",new Vector2(310,50),new Vector2(170,-355),()=>Application.OpenURL(store.supportUrl),Color.white);
+#endif
+#if UNITY_IOS
+            const float footerY=-405,doneY=-475;
+#else
+            const float footerY=-355,doneY=-445;
+#endif
+            Label("Local time · At most one reminder a day",panel,22,new Vector2(750,45),new Vector2(0,footerY),Ink);
+            PanelButton(panel,"Done",new Vector2(400,65),new Vector2(0,doneY),()=>Destroy(settingsOverlay),Color.white);
             RefreshReminderSettings();
         }
         private void RefreshReminderSettings()

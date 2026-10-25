@@ -9,12 +9,24 @@ namespace Queens
 {
     public static class QueensShare
     {
-        public const string AppUrl="https://play.google.com/store/apps/details?id=com.herma.queensgame";
+        public const string AndroidAppUrl="https://play.google.com/store/apps/details?id=com.herma.queensgame";
+        public static string AppUrl
+        {
+            get
+            {
+#if UNITY_IOS
+                return QueensStore.IosUrl(QueensStore.Load().iosAppId);
+#else
+                return AndroidAppUrl;
+#endif
+            }
+        }
         public static string Text(int level,DateTime? daily=null)
         {
             string achievement=daily.HasValue?"I solved the "+daily.Value.ToString("dd MMM yyyy",CultureInfo.InvariantCulture)+" daily challenge":
                 level==QueensCampaign.Levels.Length?"I completed all "+QueensCampaign.Levels.Length+" kingdoms":"I solved Level "+level;
-            return achievement+" in Queens: Color Kingdoms! Can you find a crown for every row, column and color?\nPlay with me:\n"+AppUrl;
+            string message=achievement+" in Queens: Color Kingdoms! Can you find a crown for every row, column and color?";
+            return string.IsNullOrEmpty(AppUrl)?message:message+"\nPlay with me:\n"+AppUrl;
         }
 #if UNITY_IOS && !UNITY_EDITOR
         [DllImport("__Internal")]

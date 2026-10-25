@@ -14,7 +14,7 @@ namespace Queens.Editor
         public static void Run()
         {
             int checks=0;Action<bool,string> check=(ok,msg)=>{checks++;if(!ok)throw new Exception(msg);};
-            check(QueensShare.AppUrl=="https://play.google.com/store/apps/details?id=com.herma.queensgame","Share link uses the production app package.");
+            check(QueensShare.AndroidAppUrl=="https://play.google.com/store/apps/details?id=com.herma.queensgame","Share link uses the production app package.");
             check(QueensShare.Text(8).Contains("Level 8")&&QueensShare.Text(8).Contains(QueensShare.AppUrl),"Normal win includes level and game link.");
             check(QueensShare.Text(500).Contains("completed all 500 kingdoms"),"Final win celebrates the full campaign.");
             check(QueensShare.Text(5,new DateTime(2026,10,20)).Contains("20 Oct 2026 daily challenge")&&!QueensShare.Text(5,new DateTime(2026,10,20)).Contains("Level 5"),"Daily share has the played date rather than an ad-placement level.");

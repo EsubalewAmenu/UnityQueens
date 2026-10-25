@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Ump.Api;
 using UnityEngine;
@@ -46,23 +47,47 @@ namespace Queens
         public void Enter(int level)
         {
             if(settings==null)settings=QueensAdsConfig.Load();
-            CurrentLevel=level;SetBanner(QueensAdPolicy.Eligible(level));
+            CurrentLevel=level;SetBanner(QueensAdPolicy.BannerEligible(level));
 #if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
-            if(QueensAdPolicy.Eligible(level)&&!initialized&&!initializing)GatherConsent();
+            if(QueensAdPolicy.BannerEligible(level)&&!initialized&&!initializing)GatherConsent();
 #endif
         }
         void Main(Action action)=>callbacks.Enqueue(action);
         void GatherConsent()
         {
+#if UNITY_IOS && !UNITY_EDITOR
+            if(trackingPending)return;
+#endif
             if(initializing)return;initializing=true;
             ConsentInformation.Update(new ConsentRequestParameters{TagForUnderAgeOfConsent=settings.underAgeOfConsent},error=>Main(()=>{
                 if(error!=null){initializing=false;consentRetry=Time.unscaledTime+60;InitializeIfAllowed();return;}
                 BeginFullScreen();ConsentForm.LoadAndShowConsentFormIfRequired(formError=>Main(()=>{EndFullScreen();initializing=false;consentRetry=Time.unscaledTime+60;InitializeIfAllowed();Changed?.Invoke();}));
             }));
         }
+#if UNITY_IOS && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")] static extern void QueensRequestTracking();
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.I1)]
+        static extern bool QueensTrackingComplete();
+        bool trackingPending,trackingChecked;
+        IEnumerator RequestTrackingBeforeAds()
+        {
+            trackingPending=true;
+            // Consent forms and permission prompts must finish before presenting ATT.
+            yield return new WaitUntil(()=>Application.isFocused&&!busy);
+            yield return null;
+            QueensRequestTracking();
+            yield return new WaitUntil(QueensTrackingComplete);
+            trackingChecked=true;trackingPending=false;InitializeIfAllowed();
+        }
+#endif
         void InitializeIfAllowed()
         {
             if(initialized||!ConsentInformation.CanRequestAds())return;
+#if UNITY_IOS && !UNITY_EDITOR
+            if(!trackingChecked&&!settings.childDirected&&!settings.underAgeOfConsent)
+            {if(!trackingPending)StartCoroutine(RequestTrackingBeforeAds());return;}
+#endif
             MobileAds.SetRequestConfiguration(new RequestConfiguration{
                 AgeRestrictedTreatment=settings.childDirected?AgeRestrictedTreatment.Child:settings.underAgeOfConsent?AgeRestrictedTreatment.Teen:AgeRestrictedTreatment.Unspecified,
                 MaxAdContentRating=MaxAdContentRating.G});
@@ -70,6 +95,9 @@ namespace Queens
         }
         public void ShowPrivacyOptions(Action<string> done)
         {
+#if UNITY_IOS && !UNITY_EDITOR
+            if(trackingPending){done?.Invoke("Please finish the tracking permission choice first.");return;}
+#endif
             if(busy){done?.Invoke("Please close the current ad first.");return;}
             if(!PrivacyRequired){done?.Invoke("No privacy form is required right now.");return;}
             BeginFullScreen();ConsentForm.ShowPrivacyOptionsForm(error=>Main(()=>{
@@ -82,8 +110,12 @@ namespace Queens
         {
             while(callbacks.TryDequeue(out var action))action();
 #if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
-            if(!QueensAdPolicy.Eligible(CurrentLevel))return;
-            if(!initialized){if(!initializing&&Time.unscaledTime>=consentRetry)GatherConsent();return;}
+            if(!QueensAdPolicy.BannerEligible(CurrentLevel))return;
+            if(!initialized){
+#if UNITY_IOS && !UNITY_EDITOR
+                if(trackingPending)return;
+#endif
+                if(!initializing&&Time.unscaledTime>=consentRetry)GatherConsent();return;}
             if(!sdkReady||!ConsentInformation.CanRequestAds())return;
             if(interstitial!=null&&Time.unscaledTime-interstitialLoaded>3300){interstitial.Destroy();interstitial=null;}
             if(interstitial==null&&!loadingInterstitial&&Time.unscaledTime>=interstitialRetry)LoadInterstitial();
@@ -91,7 +123,7 @@ namespace Queens
             if(wantsBanner&&!busy&&(banner==null||bannerWidth!=Screen.width)&&Time.unscaledTime>=bannerRetry)RefreshBanner();
 #endif
         }
-        public void SetBanner(bool visible){visible=visible&&QueensAdPolicy.Eligible(CurrentLevel);if(wantsBanner==visible)return;wantsBanner=visible;RefreshBanner();}
+        public void SetBanner(bool visible){visible=visible&&QueensAdPolicy.BannerEligible(CurrentLevel);if(wantsBanner==visible)return;wantsBanner=visible;RefreshBanner();}
         void RefreshBanner()
         {
 #if UNITY_EDITOR
@@ -112,7 +144,7 @@ namespace Queens
         }
         void LoadInterstitial()
         {
-            if(loadingInterstitial||!sdkReady||!ConsentInformation.CanRequestAds()||!QueensAdPolicy.Eligible(CurrentLevel))return;loadingInterstitial=true;
+            if(loadingInterstitial||!sdkReady||!ConsentInformation.CanRequestAds()||!QueensAdPolicy.CompletionEligible(CurrentLevel))return;loadingInterstitial=true;
             InterstitialAd.Load(settings.Unit(1),new AdRequest(),(ad,error)=>Main(()=>{loadingInterstitial=false;interstitialRetry=Time.unscaledTime+60;if(error!=null||ad==null){ad?.Destroy();return;}interstitial=ad;interstitialLoaded=Time.unscaledTime;}));
         }
         void LoadReward(int slot)

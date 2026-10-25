@@ -133,3 +133,7 @@ screenshots, icons, and release automation have been removed. Queens now has its
 own test-ad and hint-credit integration. Android project
 setup and the Unity rendering/input packages remain available. Configure a new
 app icon, signing identity, and store listing before release.
+
+## App Store
+
+The iOS export pipeline, App Store copy, iPhone/iPad screenshot sets and account setup instructions are in [Docs/AppStoreRelease.md](Docs/AppStoreRelease.md). iOS sharing uses the configured Apple app ID; test builds omit the store link until that ID is available. iOS ads wait for UMP consent and Apple's tracking permission result before initialization. The production export checks that test IDs and missing public URLs have been replaced. Apple signing, App Store Connect details, production iOS AdMob IDs and physical device validation are still required.

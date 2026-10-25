@@ -1,0 +1,6 @@
+UPLOADED_TO_APP_STORE_CONNECT
+Queens: Color Kingdoms 1.1.0 (2)
+Bundle ID: com.herma.queensgame
+Production iOS AdMob IDs enabled.
+Banners: Level 1 onward; completion interstitials: Level 6 onward; rewarded hints: Level 5 onward.
+62 ad regression checks passed. Xcode archive and distribution upload succeeded; native symbols included.

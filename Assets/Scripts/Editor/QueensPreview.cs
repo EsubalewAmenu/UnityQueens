@@ -141,12 +141,38 @@ namespace Queens.Editor
                 if(existed)PlayerPrefs.SetInt(key,enabled);else PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();
             }
         }
-        private static void Capture(bool gameplay,int id,string name,bool solve=false,bool scrollBottom=false,bool practice=false,bool hintOffer=false,bool storeMode=false,bool pairHint=false)
+        public static void RenderAppStore()
+        {
+            var ids=new[]{1,3,70,350};
+            var keys=ids.SelectMany(id=>new[]{QueensGame.SavePrefix+"Complete."+id,QueensGame.SavePrefix+"Board."+id}).ToArray();
+            var existed=keys.ToDictionary(k=>k,PlayerPrefs.HasKey);
+            var boards=keys.Where(k=>k.Contains("Board")).ToDictionary(k=>k,PlayerPrefs.GetString);
+            var complete=keys.Where(k=>k.Contains("Complete")).ToDictionary(k=>k,PlayerPrefs.GetInt);
+            int selected=QueensGame.SelectedLevel;var daily=QueensGame.SelectedDailyDate;
+            try
+            {
+                typeof(QueensGame).GetProperty("SelectedDailyDate").SetValue(null,null);
+                foreach(var key in keys)PlayerPrefs.DeleteKey(key);
+                Directory.CreateDirectory("Docs/StoreListing/AppStore");
+                foreach(var device in new[]{new[]{1320,2868},new[]{2064,2752}})
+                    foreach(int level in ids)
+                        Capture(true,level,"AppStore/"+(device[0]==1320?"iphone":"ipad")+"-level-"+level,storeMode:true,captureWidth:device[0],captureHeight:device[1]);
+            }
+            finally
+            {
+                foreach(var key in keys)
+                    if(!existed[key])PlayerPrefs.DeleteKey(key);
+                    else if(boards.ContainsKey(key))PlayerPrefs.SetString(key,boards[key]);else PlayerPrefs.SetInt(key,complete[key]);
+                typeof(QueensGame).GetProperty("SelectedDailyDate").SetValue(null,daily);
+                typeof(QueensGame).GetProperty("SelectedLevel").SetValue(null,selected);PlayerPrefs.Save();
+            }
+        }
+        private static void Capture(bool gameplay,int id,string name,bool solve=false,bool scrollBottom=false,bool practice=false,bool hintOffer=false,bool storeMode=false,bool pairHint=false,int captureWidth=0,int captureHeight=0)
         {
             typeof(QueensGame).GetProperty("SelectedLevel").SetValue(null,id);
             var root=new GameObject("Preview");var game=root.AddComponent<QueensGame>();
             var cameraObject=new GameObject("Preview Camera");var camera=cameraObject.AddComponent<Camera>();
-            int width=storeMode?1080:1000,height=storeMode?1920:1600;
+            int width=captureWidth>0?captureWidth:storeMode?1080:1000,height=captureHeight>0?captureHeight:storeMode?1920:1600;
             var texture=new RenderTexture(width,height,24);var previous=RenderTexture.active;
             try
             {
@@ -302,7 +328,7 @@ namespace Queens.Editor
                 var rect=canvas.GetComponent<RectTransform>();rect.sizeDelta=new Vector2(width,height);rect.position=Vector3.zero;rect.localScale=Vector3.one;
                 var safe=rect.Find("Safe area").GetComponent<RectTransform>();safe.anchorMin=Vector2.zero;safe.anchorMax=Vector2.one;safe.offsetMin=safe.offsetMax=Vector2.zero;
                 var page=safe.Find("Page").GetComponent<RectTransform>();page.localScale=Vector3.one*Mathf.Min(width/1000f,height/1600f);
-                if(gameplay&&QueensAdPolicy.Eligible(id)&&!storeMode)
+                if(gameplay&&QueensAdPolicy.BannerEligible(id)&&!storeMode)
                 {
                     safe.offsetMax=new Vector2(0,-120);page.localScale=Vector3.one*.925f;
                     var strip=rect.Find("Ad strip").GetComponent<RectTransform>();strip.sizeDelta=new Vector2(0,120);

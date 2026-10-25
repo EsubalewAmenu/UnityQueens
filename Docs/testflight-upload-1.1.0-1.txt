@@ -1,0 +1,10 @@
+UPLOADED_TO_TESTFLIGHT
+Queens: Color Kingdoms
+Bundle ID: com.herma.queensgame
+Version: 1.1.0 (1)
+Apple Team: 827LZW9HU5
+App Store app ID: 6825800557
+Xcode archive succeeded. Distribution export and upload succeeded.
+App Store Connect browser verified: Processing, 22 October 2026 at 5:01 PM EAT.
+Test ads enabled. No tester invitations sent.
+Archive and native dSYMs retained in Queens.xcarchive.

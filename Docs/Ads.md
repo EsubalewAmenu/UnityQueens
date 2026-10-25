@@ -86,3 +86,11 @@ Official implementation references:
 [Interstitials](https://developers.google.com/admob/unity/interstitial),
 [Rewards](https://developers.google.com/admob/unity/rewarded),
 [Test IDs](https://developers.google.com/admob/unity/test-ads).
+
+## iOS release
+
+The iOS app needs separate AdMob registrations and unit IDs. Current iOS exports use test ads. After UMP permits requests, the iOS native bridge requests App Tracking Transparency permission (unless child/under-age treatment is configured), then initializes the SDK when the permission request completes. Denial continues with the SDK's restricted identifier availability. The exported plist contains the usage description and delays app measurement initialization. See `Docs/AppStoreRelease.md` for production setup and privacy declarations.
+
+## Release build 2 placement update
+
+Banners are eligible from campaign Level 1 (home remains ad-free); level-complete interstitials are eligible from Level 6, with the existing 60-second gap. Rewarded hint ads and paid-hint eligibility remain at Level 5. Banner consent/SDK initialization now starts with Level 1, independent of fullscreen eligibility. 62 editor regression checks passed, including actual completion bypass at Level 5 and fullscreen close/continue at Level 6.

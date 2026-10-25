@@ -1,0 +1,13 @@
+Queens: Color Kingdoms — first iOS test build (1.1.0)
+
+Please test:
+• First launch, tutorial Levels 1–2, and continuing between levels.
+• Tap and drag to mark/erase X notes; Undo, Clear, and grouped hints.
+• Daily challenge, streak display, and optional local reminders.
+• Ads from Level 5: closing the completion ad and rewarded hint credits.
+• Tracking/notification permission allow and deny paths.
+• Sharing a completed level, cancelling sharing, and returning to the board.
+• iPhone/iPad layouts, safe areas, sound, haptics, and saved progress after reopening.
+
+This build intentionally uses Google test ads. The App Store sharing link may not open a public listing until the app launches.
+Report issues with the level number, device model, iOS version, and steps to reproduce to datascienceplc@gmail.com.

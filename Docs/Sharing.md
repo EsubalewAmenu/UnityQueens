@@ -43,3 +43,7 @@ and [Apple activity sheet](https://developer.apple.com/documentation/uikit/uiact
 ## Preview
 
 ![Level completion popup](Previews/completion-level-8.png)
+
+## iOS store link
+
+`QueensStore.json` holds the numeric `iosAppId`; sharing on iOS uses `https://apps.apple.com/app/id` followed by that ID. Until configured, test builds share the achievement text without a link. Android continues to use the Google Play URL. The App Store production export rejects a missing iOS app ID.

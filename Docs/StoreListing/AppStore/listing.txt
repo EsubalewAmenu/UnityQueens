@@ -1,0 +1,58 @@
+App name: Queens: Color Kingdoms
+Subtitle: Colorful daily logic puzzles
+Primary language: English (U.S.)
+Primary category: Games / Puzzle
+Secondary game category: Board
+Bundle ID: com.herma.queensgame
+Version: 1.1.0
+Support email: datascienceplc@gmail.com
+Support URL: https://datascienceplc.com/contact/
+Privacy policy URL: https://datascienceplc.com/privacy-policy
+Copyright: 2026 DATA S TRADING PLC
+
+Promotional text:
+Find a crown for every color. Explore 500 logic puzzles, solve the daily challenge, and keep your streak growing with optional gentle reminders.
+
+Keywords:
+queens,logic,puzzle,color,brain,regions,daily,crown,strategy,relax,kingdom
+
+Description:
+A crown belongs in every color. Can you find its place?
+
+Queens: Color Kingdoms turns a few simple rules into a colorful logic challenge. Place one queen in every row, column, and colored region. Queens cannot touch, even at a corner. Queens farther apart on a diagonal are allowed.
+
+500 PUZZLES TO EXPLORE
+Begin with two gentle tutorials, then work your way through a full campaign of increasingly challenging kingdoms. Play at your own pace, without a countdown.
+
+A DAILY REASON TO RETURN
+Take on the daily challenge and build your streak. Choose optional reminders and a time that suits you. Reminders stay on your device and can be turned off in Settings.
+
+FEWER TAPS, MORE THINKING
+Tap to cycle through an empty square, an X note, and a queen. Drag to mark or erase several X notes at once. Undo reverses a whole drag.
+
+HELP THAT EXPLAINS
+Hints highlight useful deductions and related exclusions. If a queen is blocking the solution, a hint highlights the misplaced queen so you can rethink your move.
+
+CELEBRATE EVERY CROWN
+Share your completed level or daily challenge with friends, then continue to the next kingdom.
+
+MAKE IT YOURS
+Adjust sound, completion haptics, animations, and reminders in Settings. Progress saves on your device, and completed campaign puzzles reopen with a clean board for another try.
+
+Banners appear from Level 1. Level-complete ads start at Level 6. Early hints are free; later hints use credits earned by choosing to watch a rewarded ad. An internet connection is needed for ads.
+
+Follow the colors and find a place for every queen.
+
+App Review notes:
+No account or login is required. The first two campaign levels are tutorials. Banners begin at Level 1, level-complete interstitials begin at Level 6, and optional rewarded ads grant hint credits from Level 5. Daily notifications are local, optional reminders, requested only after the player opts in. Settings includes reminder controls and public privacy/support links once configured. Sharing uses the standard iOS share sheet. Tracking permission is requested after the ad-consent flow when ads are first needed; declining permission does not prevent play. There are no purchases, subscriptions, chat, user uploads, or multiplayer features.
+
+Initial release notes (optional for first version):
+Welcome to Queens: Color Kingdoms!
+• Explore 500 colorful logic puzzles.
+• Solve the daily challenge and grow your streak.
+• Use helpful hints and drag to mark or erase X notes.
+• Set optional daily reminders and share your wins.
+
+Apple Team ID: 827LZW9HU5
+App Store app ID: 6825800557
+App Store URL: https://apps.apple.com/app/id6825800557

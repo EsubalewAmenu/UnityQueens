@@ -22,7 +22,7 @@ Rule-based hints explain a deduction. Undo and Clear let you revisit your thinki
 A CLEAR, COLORFUL BOARD
 Letter labels and visible borders help you follow each region. Only the first two levels use fixed tutorial queens; later puzzles start empty.
 
-The game contains ads from Level 5. Early hints are free; later hints use credits that can be earned by choosing to watch a rewarded ad.
+Banners appear from Level 1. Level-complete ads start at Level 6. Early hints are free; later hints use credits that can be earned by choosing to watch a rewarded ad.
 
 Take a quiet moment, follow the colors, and bring every queen into harmony.
 

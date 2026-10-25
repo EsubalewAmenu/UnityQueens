@@ -3,10 +3,10 @@
   "androidBanner": "ca-app-pub-8011674951494696/3447145123",
   "androidInterstitial": "ca-app-pub-8011674951494696/3223783841",
   "androidRewarded": "ca-app-pub-8011674951494696/9593751078",
-  "iosBanner": "",
-  "iosInterstitial": "",
-  "iosRewarded": "",
+  "iosBanner": "ca-app-pub-8011674951494696/5718967122",
+  "iosInterstitial": "ca-app-pub-8011674951494696/9769892777",
+  "iosRewarded": "ca-app-pub-8011674951494696/3769967345",
   "underAgeOfConsent": false,
   "childDirected": false,
-  "iosUseTestAds": true
+  "iosUseTestAds": false
 }

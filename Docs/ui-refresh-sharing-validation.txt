@@ -1,0 +1,1 @@
+PASS: 12 completion/share checks. Correct level, daily, and finale copy; production app link; editor clipboard fallback; saved completion; unchanged board after sharing; Next destination; View board and results reopening validated. Native chooser and cancel/return behavior require Android/iOS device checks.
