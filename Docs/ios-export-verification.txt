@@ -1,6 +1,6 @@
 PASS: 16 exported iOS project checks.
 Bundle identifier is configured.
-Version is 1.1.0.
+Version is 1.2.0.
 iOS build number is positive.
 AdMob app ID is present to avoid SDK startup failure.
 ATT usage description is present.
@@ -15,4 +15,4 @@ PlayerPrefs required-reason privacy declaration is preserved.
 1024px RGB App Store icon is present.
 CocoaPods dependencies and workspace are resolved.
 AdMob and consent SDKs are installed.
-Not signed or archived. Apple account setup, production IDs/URLs and device testing remain required.
+This check validates the exported project only. See the release build-result.txt for archive/upload status. Device testing remains separate.

@@ -1,0 +1,9 @@
+<en-US>
+A fresh look for your kingdom!
+• Explore the new level grid with stars, progress, and quick access to your next puzzle.
+• Hints now preview queens and shade cells for X notes.
+• Track your solve time and beat your personal best.
+• Earn up to three stars and improve them on replays.
+• Reset progress from Settings for a fresh start.
+• Improved layouts for different phone and tablet sizes.
+</en-US>

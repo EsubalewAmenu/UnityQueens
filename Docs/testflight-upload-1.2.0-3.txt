@@ -1,0 +1,10 @@
+AVAILABLE_IN_TESTFLIGHT
+Queens: Color Kingdoms 1.2.0 (3)
+Bundle ID: com.herma.queensgame
+Apple Team: 827LZW9HU5
+App Store Connect app ID: 6825800557
+Xcode archive and distribution upload succeeded with native symbols.
+Chrome verified: Internal group, Testing, 2 existing testers, expires in 90 days.
+What to Test notes saved and visible in Chrome.
+Build ID: 9741014c-b6e1-437d-be70-6f74c76fcd86
+No public App Store review submission performed in this release task.

@@ -1,0 +1,17 @@
+Queens: Color Kingdoms 1.2.0 (3)
+
+What's new
+• New level grid with stars, progress, daily challenge access, and automatic scrolling to your next level.
+• Visual hints preview a queen or shade related X cells. Confirm moves with the normal tap/drag controls.
+• A level timer saves your personal best and celebrates faster replays. Stars depend on hints, not time.
+• Reset Progress in Settings, with confirmation. Settings and hint credits are kept.
+• Improved phone and tablet layouts.
+
+Please test
+1. Existing progress remains after updating. Open and scroll the grid; replay a completed level.
+2. Request placement and grouped X hints. Previews must not change the board until confirmed.
+3. Finish, replay faster and slower, and check the saved best time. Resume an unfinished puzzle.
+4. Time should pause in Settings, other popups, ads, and while the app is in the background.
+5. Check the completion popup, next level, native sharing, and daily challenge.
+6. Optional destructive test: Settings > Reset Progress. Cancel first; then confirm only if you want to erase this device's progress, stars, boards, times and daily streak.
+7. Check banners from Level 1, completion ads from Level 6, and rewarded hints from Level 5.

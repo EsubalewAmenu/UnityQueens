@@ -1,0 +1,3 @@
+ANDROID_READY_TO_UPLOAD
+IOS_TESTFLIGHT_TESTING
+Chrome verified 1.2.0 (3) in the Internal group with status Testing and 2 testers. What to Test notes saved.

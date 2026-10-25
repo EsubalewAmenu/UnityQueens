@@ -1,0 +1,25 @@
+Queens: Color Kingdoms 1.2.0
+Package: com.herma.queensgame
+
+Android / Google Play
+Version code: 4
+Builds/GooglePlay/1.2.0-4/QueensColorKingdoms_v1.2.0_4.aab
+Builds/GooglePlay/1.2.0-4/QueensColorKingdoms_v1.2.0_4.symbols.zip
+Release notes: Docs/StoreListing/release-notes-1.2.0.txt
+Only upload when Builds/GooglePlay/1.2.0-4/build-result.txt says READY_TO_UPLOAD.
+Google Play upload is left to the owner, as requested.
+
+Apple / TestFlight
+Build: 3
+Apple Team: 827LZW9HU5 (DATA S TRADING PLC)
+App Store Connect app ID: 6825800557
+Output and archive: Builds/AppStore/1.2.0-3
+Test notes: Docs/StoreListing/AppStore/testflight-1.2.0-3.txt
+The release coordinator uploads using Xcode's existing signing account and
+includes native symbols. App Store Connect processing and internal-group
+availability must be verified in Chrome before reporting TestFlight ready.
+This workflow does not submit an App Store public release for review.
+
+Live pipeline status: Docs/release-1.2.0-status.txt
+Pipeline log: Logs/release-1.2.0-background.log
+The Android build runs detached. iOS is queued after Android to limit disk use.
