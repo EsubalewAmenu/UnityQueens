@@ -1,0 +1,14 @@
+Queens: Color Kingdoms 1.2.1 (4)
+
+What's new
+• Home and Settings now share the same header row.
+• Clearer How to Play with four illustrated examples: rows, columns, colored regions, and neighboring cells.
+• Banner sizing and display handling updates with improved diagnostic logging.
+
+Please test
+• Header controls, How to Play and each of the four examples on iPhone and iPad.
+• Preserving progress after updating, replaying levels, best times, stars, and visual hints.
+• Daily challenges, sharing, and continuing after level completion.
+• Banners from Level 1, completion interstitials from Level 6, and rewarded hints from Level 5. Banner delivery remains under investigation; please report missing or intermittent banners with the device model, iOS version, and level number.
+
+No login is required. Production ad configuration is enabled.
