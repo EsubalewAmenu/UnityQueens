@@ -1,0 +1,14 @@
+Queens: Color Kingdoms 1.2.1 (5)
+
+Fix for App Review Guideline 2.1: App Tracking Transparency.
+The system tracking-permission request now starts on the landing screen, independently of Google consent availability, network connectivity, and selected level. Advertising remains blocked until ATT has a resolved status and Google consent permits ads. Requests skipped while inactive or returning NotDetermined are retried safely, without overlapping an outstanding ATT request.
+
+Please record on a physical iPad (preferably iPadOS 27.0) or iPhone:
+1. Confirm Settings > Privacy & Security > Tracking > Allow Apps to Request to Track is enabled. Use a fresh install with no existing tracking choice; do not reset game progress as a substitute for system permissions.
+2. Start screen recording before launching Queens. Show the first launch, the system tracking-permission request on the home screen, the user's choice, then entering Level 1 and normal gameplay.
+3. Keep the full flow visible. Test both Allow and Ask App Not to Track in separate fresh-permission runs. Gameplay must work with either answer.
+4. Also test returning from the background and upgrading an installation with an existing choice: iOS must not repeatedly prompt after the choice is resolved.
+
+An existing denial, restricted/managed account, or disabled global tracking requests can suppress Apple's prompt. The app must respect those system settings.
+
+No login required. Do not resubmit rejected build 1.1.0 (2); select this fixed build and ensure the App Store version matches 1.2.1. Upload the genuine physical-device recording to App Review, reference it in App Review Information > Notes, and reply to Apple's message. Source and automated checks alone do not fulfill Apple's recording requirement.

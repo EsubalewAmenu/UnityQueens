@@ -1,0 +1,9 @@
+PASS: 18 native ATT lifecycle regression checks using the real QueensTracking.mm bridge and simulated iOS APIs.
+PASS: Objective-C++ syntax check against iPhoneOS 26.2 SDK, arm64, iOS 15 deployment target.
+PASS: 62 existing Unity ad-policy checks, including production/test IDs and rewarded-ad behavior.
+PASS: Unity iOS player export with the corrected native bridge and delayed ad-measurement flag.
+PASS: git diff --check.
+NOT VERIFIED: physical iPadOS 27.0 permission presentation and user screen recording.
+NOT UPDATED: App Store Connect App Review build selection, notes, attachments or reply; browser control unavailable.
+New build: 1.2.1 (5). See Builds/AppStore/1.2.1-5/release-status.txt for build/upload status.
+PASS: Xcode archive identity/version/dSYMs verified; signed upload accepted by App Store Connect for processing.

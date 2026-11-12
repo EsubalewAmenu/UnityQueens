@@ -1,0 +1,12 @@
+DRAFT — complete the physical-device recording and replace placeholders before sending.
+
+Hello App Review,
+We corrected the App Tracking Transparency flow in Queens: Color Kingdoms 1.2.1 (5).
+On a fresh install with system tracking requests enabled and permission not yet determined, the system ATT request is initiated on the initial home screen before advertising SDK initialization. The request waits for the application to be active and retries if iOS returns NotDetermined without displaying the prompt. Advertising also requires Google's consent check. Gameplay remains available when tracking is denied.
+
+Physical device: [model and OS version]
+Recording: [attachment or review-accessible recording link]
+The recording shows first launch, the system ATT prompt, the permission choice, and entering gameplay. We have also included its reference and reproduction steps in App Review Information > Notes.
+
+No login is required.
+Thank you.

@@ -1,0 +1,12 @@
+UPLOADED_TO_APP_STORE_CONNECT
+Queens: Color Kingdoms 1.2.1 (5)
+Bundle ID: com.herma.queensgame
+Apple Team: 827LZW9HU5
+App Store Connect app ID: 6825800557
+Unity export, Xcode archive, and signed distribution upload succeeded with native symbols.
+Xcode upload log confirms: Uploaded package is processing; Upload succeeded; EXPORT SUCCEEDED.
+Apple processing completion and Internal tester assignment have not been verified in the UI because browser control is unavailable.
+18 native ATT regression checks, iPhoneOS 26.2 syntax check, and 62 Unity ad checks passed.
+Physical-device recording is required from the user before resubmission.
+Rejected App Store version/build 1.1.0 (2) has not been replaced, and App Review notes/recording/reply have not been submitted.
+Use App Store version 1.2.1 with fixed build 5 when resubmitting, after the requested physical verification.

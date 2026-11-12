@@ -42,6 +42,11 @@ namespace Queens
             settings=QueensAdsConfig.Load();
 #if UNITY_EDITOR
             initialized=sdkReady=true;
+#elif UNITY_IOS
+            // Ask on the landing screen, independently of region, network or level.
+            // Child/under-age configurations must not request tracking permission.
+            if(settings.childDirected||settings.underAgeOfConsent)trackingChecked=true;
+            else StartCoroutine(RequestTrackingBeforeAds());
 #endif
         }
         public void Enter(int level)
@@ -73,20 +78,27 @@ namespace Queens
         IEnumerator RequestTrackingBeforeAds()
         {
             trackingPending=true;
-            // Consent forms and permission prompts must finish before presenting ATT.
-            yield return new WaitUntil(()=>Application.isFocused&&!busy);
+            // The native bridge checks UIApplicationStateActive too: Unity focus
+            // alone does not guarantee iOS is ready to show a system permission.
             yield return null;
-            QueensRequestTracking();
-            yield return new WaitUntil(QueensTrackingComplete);
-            trackingChecked=true;trackingPending=false;InitializeIfAllowed();
+            while(!QueensTrackingComplete())
+            {
+                yield return new WaitUntil(()=>Application.isFocused&&!busy&&!QueensReminders.Busy);
+                QueensRequestTracking();
+                // Retry a skipped/NotDetermined request, never a pending native one.
+                // There is deliberately no timeout that silently enables ads.
+                yield return new WaitForSecondsRealtime(1);
+            }
+            trackingChecked=true;trackingPending=false;
+            Debug.Log("Queens ATT: permission resolved; ads still require Google consent.");
+            InitializeIfAllowed();
         }
 #endif
         void InitializeIfAllowed()
         {
-            if(initialized||!ConsentInformation.CanRequestAds())return;
+            if(initialized||!QueensAdPolicy.BannerEligible(CurrentLevel)||!ConsentInformation.CanRequestAds())return;
 #if UNITY_IOS && !UNITY_EDITOR
-            if(!trackingChecked&&!settings.childDirected&&!settings.underAgeOfConsent)
-            {if(!trackingPending)StartCoroutine(RequestTrackingBeforeAds());return;}
+            if(!trackingChecked)return;
 #endif
             MobileAds.SetRequestConfiguration(new RequestConfiguration{
                 AgeRestrictedTreatment=settings.childDirected?AgeRestrictedTreatment.Child:settings.underAgeOfConsent?AgeRestrictedTreatment.Teen:AgeRestrictedTreatment.Unspecified,
